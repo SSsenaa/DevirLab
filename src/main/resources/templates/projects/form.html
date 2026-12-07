@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${projectId == null ? 'New project' : 'Edit project'})}"></head>
+<head th:replace="~{fragments/layout :: head(${projectId} == null ? 'New project' : 'Edit project')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container projects">

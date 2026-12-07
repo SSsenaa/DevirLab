@@ -86,24 +86,24 @@ public class ProjectController {
     private String save(Project project, ProjectForm form, BindingResult errors, Model model,
                         RedirectAttributes redirect) {
         if (form.startDate() != null && form.endDate() != null && form.endDate().isBefore(form.startDate())) {
-            errors.rejectValue("endDate", "date.order", "End date must be on or after the start date.");
+            errors.rejectValue("endDate", "date.order", "Bitiş tarihi başlangıç tarihinden önce olamaz.");
         }
         List<String> keywords = form.keywordList();
         if (keywords.stream().anyMatch(keyword -> keyword.length() > 255)) {
-            errors.rejectValue("keywords", "keyword.length", "Use at most 255 characters per keyword.");
+            errors.rejectValue("keywords", "keyword.length", "Her anahtar kelime en fazla 255 karakter olabilir.");
         }
         AcademicUnit unit = null;
         Category category = null;
         if (!errors.hasFieldErrors("unitId")) {
             unit = units.findById(form.unitId()).orElse(null);
             if (unit == null) {
-                errors.rejectValue("unitId", "invalid.unit", "Select an available academic unit.");
+                errors.rejectValue("unitId", "invalid.unit", "Listeden bir akademik birim seç.");
             }
         }
         if (!errors.hasFieldErrors("categoryId")) {
             category = categories.findById(form.categoryId()).orElse(null);
             if (category == null) {
-                errors.rejectValue("categoryId", "invalid.category", "Select an available category.");
+                errors.rejectValue("categoryId", "invalid.category", "Listeden bir kategori seç.");
             }
         }
         if (errors.hasErrors()) {
@@ -123,7 +123,7 @@ public class ProjectController {
             project.markUpdated(); // Also refresh the date for keyword-only edits.
         }
         projects.save(project);
-        redirect.addFlashAttribute("notice", creating ? "Project created." : "Changes saved.");
+        redirect.addFlashAttribute("notice", creating ? "Proje oluşturuldu." : "Değişiklikler kaydedildi.");
         return "redirect:/my-projects";
     }
 

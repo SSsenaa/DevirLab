@@ -1,61 +1,61 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${projectId} == null ? 'New project' : 'Edit project')}"></head>
-<body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container projects">
-    <a class="project-back" th:href="@{/my-projects}">← My projects</a>
-    <h1 th:text="${projectId == null ? 'New project' : 'Edit project'}"></h1>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${projectId} == null ? 'Yeni proje' : 'Projeyi düzenle')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
+    <h1 th:text="${projectId == null ? 'Yeni proje' : 'Projeyi düzenle'}"></h1>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
-        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Review the fields marked below.</p>
-        <label for="title">Project title</label>
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
+        <label for="title">Proje başlığı</label>
         <input type="text" th:field="*{title}" required maxlength="255" aria-describedby="title-error">
         <p id="title-error" class="field-error" th:errors="*{title}"></p>
-        <label for="summary">Summary</label>
+        <label for="summary">Özet</label>
         <textarea th:field="*{summary}" rows="3" required maxlength="2000" aria-describedby="summary-error"></textarea>
         <p id="summary-error" class="field-error" th:errors="*{summary}"></p>
-        <label for="purpose">Purpose</label>
+        <label for="purpose">Amaç</label>
         <textarea th:field="*{purpose}" rows="3" required maxlength="2000" aria-describedby="purpose-error"></textarea>
         <p id="purpose-error" class="field-error" th:errors="*{purpose}"></p>
         <div class="project-grid">
             <div>
-                <label for="startDate">Start date</label>
+                <label for="startDate">Başlangıç tarihi</label>
                 <input type="date" th:field="*{startDate}" required aria-describedby="start-error">
                 <p id="start-error" class="field-error" th:errors="*{startDate}"></p>
             </div>
             <div>
-                <label for="endDate">End date <span>(optional)</span></label>
+                <label for="endDate">Bitiş tarihi <span>(isteğe bağlı)</span></label>
                 <input type="date" th:field="*{endDate}" aria-describedby="end-error">
                 <p id="end-error" class="field-error" th:errors="*{endDate}"></p>
             </div>
             <div>
-                <label for="unitId">Academic unit</label>
+                <label for="unitId">Akademik birim</label>
                 <select th:field="*{unitId}" required aria-describedby="unit-error">
-                    <option value="">Select an academic unit</option>
-                    <option th:each="unit : ${units}" th:value="${unit.unitId}" th:text="${unit.unitName}"></option>
+                    <option value="">Akademik birim seç</option>
+                    <option th:each="unit : ${units}" th:value="${unit.unitId}" th:text="${@catalogLabels.display(unit.unitName)}"></option>
                 </select>
                 <p id="unit-error" class="field-error" th:errors="*{unitId}"></p>
             </div>
             <div>
-                <label for="categoryId">Category</label>
+                <label for="categoryId">Kategori</label>
                 <select th:field="*{categoryId}" required aria-describedby="category-error">
-                    <option value="">Select a category</option>
-                    <option th:each="category : ${categories}" th:value="${category.categoryId}" th:text="${category.categoryName}"></option>
+                    <option value="">Kategori seç</option>
+                    <option th:each="category : ${categories}" th:value="${category.categoryId}" th:text="${@catalogLabels.display(category.categoryName)}"></option>
                 </select>
                 <p id="category-error" class="field-error" th:errors="*{categoryId}"></p>
             </div>
         </div>
-        <label for="keywords">Keywords <span>(optional)</span></label>
+        <label for="keywords">Anahtar kelimeler <span>(isteğe bağlı)</span></label>
         <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">
-        <p id="keywords-hint" class="hint">Separate keywords with commas.</p>
+        <p id="keywords-hint" class="hint">Anahtar kelimeleri virgülle ayır.</p>
         <p id="keywords-error" class="field-error" th:errors="*{keywords}"></p>
         <div class="project-actions">
-            <button class="btn" type="submit" th:text="${projectId == null ? 'Create project' : 'Save changes'}"></button>
-            <a th:href="@{/my-projects}">Cancel</a>
+            <button class="btn" type="submit" th:text="${projectId == null ? 'Proje oluştur' : 'Değişiklikleri kaydet'}"></button>
+            <a th:href="@{/my-projects}">Vazgeç</a>
         </div>
     </form>
-</main>
+</div></main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

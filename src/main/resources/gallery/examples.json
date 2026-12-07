@@ -1,0 +1,125 @@
+[
+  {
+    "id": "ornek-drone",
+    "title": "Otonom Tarım İHA’sı",
+    "summary": "Tarımsal alanların izlenmesi için otonom uçuş gerçekleştirebilen bir İHA prototipi.",
+    "purpose": "Tarlada yapılan gözlemleri hava görüntüleriyle karşılaştırmak ve sulama ihtiyacını belirlemek.",
+    "year": 2025,
+    "category": "TEKNOFEST",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/drone.webp",
+    "keywords": [
+      "İHA",
+      "tarım",
+      "görüntüleme"
+    ],
+    "locked": false
+  },
+  {
+    "id": "ornek-wind",
+    "title": "Rüzgâr Türbini Verimlilik Analizi",
+    "summary": "Rüzgâr hızı ve kanat geometrisinin türbin verimine etkisinin sayısal analizi.",
+    "purpose": "Farklı kanat geometrilerini aynı rüzgâr koşullarında karşılaştırmak.",
+    "year": 2024,
+    "category": "Tez",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/wind.webp",
+    "keywords": [
+      "rüzgâr",
+      "enerji"
+    ],
+    "locked": false
+  },
+  {
+    "id": "ornek-sensor",
+    "title": "ESP32 Tabanlı Sensör İzleme Sistemi",
+    "summary": "",
+    "purpose": "",
+    "year": 2023,
+    "category": "TÜBİTAK 2209-A",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/sensor.webp",
+    "keywords": [],
+    "locked": true
+  },
+  {
+    "id": "ornek-leaf",
+    "title": "Bitki Hastalıklarının Yapay Zekâ ile Tespiti",
+    "summary": "Yaprak görüntülerinden hastalık belirtilerini tanıyan bir derin öğrenme modeli.",
+    "purpose": "Erken tanı için farklı ışık koşullarında toplanan yaprak görüntülerini değerlendirmek.",
+    "year": 2023,
+    "category": "Bitirme Projesi",
+    "unit": "Ziraat Fakültesi",
+    "author": "",
+    "image": "/images/leaf.webp",
+    "keywords": [
+      "bitki",
+      "yapay zekâ"
+    ],
+    "locked": false
+  },
+  {
+    "id": "ornek-satellite",
+    "title": "Küçük Uydu İçin Yer İstasyonu Tasarımı",
+    "summary": "Küçük uydu haberleşmesi için yer istasyonu donanımı ve yazılım tasarımı.",
+    "purpose": "Bir yer istasyonunda telemetri verilerinin alınmasını ve izlenmesini sağlamak.",
+    "year": 2024,
+    "category": "TEKNOFEST",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/satellite.webp",
+    "keywords": [
+      "uydu",
+      "haberleşme"
+    ],
+    "locked": false
+  },
+  {
+    "id": "ornek-brain",
+    "title": "MR Görüntülerinde Otomatik Sınıflandırma",
+    "summary": "Beyin MR görüntülerini sınıflandırmaya yönelik bir makine öğrenmesi çalışması.",
+    "purpose": "Örnek görüntü kümeleri üzerinde sınıflandırma yaklaşımlarını karşılaştırmak.",
+    "year": 2022,
+    "category": "Araştırma Projesi",
+    "unit": "Tıp Fakültesi",
+    "author": "",
+    "image": "/images/brain.webp",
+    "keywords": [
+      "MR",
+      "sınıflandırma"
+    ],
+    "locked": false
+  },
+  {
+    "id": "ornek-robot",
+    "title": "Düşük Maliyetli Robot Kol Tasarımı",
+    "summary": "",
+    "purpose": "",
+    "year": 2023,
+    "category": "Bitirme Projesi",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/robot.webp",
+    "keywords": [],
+    "locked": true
+  },
+  {
+    "id": "ornek-ocean",
+    "title": "Su Altı ROV ile Çevresel Veri Toplama",
+    "summary": "Göl ve kıyı bölgelerinde su kalitesi verilerinin toplanması için bir ROV tasarımı.",
+    "purpose": "Uzaktan kumandalı bir araçla su altı ölçümlerinin düzenli şekilde kaydedilmesini sağlamak.",
+    "year": 2022,
+    "category": "Öğrenci Topluluğu",
+    "unit": "Mühendislik Fakültesi",
+    "author": "",
+    "image": "/images/ocean.webp",
+    "keywords": [
+      "su altı",
+      "robotik"
+    ],
+    "locked": false
+  }
+]

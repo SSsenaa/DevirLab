@@ -52,7 +52,7 @@ h1 { margin-top: 0; }
 .muted { color: var(--muted); font-size: .9rem; }
 
 label { display: block; font-weight: 600; margin: 14px 0 4px; }
-input[type=text], input[type=email], input[type=password], select, textarea {
+input[type=text], input[type=date], input[type=email], input[type=password], select, textarea {
     width: 100%;
     padding: 9px 11px;
     border: 1px solid var(--border);
@@ -112,3 +112,29 @@ dt { font-weight: 600; color: var(--muted); }
 dd { margin: 0; white-space: pre-line; }
 
 .footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 30px 0; }
+
+.projects a:not(.btn) { color: var(--primary-dark); }
+.project-heading, .project-row, .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+}
+.project-heading, .project-row { justify-content: space-between; }
+.project-heading { margin-bottom: 20px; }
+.project-heading h1, .project-heading .btn, .project-actions .btn { margin: 0; }
+.project-meta, .project-row, .project-form label span { color: var(--muted); font-size: .9rem; }
+.project-form label span { font-weight: normal; }
+.project-item { overflow-wrap: anywhere; }
+.project-item h2 { margin: 6px 0; }
+.project-summary { white-space: pre-line; }
+.project-row { border-top: 1px solid var(--border); padding-top: 12px; }
+.project-back { display: inline-block; margin-bottom: 12px; }
+.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.project-form textarea { resize: vertical; }
+.project-form input[type=date] { min-width: 0; background: white; }
+.project-actions { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 22px; }
+@media (max-width: 600px) {
+    .project-grid { grid-template-columns: minmax(0, 1fr); }
+    .projects .card { padding: 18px; }
+}

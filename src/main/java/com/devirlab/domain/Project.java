@@ -102,7 +102,7 @@ public class Project {
     }
 
     @PreUpdate
-    void onUpdate() {
+    public void markUpdated() {
         this.updatedDate = LocalDateTime.now();
     }
 

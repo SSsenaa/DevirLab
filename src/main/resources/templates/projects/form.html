@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${projectId == null ? 'New project' : 'Edit project'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container projects">
+    <a class="project-back" th:href="@{/my-projects}">← My projects</a>
+    <h1 th:text="${projectId == null ? 'New project' : 'Edit project'}"></h1>
+    <form class="card project-form" method="post" th:object="${form}"
+          th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Review the fields marked below.</p>
+        <label for="title">Project title</label>
+        <input type="text" th:field="*{title}" required maxlength="255" aria-describedby="title-error">
+        <p id="title-error" class="field-error" th:errors="*{title}"></p>
+        <label for="summary">Summary</label>
+        <textarea th:field="*{summary}" rows="3" required maxlength="2000" aria-describedby="summary-error"></textarea>
+        <p id="summary-error" class="field-error" th:errors="*{summary}"></p>
+        <label for="purpose">Purpose</label>
+        <textarea th:field="*{purpose}" rows="3" required maxlength="2000" aria-describedby="purpose-error"></textarea>
+        <p id="purpose-error" class="field-error" th:errors="*{purpose}"></p>
+        <div class="project-grid">
+            <div>
+                <label for="startDate">Start date</label>
+                <input type="date" th:field="*{startDate}" required aria-describedby="start-error">
+                <p id="start-error" class="field-error" th:errors="*{startDate}"></p>
+            </div>
+            <div>
+                <label for="endDate">End date <span>(optional)</span></label>
+                <input type="date" th:field="*{endDate}" aria-describedby="end-error">
+                <p id="end-error" class="field-error" th:errors="*{endDate}"></p>
+            </div>
+            <div>
+                <label for="unitId">Academic unit</label>
+                <select th:field="*{unitId}" required aria-describedby="unit-error">
+                    <option value="">Select an academic unit</option>
+                    <option th:each="unit : ${units}" th:value="${unit.unitId}" th:text="${unit.unitName}"></option>
+                </select>
+                <p id="unit-error" class="field-error" th:errors="*{unitId}"></p>
+            </div>
+            <div>
+                <label for="categoryId">Category</label>
+                <select th:field="*{categoryId}" required aria-describedby="category-error">
+                    <option value="">Select a category</option>
+                    <option th:each="category : ${categories}" th:value="${category.categoryId}" th:text="${category.categoryName}"></option>
+                </select>
+                <p id="category-error" class="field-error" th:errors="*{categoryId}"></p>
+            </div>
+        </div>
+        <label for="keywords">Keywords <span>(optional)</span></label>
+        <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">
+        <p id="keywords-hint" class="hint">Separate keywords with commas.</p>
+        <p id="keywords-error" class="field-error" th:errors="*{keywords}"></p>
+        <div class="project-actions">
+            <button class="btn" type="submit" th:text="${projectId == null ? 'Create project' : 'Save changes'}"></button>
+            <a th:href="@{/my-projects}">Cancel</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

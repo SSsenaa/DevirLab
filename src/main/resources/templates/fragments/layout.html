@@ -12,6 +12,7 @@
     <a class="brand" th:href="@{/}">DevirLab</a>
     <div class="nav-links">
         <a th:href="@{/}">Home</a>
+        <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/my-projects}">My projects</a>
     </div>
 </nav>
 

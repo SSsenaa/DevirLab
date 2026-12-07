@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My projects')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container projects">
+    <header class="project-heading">
+        <h1>My projects</h1>
+        <a th:if="${canCreate}" class="btn" th:href="@{/my-projects/new}">New project</a>
+    </header>
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <div th:if="${projects.empty}" class="card"><p>You have no projects yet.</p></div>
+    <article th:each="project : ${projects}" class="card project-item">
+        <div class="project-meta">
+            <span th:text="${project.category.categoryName}"></span>
+            <span aria-hidden="true">·</span>
+            <span th:text="${project.year}"></span>
+        </div>
+        <h2 th:text="${project.title}"></h2>
+        <p class="project-summary" th:text="${project.summary}"></p>
+        <div class="project-row">
+            <span th:text="${project.academicUnit.unitName}"></span>
+            <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
+               th:attr="aria-label=|Edit ${project.title}|">Edit project</a>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

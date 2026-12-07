@@ -3,6 +3,7 @@ package com.devirlab.project;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
+import com.devirlab.domain.VisibilityLevel;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
@@ -71,12 +72,12 @@ class ProjectManagementTests {
     void studentCanOpenFormFromPersonalProjectList() throws Exception {
         mvc.perform(get("/my-projects").with(user(owner.getEmail())))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("You have no projects yet.")))
+                .andExpect(content().string(containsString("Henüz projen yok.")))
                 .andExpect(content().string(containsString("href=\"/my-projects/new\"")));
         mvc.perform(get("/my-projects/new").with(user(owner.getEmail())))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Faculty of Engineering")))
-                .andExpect(content().string(containsString("Graduation Project")))
+                .andExpect(content().string(containsString("Mühendislik Fakültesi")))
+                .andExpect(content().string(containsString("Bitirme Projesi")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
     }
 
@@ -142,6 +143,27 @@ class ProjectManagementTests {
         assertThat(updated.getTitle()).isEqualTo("Updated");
         assertThat(updated.getCategory().getCategoryId()).isEqualTo(newCategory);
         assertThat(updated.getAcademicUnit().getUnitId()).isEqualTo(newUnit);
+    }
+
+    @Test
+    void campusGalleryOnlyRendersPublicProjectsAndKeepsExamplesSeparate() throws Exception {
+        Project saved = createProject();
+        saved.setCoverImageUrl("https://example.org/cover.jpg");
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Sensor network")))
+                .andExpect(content().string(containsString("https://example.org/cover.jpg")))
+                .andExpect(content().string(not(containsString("Otonom Tarım İHA’sı"))));
+        for (VisibilityLevel level : new VisibilityLevel[] {VisibilityLevel.ADU_TEAM_ONLY, VisibilityLevel.APPROVAL_REQUIRED}) {
+            saved.getVisibilitySetting().setVisibilityLevel(level);
+            projects.save(saved);
+            mvc.perform(get("/").param("koleksiyon", "kampus"))
+                    .andExpect(content().string(not(containsString("Sensor network"))))
+                    .andExpect(content().string(not(containsString("Measure energy use"))));
+        }
+        mvc.perform(get("/").param("koleksiyon", "ornek"))
+                .andExpect(content().string(containsString("Otonom Tarım İHA’sı")))
+                .andExpect(content().string(containsString("Örnek projeler")));
     }
 
     @Test

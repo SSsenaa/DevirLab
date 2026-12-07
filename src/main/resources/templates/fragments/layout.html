@@ -1,24 +1,71 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title} + ' · DevirLab'">DevirLab</title>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="|${title} · DevirLab|">DevirLab</title>
+    <link rel="icon" type="image/png" th:href="@{/images/emblem.png}">
+    <link rel="stylesheet" th:href="@{/css/fonts.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/brand.css}">
+    <script defer th:src="@{/js/interface.js}"></script>
 </head>
 <body>
-
-<nav th:fragment="navbar" class="navbar">
-    <a class="brand" th:href="@{/}">DevirLab</a>
-    <div class="nav-links">
-        <a th:href="@{/}">Home</a>
-        <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/my-projects}">My projects</a>
-    </div>
-</nav>
-
-<footer th:fragment="footer" class="footer">
-    DevirLab · Aydın Adnan Menderes University project knowledge-sharing platform
-</footer>
-
+<div th:fragment="navbar">
+    <a class="skip" href="#icerik">İçeriğe geç</a>
+    <header class="topbar">
+        <div class="brand-wrap">
+            <button class="icon-button menu-toggle" type="button" aria-label="Gezinme menüsünü aç" aria-expanded="false" aria-controls="sidebar"><i class="bi bi-list-ul"></i></button>
+            <a class="brand" th:href="@{/}" aria-label="DevirLab ana sayfa">
+                <img th:src="@{/images/emblem.png}" alt="" width="54" height="60">
+                <span><strong>Devir<span>Lab</span></strong><small>Bir projenin sonu,<br>başka birinin başlangıcı olabilir.</small></span>
+            </a>
+        </div>
+        <form class="searchbar" th:action="@{/}" method="get" role="search">
+            <button type="submit" aria-label="Projelerde ara" class="plain"><i class="bi bi-search"></i></button>
+            <input id="site-search" type="search" name="q" aria-label="Proje ara" placeholder="Proje adı, konu veya anahtar kelime ara…" autocomplete="off">
+            <a class="filter-shortcut" th:href="@{/(odak='kategori')} + '#arsiv'" aria-label="Arama filtrelerine git"><i class="bi bi-sliders"></i></a>
+        </form>
+        <div class="account">
+            <a class="quick-saved icon-button" th:href="@{/(kayitli='1')} + '#arsiv'" aria-label="Bu cihazda kaydedilen projeler"><i class="bi bi-bookmark"></i></a>
+            <details class="account-menu" th:if="${viewer != null}">
+                <summary class="account-person" aria-label="Hesap menüsü">
+                    <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
+                </summary>
+                <div class="account-options"><a th:href="@{/my-projects}">Projelerim</a>
+                    <form th:if="${previewLogin}" th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
+                </div>
+            </details>
+            <a th:if="${viewer == null and previewLogin == true}" class="btn login-link" th:href="@{/login}"><i class="bi bi-person"></i>Demo girişi</a>
+        </div>
+    </header>
+    <div class="nav-scrim" hidden></div>
+    <aside id="sidebar" class="sidebar">
+        <nav aria-label="Ana gezinme">
+            <a data-nav="home" th:href="@{/}"><i class="bi bi-house-door-fill"></i>Ana Sayfa</a>
+            <a th:href="@{/} + '#arsiv'"><i class="bi bi-folder2-open"></i>Projeler</a>
+            <a th:href="@{/(odak='kategori')} + '#arsiv'"><i class="bi bi-grid"></i>Kategoriler</a>
+            <a th:href="@{/(odak='yil')} + '#arsiv'"><i class="bi bi-calendar3"></i>Yıllara göre</a>
+            <a th:href="@{/(odak='birim')} + '#arsiv'"><i class="bi bi-bank"></i>Akademik birimler</a>
+            <a data-nav="mine" th:if="${viewer != null}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
+            <hr>
+            <button type="button" data-open="about"><i class="bi bi-info-circle"></i>Hakkında</button>
+            <button type="button" data-open="contact"><i class="bi bi-chat-dots"></i>İletişim</button>
+        </nav>
+        <div class="sidebar-note" aria-hidden="true">Bugünün<br>deneyimi,<br>yarının<br>başlangıcıdır.<span></span></div>
+    </aside>
+    <dialog id="contact" aria-labelledby="contact-title">
+        <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+        <h2 id="contact-title">İletişim</h2><p>DevirLab ekibine bir öneri veya hata bildirimi iletmek için projenin GitHub sayfasını kullanabilirsin.</p>
+        <a class="btn" href="https://github.com/SSsenaa/DevirLab/issues">GitHub’da geri bildirim paylaş</a>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+        <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+        <img class="about-logo" th:src="@{/images/devirlab-logo.png}" alt="DevirLab">
+        <h2 id="about-title">DevirLab hakkında</h2>
+        <p>Aydın Adnan Menderes Üniversitesi’nde öğrenci projelerinin nasıl geliştirildiğini, denenen yöntemleri ve çıkarılan dersleri sonraki ekiplerle paylaşmak için tasarlandı.</p>
+        <a th:href="@{/gorsel-kaynaklari.html}">Görsel kaynakları</a>
+    </dialog>
+</div>
+<footer th:fragment="footer" class="app-footer"><span>DevirLab · Aydın Adnan Menderes Üniversitesi</span><a th:href="@{/gorsel-kaynaklari.html}">Görsel kaynakları</a></footer>
 </body>
 </html>

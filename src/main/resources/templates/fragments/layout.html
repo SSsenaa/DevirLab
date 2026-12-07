@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · DevirLab'">DevirLab</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar">
+    <a class="brand" th:href="@{/}">DevirLab</a>
+    <div class="nav-links">
+        <a th:href="@{/}">Home</a>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer">
+    DevirLab · Aydın Adnan Menderes University project knowledge-sharing platform
+</footer>
+
+</body>
+</html>

@@ -185,7 +185,10 @@ class ProjectManagementTests {
                         .param("title", "   ").param("unitId", "missing").param("categoryId", "missing"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("form", "title", "summary", "purpose",
-                        "startDate", "unitId", "categoryId"));
+                        "startDate", "unitId", "categoryId"))
+                .andExpect(content().string(containsString("Bu alan zorunludur.")))
+                .andExpect(content().string(containsString("Başlangıç tarihi zorunludur.")))
+                .andExpect(content().string(not(containsString("must not be"))));
         assertThat(projects.count()).isZero();
     }
 

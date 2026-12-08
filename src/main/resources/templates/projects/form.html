@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${projectId} == null ? 'Yeni proje' : 'Projeyi düzenle')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
+    <h1 th:text="${projectId == null ? 'Yeni proje' : 'Projeyi düzenle'}"></h1>
+    <form class="card project-form" method="post" th:object="${form}"
+          th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
+        <label for="title">Proje başlığı</label>
+        <input type="text" th:field="*{title}" required maxlength="255" aria-describedby="title-error">
+        <p id="title-error" class="field-error" th:errors="*{title}"></p>
+        <label for="summary">Özet</label>
+        <textarea th:field="*{summary}" rows="3" required maxlength="2000" aria-describedby="summary-error"></textarea>
+        <p id="summary-error" class="field-error" th:errors="*{summary}"></p>
+        <label for="purpose">Amaç</label>
+        <textarea th:field="*{purpose}" rows="3" required maxlength="2000" aria-describedby="purpose-error"></textarea>
+        <p id="purpose-error" class="field-error" th:errors="*{purpose}"></p>
+        <div class="project-grid">
+            <div>
+                <label for="startDate">Başlangıç tarihi</label>
+                <input type="date" th:field="*{startDate}" required aria-describedby="start-error">
+                <p id="start-error" class="field-error" th:errors="*{startDate}"></p>
+            </div>
+            <div>
+                <label for="endDate">Bitiş tarihi <span>(isteğe bağlı)</span></label>
+                <input type="date" th:field="*{endDate}" aria-describedby="end-error">
+                <p id="end-error" class="field-error" th:errors="*{endDate}"></p>
+            </div>
+            <div>
+                <label for="unitId">Akademik birim</label>
+                <select th:field="*{unitId}" required aria-describedby="unit-error">
+                    <option value="">Akademik birim seç</option>
+                    <option th:each="unit : ${units}" th:value="${unit.unitId}" th:text="${@catalogLabels.display(unit.unitName)}"></option>
+                </select>
+                <p id="unit-error" class="field-error" th:errors="*{unitId}"></p>
+            </div>
+            <div>
+                <label for="categoryId">Kategori</label>
+                <select th:field="*{categoryId}" required aria-describedby="category-error">
+                    <option value="">Kategori seç</option>
+                    <option th:each="category : ${categories}" th:value="${category.categoryId}" th:text="${@catalogLabels.display(category.categoryName)}"></option>
+                </select>
+                <p id="category-error" class="field-error" th:errors="*{categoryId}"></p>
+            </div>
+        </div>
+        <label for="keywords">Anahtar kelimeler <span>(isteğe bağlı)</span></label>
+        <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">
+        <p id="keywords-hint" class="hint">Anahtar kelimeleri virgülle ayır.</p>
+        <p id="keywords-error" class="field-error" th:errors="*{keywords}"></p>
+        <div class="project-actions">
+            <button class="btn" type="submit" th:text="${projectId == null ? 'Proje oluştur' : 'Değişiklikleri kaydet'}"></button>
+            <a th:href="@{/my-projects}">Vazgeç</a>
+        </div>
+    </form>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

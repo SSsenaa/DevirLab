@@ -10,7 +10,18 @@
         <div class="alert alert-success">
             <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabın oluşturuldu.
         </div>
-        <p>Hesabın henüz <strong>doğrulanmadı</strong>.</p>
+        <p>
+            Üniversite e-posta adresine bir doğrulama bağlantısı gönderdik.
+            Bu bağlantıyı açana kadar hesabın <strong>doğrulanmamış</strong> olarak kalır.
+        </p>
+
+        <div class="alert alert-info" th:if="${verificationLink != null}">
+            <strong>Geliştirme modu:</strong> e-posta sunucusu ayarlanmadığı için bağlantı burada gösteriliyor
+            (uygulama kaydına da yazılıyor).<br>
+            <a th:href="${verificationLink}" th:text="${verificationLink}">doğrulama bağlantısı</a>
+        </div>
+
+        <p class="muted">E-posta gelmedi mi? <a th:href="@{/verify/resend}">Bağlantıyı tekrar gönder</a>.</p>
         <a class="btn" th:href="@{/}">Ana sayfaya dön</a>
     </div>
 </main>

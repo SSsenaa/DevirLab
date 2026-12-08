@@ -1,0 +1,210 @@
+package com.devirlab.project;
+
+import com.devirlab.domain.Project;
+import com.devirlab.domain.User;
+import com.devirlab.domain.UserRole;
+import com.devirlab.domain.VisibilityLevel;
+import com.devirlab.repository.AcademicUnitRepository;
+import com.devirlab.repository.CategoryRepository;
+import com.devirlab.repository.ProjectRepository;
+import com.devirlab.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ProjectManagementTests {
+    @Autowired MockMvc mvc;
+    @Autowired ProjectRepository projects;
+    @Autowired UserRepository users;
+    @Autowired AcademicUnitRepository units;
+    @Autowired CategoryRepository categories;
+
+    private User owner;
+    private String unitId;
+    private String categoryId;
+
+    @BeforeEach
+    void setUp() {
+        projects.deleteAll();
+        users.deleteAll();
+        owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
+        unitId = units.findByUnitName("Faculty of Engineering").orElseThrow().getUnitId();
+        categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
+    }
+
+    private User addUser(String email, UserRole role) {
+        User account = new User("Test user", email, role);
+        account.setPasswordHash("unused-by-mock-session");
+        return users.save(account);
+    }
+
+    private MockHttpServletRequestBuilder form(String path, User actor) {
+        return post(path).with(user(actor.getEmail())).with(csrf())
+                .param("title", "Sensor network").param("summary", "A campus sensor study")
+                .param("purpose", "Measure energy use").param("startDate", "2026-11-27")
+                .param("unitId", unitId).param("categoryId", categoryId);
+    }
+
+    private Project createProject() throws Exception {
+        mvc.perform(form("/my-projects", owner))
+                .andExpect(redirectedUrl("/my-projects"));
+        return projects.findAll().get(0);
+    }
+
+    @Test
+    void studentCanOpenFormFromPersonalProjectList() throws Exception {
+        mvc.perform(get("/my-projects").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Henüz projen yok.")))
+                .andExpect(content().string(containsString("href=\"/my-projects/new\"")));
+        mvc.perform(get("/my-projects/new").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mühendislik Fakültesi")))
+                .andExpect(content().string(containsString("Bitirme Projesi")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
+    }
+
+    @Test
+    void creatingStoresTheSessionUserClassificationAndDerivedDates() throws Exception {
+        Project saved = createProject();
+        assertThat(saved.getOwner().getUserId()).isEqualTo(owner.getUserId());
+        assertThat(saved.getAcademicUnit().getUnitId()).isEqualTo(unitId);
+        assertThat(saved.getCategory().getCategoryId()).isEqualTo(categoryId);
+        assertThat(saved.getYear()).isEqualTo(2026);
+        assertThat(saved.getEndDate()).isNull();
+        assertThat(saved.getCreatedDate()).isNotNull();
+        assertThat(saved.getUpdatedDate()).isEqualTo(saved.getCreatedDate());
+        mvc.perform(get("/my-projects").with(user(owner.getEmail())))
+                .andExpect(content().string(containsString("Sensor network")));
+    }
+
+    @Test
+    void onlyTheOwnerCanListOrEditTheProject() throws Exception {
+        Project saved = createProject();
+        User other = addUser("other@adu.edu.tr", UserRole.STUDENT);
+        String path = "/my-projects/" + saved.getProjectId();
+        mvc.perform(get("/my-projects").with(user(other.getEmail())))
+                .andExpect(status().isOk()).andExpect(content().string(not(containsString("Sensor network"))));
+        mvc.perform(get(path + "/edit").with(user(other.getEmail()))).andExpect(status().isNotFound());
+        mvc.perform(form(path, other).param("keywords", "other")).andExpect(status().isNotFound());
+        assertThat(projects.findById(saved.getProjectId()).orElseThrow().getUpdatedDate())
+                .isEqualTo(saved.getUpdatedDate());
+    }
+
+    @Test
+    void ownerCanChangeAndClearOnlyKeywordsAndRefreshUpdatedDate() throws Exception {
+        Project saved = createProject();
+        String path = "/my-projects/" + saved.getProjectId();
+        mvc.perform(form(path, owner).param("keywords", " sensors, energy, , sensors "))
+                .andExpect(redirectedUrl("/my-projects"));
+        Project updated = projects.findById(saved.getProjectId()).orElseThrow();
+        assertThat(updated.getUpdatedDate()).isAfter(saved.getUpdatedDate());
+        assertThat(updated.getCreatedDate()).isEqualTo(saved.getCreatedDate());
+        mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("form", new ProjectForm("Sensor network", "A campus sensor study",
+                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy")));
+        mvc.perform(form(path, owner)).andExpect(redirectedUrl("/my-projects"));
+        mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
+                .andExpect(content().string(not(containsString("sensors, energy"))));
+    }
+
+    @Test
+    void ownerCanEditDatesContentAndClassification() throws Exception {
+        Project saved = createProject();
+        String path = "/my-projects/" + saved.getProjectId();
+        String newCategory = categories.findByCategoryName("Course Project").orElseThrow().getCategoryId();
+        String newUnit = units.findByUnitName("Faculty of Education").orElseThrow().getUnitId();
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("title", "Updated").param("summary", "Updated summary").param("purpose", "New goal")
+                        .param("startDate", "2027-01-01").param("endDate", "2027-01-01")
+                        .param("unitId", newUnit).param("categoryId", newCategory))
+                .andExpect(redirectedUrl("/my-projects"));
+        Project updated = projects.findById(saved.getProjectId()).orElseThrow();
+        assertThat(updated.getYear()).isEqualTo(2027);
+        assertThat(updated.getEndDate()).isEqualTo(updated.getStartDate());
+        assertThat(updated.getTitle()).isEqualTo("Updated");
+        assertThat(updated.getCategory().getCategoryId()).isEqualTo(newCategory);
+        assertThat(updated.getAcademicUnit().getUnitId()).isEqualTo(newUnit);
+    }
+
+    @Test
+    void campusGalleryOnlyRendersPublicProjectsAndKeepsExamplesSeparate() throws Exception {
+        Project saved = createProject();
+        saved.setCoverImageUrl("https://example.org/cover.jpg");
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Sensor network")))
+                .andExpect(content().string(containsString("https://example.org/cover.jpg")))
+                .andExpect(content().string(not(containsString("Otonom Tarım İHA’sı"))));
+        for (VisibilityLevel level : new VisibilityLevel[] {VisibilityLevel.ADU_TEAM_ONLY, VisibilityLevel.APPROVAL_REQUIRED}) {
+            saved.getVisibilitySetting().setVisibilityLevel(level);
+            projects.save(saved);
+            mvc.perform(get("/").param("koleksiyon", "kampus"))
+                    .andExpect(content().string(not(containsString("Sensor network"))))
+                    .andExpect(content().string(not(containsString("Measure energy use"))));
+        }
+        mvc.perform(get("/").param("koleksiyon", "ornek"))
+                .andExpect(content().string(containsString("Otonom Tarım İHA’sı")))
+                .andExpect(content().string(containsString("Örnek projeler")));
+    }
+
+    @Test
+    void invalidEditKeepsExistingValuesAndReturnsErrorsOnTheForm() throws Exception {
+        Project saved = createProject();
+        mvc.perform(form("/my-projects/" + saved.getProjectId(), owner)
+                        .param("endDate", "2025-12-01").param("keywords", "a".repeat(256)))
+                .andExpect(status().isOk()).andExpect(view().name("projects/form"))
+                .andExpect(model().attributeHasFieldErrors("form", "endDate", "keywords"))
+                .andExpect(content().string(containsString("Sensor network")));
+        Project unchanged = projects.findById(saved.getProjectId()).orElseThrow();
+        assertThat(unchanged.getEndDate()).isNull();
+        assertThat(unchanged.getUpdatedDate()).isEqualTo(saved.getUpdatedDate());
+    }
+
+    @Test
+    void requiredValuesAndUnknownClassificationsAreRejected() throws Exception {
+        mvc.perform(post("/my-projects").with(user(owner.getEmail())).with(csrf())
+                        .param("title", "   ").param("unitId", "missing").param("categoryId", "missing"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("form", "title", "summary", "purpose",
+                        "startDate", "unitId", "categoryId"))
+                .andExpect(content().string(containsString("Bu alan zorunludur.")))
+                .andExpect(content().string(containsString("Başlangıç tarihi zorunludur.")))
+                .andExpect(content().string(not(containsString("must not be"))));
+        assertThat(projects.count()).isZero();
+    }
+
+    @Test
+    void malformedDateIsAFormError() throws Exception {
+        mvc.perform(form("/my-projects", owner).param("endDate", "not-a-date"))
+                .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("form", "endDate"));
+        assertThat(projects.count()).isZero();
+    }
+
+    @Test
+    void creationRequiresASignedInStudent() throws Exception {
+        mvc.perform(get("/my-projects")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/my-projects").with(csrf())).andExpect(status().isUnauthorized());
+        User advisor = addUser("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
+        mvc.perform(form("/my-projects", advisor)).andExpect(status().isForbidden());
+        assertThat(projects.count()).isZero();
+    }
+}

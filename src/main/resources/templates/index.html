@@ -1,14 +1,65 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Home')}"></head>
-<body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-
-<main class="container">
-    <h1>Welcome to DevirLab</h1>
-    <p class="lead">Preserve student project experiences and pass them on to the next generation.</p>
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ana Sayfa')}"></head>
+<body data-page="home">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <h1 id="hero-title">Projeler biter,<br>deneyimler <em>devam eder.</em></h1>
+            <p>ADÜ’de üretilen projeleri, deneyimleri ve öğrenilen dersleri gelecek kuşaklara aktaran ortak bir hafıza platformu.</p>
+            <div class="hero-actions"><a class="btn" href="#arsiv"><i class="bi bi-search"></i>Projeleri keşfet<i class="bi bi-arrow-right"></i></a>
+                <button type="button" class="btn secondary" data-open="about">DevirLab hakkında</button></div>
+        </div>
+        <div aria-hidden="true" class="hero-note">Aynı üniversite,<br>daha güçlü<br>yarınlar.</div>
+    </section>
+    <section id="arsiv" aria-labelledby="gallery-title">
+        <div class="toolbar">
+            <div class="year-tabs" id="years" role="group" aria-label="Yıla göre filtrele">
+                <button type="button" data-year="" aria-pressed="true">Tümü</button>
+                <button th:each="year : ${years}" type="button" th:attr="data-year=${year}" aria-pressed="false" th:text="${year}"></button>
+            </div>
+            <select id="category" aria-label="Kategori"><option value="">Tüm kategoriler</option><option th:each="cat : ${categories}" th:value="${cat}" th:text="${@catalogLabels.display(cat)}"></option></select>
+            <select id="unit" aria-label="Akademik birim"><option value="">Tüm birimler</option><option th:each="unit : ${units}" th:value="${unit}" th:text="${@catalogLabels.display(unit)}"></option></select>
+            <select id="sort" aria-label="Sıralama"><option th:if="${examples}" value="featured">Öne çıkan</option><option value="latest">En yeni</option><option value="oldest">En eski</option><option value="name">Ada göre</option></select>
+            <div class="view-switch" role="group" aria-label="Görünüm"><button type="button" id="as-grid" aria-label="Izgara görünümü" aria-pressed="true"><i class="bi bi-grid-fill"></i></button><button type="button" id="as-list" aria-label="Liste görünümü" aria-pressed="false"><i class="bi bi-list-ul"></i></button></div>
+        </div>
+        <div class="gallery-head">
+            <h2 id="gallery-title"><span th:text="${examples ? 'Örnek projeler' : 'Tüm projeler'}"></span> <small id="result-count" aria-live="polite" th:text="|(${cards.size()})|"></small></h2>
+            <div class="collection-links"><a th:classappend="${!examples} ? 'current'" th:href="@{/(koleksiyon='kampus')} + '#arsiv'">Kampüs arşivi</a>
+                <a th:classappend="${examples} ? 'current'" th:href="@{/(koleksiyon='ornek')} + '#arsiv'">Örnek koleksiyon</a></div>
+        </div>
+        <div id="card-grid" class="card-grid">
+            <article class="gallery-card" th:each="card : ${cards}" th:classappend="${card.locked} ? 'restricted'"
+                     th:attr="data-id=${card.id},data-year=${card.year},data-category=${card.category},data-unit=${card.unit},data-keywords=${#strings.listJoin(card.keywords, ' ')}">
+                <div class="cover">
+                    <img th:if="${card.image != null}" th:src="@{${card.image}}" referrerpolicy="no-referrer" alt="">
+                    <img th:if="${card.image == null}" class="default-cover" th:src="@{/images/emblem.png}" alt="">
+                    <div class="lock-layer" th:if="${card.locked}"><i class="bi bi-lock"></i><span>Erişim izni gerekiyor</span></div>
+                    <button type="button" class="save-card" aria-pressed="false" th:attr="aria-label=|${card.title} · bu cihazda kaydet|"><i class="bi bi-bookmark"></i></button>
+                </div>
+                <div class="card-copy">
+                    <span class="category-tag" th:text="${@catalogLabels.display(card.category)}"></span>
+                    <h3><button type="button" class="card-title" th:text="${card.title}"></button></h3>
+                    <p class="summary" th:text="${card.locked ? 'Bu örnekte proje ayrıntılarının paylaşımı izne bağlıdır.' : card.summary}"></p>
+                    <div class="meta"><span><i class="bi bi-calendar3"></i><span th:text="${card.year}"></span></span><span th:if="${!#strings.isEmpty(card.author)}"><i class="bi bi-person"></i><span th:text="${card.author}"></span></span></div>
+                    <div class="meta unit"><i class="bi bi-bank"></i><span th:text="${@catalogLabels.display(card.unit)}"></span></div>
+                    <p class="purpose" hidden th:unless="${card.locked}" th:text="${card.purpose}"></p>
+                </div>
+            </article>
+        </div>
+        <div id="no-results" class="empty-state" th:hidden="${!cards.empty}"><i class="bi bi-search"></i>
+            <h3 th:text="${cards.empty ? 'Henüz herkese açık proje yok' : 'Eşleşen proje bulunamadı'}"></h3>
+            <button type="button" class="text-button" id="reset-filters" th:unless="${cards.empty}">Filtreleri temizle</button>
+            <a th:if="${cards.empty}" th:href="@{/(koleksiyon='ornek')} + '#arsiv'">Örnek koleksiyonu keşfet</a>
+        </div>
+        <dialog id="detail" aria-labelledby="detail-title">
+            <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+            <span class="detail-category"></span><h2 id="detail-title"></h2><p class="detail-meta"></p><p class="detail-summary"></p>
+            <h3 class="purpose-label">Projenin amacı</h3><p class="detail-purpose"></p>
+        </dialog>
+    </section>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

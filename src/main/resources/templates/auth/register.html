@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kayıt ol')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container narrow">
+    <div class="card">
+        <h1>Hesap oluştur</h1>
+        <p class="muted">Üniversite e-posta adresinle kayıt ol ve rolünü seç.</p>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Hata</p>
+            </div>
+
+            <label for="fullName">Ad soyad</label>
+            <input type="text" id="fullName" th:field="*{fullName}" autocomplete="name">
+            <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+
+            <label for="email">Üniversite e-postası</label>
+            <input type="email" id="email" th:field="*{email}" placeholder="ad.soyad@stu.adu.edu.tr" autocomplete="email">
+            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+            <label for="role">Rol</label>
+            <select id="role" th:field="*{role}">
+                <option value="">-- rolünü seç --</option>
+                <option th:each="r : ${roles}" th:value="${r}"
+                        th:text="${r.name() == 'STUDENT'} ? 'Öğrenci' : 'Akademik danışman'">Öğrenci</option>
+            </select>
+            <div class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+
+            <label for="academicTitle">Akademik unvan <span class="muted">(isteğe bağlı, yalnızca danışmanlar için)</span></label>
+            <input type="text" id="academicTitle" th:field="*{academicTitle}" placeholder="ör. Doç. Dr.">
+            <div class="field-error" th:if="${#fields.hasErrors('academicTitle')}" th:errors="*{academicTitle}"></div>
+
+            <label for="password">Şifre</label>
+            <input type="password" id="password" th:field="*{password}" autocomplete="new-password">
+            <div class="hint">En az 8 karakter.</div>
+            <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+            <label for="confirmPassword">Şifre tekrarı</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password">
+            <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+
+            <button type="submit" class="btn">Kayıt ol</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

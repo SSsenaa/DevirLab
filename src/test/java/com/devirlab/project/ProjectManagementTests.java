@@ -45,7 +45,7 @@ class ProjectManagementTests {
         projects.deleteAll();
         users.deleteAll();
         owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
-        unitId = units.findByUnitName("Faculty of Engineering").orElseThrow().getUnitId();
+        unitId = units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId();
         categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
     }
 
@@ -131,7 +131,7 @@ class ProjectManagementTests {
         Project saved = createProject();
         String path = "/my-projects/" + saved.getProjectId();
         String newCategory = categories.findByCategoryName("Course Project").orElseThrow().getCategoryId();
-        String newUnit = units.findByUnitName("Faculty of Education").orElseThrow().getUnitId();
+        String newUnit = units.findByUnitName("Eğitim Fakültesi").orElseThrow().getUnitId();
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("title", "Updated").param("summary", "Updated summary").param("purpose", "New goal")
                         .param("startDate", "2027-01-01").param("endDate", "2027-01-01")

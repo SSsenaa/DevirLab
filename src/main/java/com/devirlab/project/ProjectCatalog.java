@@ -10,9 +10,40 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Component
 class ProjectCatalog implements ApplicationRunner {
+
+    /** Official names of all faculties of Aydın Adnan Menderes University (source: adu.edu.tr/tr/fakulteler). */
+    static final List<String> FACULTIES = List.of(
+            "Diş Hekimliği Fakültesi",
+            "Eğitim Fakültesi",
+            "Fen Fakültesi",
+            "Hemşirelik Fakültesi",
+            "İlahiyat Fakültesi",
+            "İletişim Fakültesi",
+            "İnsan ve Toplum Bilimleri Fakültesi",
+            "Kuşadası Denizcilik Fakültesi",
+            "Mühendislik Fakültesi",
+            "Nazilli Güzel Sanatlar Fakültesi",
+            "Nazilli İktisadi ve İdari Bilimler Fakültesi",
+            "Sağlık Bilimleri Fakültesi",
+            "Siyasal Bilgiler Fakültesi",
+            "Söke İşletme Fakültesi",
+            "Söke Mimarlık ve Tasarım Fakültesi",
+            "Spor Bilimleri Fakültesi",
+            "Tıp Fakültesi",
+            "Turizm Fakültesi",
+            "Uygulamalı Bilimler Fakültesi",
+            "Veteriner Fakültesi",
+            "Ziraat Fakültesi");
+
+    /** Unit names used by the first catalog. Existing records keep their projects and get the official name. */
+    private static final Map<String, String> RENAMED_UNITS = Map.of(
+            "Faculty of Engineering", "Mühendislik Fakültesi",
+            "Faculty of Education", "Eğitim Fakültesi",
+            "Faculty of Communication", "İletişim Fakültesi");
 
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
@@ -25,10 +56,16 @@ class ProjectCatalog implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        // Give a new installation a small starting catalog. Preserve existing catalogs.
-        if (units.count() == 0) {
-            units.saveAll(List.of(new AcademicUnit("Faculty of Engineering"),
-                    new AcademicUnit("Faculty of Education"), new AcademicUnit("Faculty of Communication")));
+        RENAMED_UNITS.forEach((oldName, officialName) -> units.findByUnitName(oldName).ifPresent(unit -> {
+            if (units.findByUnitName(officialName).isEmpty()) {
+                unit.setUnitName(officialName);
+                units.saveAndFlush(unit);
+            }
+        }));
+        for (String faculty : FACULTIES) {
+            if (units.findByUnitName(faculty).isEmpty()) {
+                units.save(new AcademicUnit(faculty));
+            }
         }
         if (categories.count() == 0) {
             categories.saveAll(List.of(new Category("Course Project"), new Category("Graduation Project"),

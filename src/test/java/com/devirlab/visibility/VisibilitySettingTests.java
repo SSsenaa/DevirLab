@@ -39,7 +39,7 @@ class VisibilitySettingTests {
         projects.deleteAll();
         users.deleteAll();
         owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
-        String unitId = units.findByUnitName("Faculty of Engineering").orElseThrow().getUnitId();
+        String unitId = units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId();
         String categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
         mvc.perform(post("/my-projects").with(user(owner.getEmail())).with(csrf())
                         .param("title", "Sensor network").param("summary", "A campus sensor study")

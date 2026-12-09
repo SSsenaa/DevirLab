@@ -129,7 +129,7 @@ public class ProjectController {
 
     private String formPage(Model model, String id) {
         model.addAttribute("projectId", id);
-        model.addAttribute("units", units.findAll(Sort.by("unitName")));
+        model.addAttribute("units", units.findAllInTurkishOrder());
         model.addAttribute("categories", categories.findAll(Sort.by("categoryName")));
         return "projects/form";
     }

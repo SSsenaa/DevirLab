@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -21,7 +22,8 @@ class H2ConsoleExposureTests {
 
     @Test
     void consoleIsNotServedAndPagesCannotBeFramed() throws Exception {
-        mvc.perform(get("/h2-console/")).andExpect(status().isNotFound());
+        // Since TASK-03 visitors are sent to the login page first, so a logged-in user checks that the console is gone.
+        mvc.perform(get("/h2-console/").with(user("someone@adu.edu.tr"))).andExpect(status().isNotFound());
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(header().string("X-Frame-Options", "DENY"));
     }
 

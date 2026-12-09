@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giriş yap')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main id="icerik" class="container narrow">
+    <div class="card">
+        <h1>Giriş yap</h1>
+
+        <div class="alert alert-error" th:if="${param.error}">E-posta veya şifre hatalı.</div>
+        <div class="alert alert-error" th:if="${param.unverified}">
+            Üniversite e-postan henüz doğrulanmadı. Giriş yapmadan önce e-postandaki bağlantıyı aç.
+            <a th:href="@{/verify/resend}">Bağlantıyı tekrar gönder</a>
+        </div>
+        <div class="alert alert-success" th:if="${param.logout}">Oturumun kapatıldı.</div>
+        <div class="alert alert-info" th:if="${param.expired}">
+            Hesabınla başka bir yerden giriş yapıldığı için bu oturum sonlandırıldı.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <label for="email">Üniversite e-postası</label>
+            <input type="email" id="email" name="email" placeholder="ad.soyad@stu.adu.edu.tr" autocomplete="username" required autofocus>
+
+            <label for="password">Şifre</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <button type="submit" class="btn">Giriş yap</button>
+        </form>
+
+        <p class="muted">Hesabın yok mu? <a th:href="@{/register}">Kayıt ol</a></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

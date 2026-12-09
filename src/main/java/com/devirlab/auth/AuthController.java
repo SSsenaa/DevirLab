@@ -14,25 +14,38 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
-/** Registration (US-01) and email verification (US-01) pages. */
+/** Registration and email verification (US-01), login page (US-02). */
 @Controller
 public class AuthController {
 
     private final RegistrationService registrationService;
     private final EmailVerificationService emailVerificationService;
+    private final CurrentUserService currentUserService;
     private final boolean showVerificationLink;
 
     public AuthController(RegistrationService registrationService,
                           EmailVerificationService emailVerificationService,
+                          CurrentUserService currentUserService,
                           @Value("${devirlab.verification.show-link-on-page:false}") boolean showVerificationLink) {
         this.registrationService = registrationService;
         this.emailVerificationService = emailVerificationService;
+        this.currentUserService = currentUserService;
         this.showVerificationLink = showVerificationLink;
     }
 
     @ModelAttribute("roles")
     public UserRole[] roles() {
         return UserRole.values();
+    }
+
+    // ---------- login (POST /login and POST /logout are handled by Spring Security) ----------
+
+    @GetMapping("/login")
+    public String showLoginForm() {
+        if (currentUserService.getCurrentUser().isPresent()) {
+            return "redirect:/";
+        }
+        return "auth/login";
     }
 
     // ---------- registration ----------

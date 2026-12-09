@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Görünürlük ayarı')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
+    <h1>Görünürlük ayarı</h1>
+    <p th:text="${project.title}"></p>
+    <form class="card project-form" method="post" th:object="${form}"
+          th:action="@{/my-projects/{id}/visibility(id=${project.projectId})}">
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
+        <fieldset>
+            <legend>Projeyi kimler görebilsin?</legend>
+            <div th:each="level : ${levels}">
+                <input type="radio" th:field="*{visibilityLevel}" th:value="${level.key}">
+                <label th:for="${#ids.prev('visibilityLevel')}" th:text="${level.value}"></label>
+            </div>
+        </fieldset>
+        <div class="project-actions">
+            <button class="btn" type="submit">Kaydet</button>
+            <a th:href="@{/my-projects}">Vazgeç</a>
+        </div>
+    </form>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

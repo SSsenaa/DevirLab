@@ -24,6 +24,8 @@
               th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
             <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
                th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
+            <a th:href="@{/my-projects/{id}/visibility(id=${project.projectId})}"
+               th:attr="aria-label=|${project.title} görünürlük ayarı|">Görünürlük</a>
         </div>
     </article>
 </div></main>

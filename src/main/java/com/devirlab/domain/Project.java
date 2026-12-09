@@ -91,6 +91,9 @@ public class Project {
     @JoinColumn(name = "visibility_setting_id", nullable = false, unique = true)
     private VisibilitySetting visibilitySetting = new VisibilitySetting(VisibilityLevel.PUBLIC);
 
+    // includes: exactly one experience record (created when the owner first writes it, US-15)
+    @OneToOne(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private ExperienceRecord experienceRecord;
     public Project() {
     }
 
@@ -202,6 +205,14 @@ public class Project {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public ExperienceRecord getExperienceRecord() {
+      return experienceRecord;
+    }
+
+    public void setExperienceRecord(ExperienceRecord experienceRecord) {
+      this.experienceRecord = experienceRecord;
     }
 
     public VisibilitySetting getVisibilitySetting() {

@@ -207,4 +207,63 @@ class ProjectManagementTests {
         mvc.perform(form("/my-projects", advisor)).andExpect(status().isForbidden());
         assertThat(projects.count()).isZero();
     }
+
+    @Test
+    void ownerCanSaveAndReopenExperienceRecord() throws Exception {
+        Project project = createProject();
+        String path = "/my-projects/" + project.getProjectId() + "/experience";
+
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", "Prototipi iki aşamada geliştirdik.")
+                        .param("attemptedMethods", "İki sensör modeli denedik.")
+                        .param("challenges", "Kalibrasyon uzun sürdü."))
+                .andExpect(redirectedUrl("/my-projects"));
+
+        String html = mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String decodedHtml = org.springframework.web.util.HtmlUtils.htmlUnescape(html);
+        assertThat(decodedHtml).contains(
+                "Prototipi iki aşamada geliştirdik.",
+                "İki sensör modeli denedik.",
+                "Kalibrasyon uzun sürdü.");
+    }
+
+    @Test
+    void ownerCanAddLessonsAndRecommendationsLater() throws Exception {
+        Project project = createProject();
+        String path = "/my-projects/" + project.getProjectId() + "/experience";
+        String process = "Önce prototipi kurduk.";
+        String lesson = "Kalibrasyonu erken yapmak zaman kazandırdı.";
+        String recommendation = "Her ölçümden önce sensörü kontrol edin.";
+
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", process))
+                .andExpect(redirectedUrl("/my-projects"));
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", process)
+                        .param("lessonsLearned", lesson)
+                        .param("recommendations", recommendation))
+                .andExpect(redirectedUrl("/my-projects"));
+
+        String html = mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String decodedHtml = org.springframework.web.util.HtmlUtils.htmlUnescape(html);
+        assertThat(decodedHtml).contains(process, lesson, recommendation);
+        assertThat(projects.findById(project.getProjectId()).orElseThrow().getExperienceRecord()).isNotNull();
+    }
+
+    @Test
+    void onlyTheOwnerCanOpenOrSaveTheExperienceRecord() throws Exception {
+        Project project = createProject();
+        User other = addUser("other@adu.edu.tr", UserRole.STUDENT);
+        String path = "/my-projects/" + project.getProjectId() + "/experience";
+
+        mvc.perform(get(path).with(user(other.getEmail()))).andExpect(status().isNotFound());
+        mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
+                .param("developmentProcess", "x")).andExpect(status().isNotFound());
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+    }
 }

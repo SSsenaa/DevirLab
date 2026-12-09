@@ -21,7 +21,9 @@
         <div class="project-row">
             <span th:text="${@catalogLabels.display(project.academicUnit.unitName)}"></span>
             <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
-               th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
+              th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
+            <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
+               th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
         </div>
     </article>
 </div></main>

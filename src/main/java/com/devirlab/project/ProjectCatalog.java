@@ -2,8 +2,10 @@ package com.devirlab.project;
 
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
+import com.devirlab.domain.SupportProgram;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
+import com.devirlab.repository.SupportProgramRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -39,6 +41,29 @@ class ProjectCatalog implements ApplicationRunner {
             "Veteriner Fakültesi",
             "Ziraat Fakültesi");
 
+    /** Project types (Category): what kind of work the project is. Required, exactly one. */
+    static final List<String> PROJECT_TYPES = List.of(
+            "Ders Projesi",
+            "Bitirme Projesi",
+            "Tez Çalışması",
+            "Araştırma Projesi",
+            "Topluluk Projesi",
+            "Bağımsız Proje");
+
+    /** Competition / support programs (SupportProgram). Optional, any number. */
+    static final List<String> SUPPORT_PROGRAMS = List.of(
+            "TEKNOFEST",
+            "TÜBİTAK 2209-A",
+            "TÜBİTAK 2209-B",
+            "BAP",
+            SupportProgramRepository.OTHER);
+
+    /** Category names used by the first catalog. "Competition Project" was a program, not a type. */
+    private static final Map<String, String> RENAMED_CATEGORIES = Map.of(
+            "Course Project", "Ders Projesi",
+            "Graduation Project", "Bitirme Projesi",
+            "Competition Project", "Bağımsız Proje");
+
     /** Unit names used by the first catalog. Existing records keep their projects and get the official name. */
     private static final Map<String, String> RENAMED_UNITS = Map.of(
             "Faculty of Engineering", "Mühendislik Fakültesi",
@@ -47,10 +72,12 @@ class ProjectCatalog implements ApplicationRunner {
 
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
+    private final SupportProgramRepository programs;
 
-    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories) {
+    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories, SupportProgramRepository programs) {
         this.units = units;
         this.categories = categories;
+        this.programs = programs;
     }
 
     @Override
@@ -67,9 +94,21 @@ class ProjectCatalog implements ApplicationRunner {
                 units.save(new AcademicUnit(faculty));
             }
         }
-        if (categories.count() == 0) {
-            categories.saveAll(List.of(new Category("Course Project"), new Category("Graduation Project"),
-                    new Category("Competition Project")));
+        RENAMED_CATEGORIES.forEach((oldName, newName) -> categories.findByCategoryName(oldName).ifPresent(category -> {
+            if (categories.findByCategoryName(newName).isEmpty()) {
+                category.setCategoryName(newName);
+                categories.saveAndFlush(category);
+            }
+        }));
+        for (String type : PROJECT_TYPES) {
+            if (categories.findByCategoryName(type).isEmpty()) {
+                categories.save(new Category(type));
+            }
+        }
+        for (String program : SUPPORT_PROGRAMS) {
+            if (programs.findByProgramName(program).isEmpty()) {
+                programs.save(new SupportProgram(program));
+            }
         }
     }
 }

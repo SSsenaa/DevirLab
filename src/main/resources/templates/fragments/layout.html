@@ -43,7 +43,8 @@
         <nav aria-label="Ana gezinme">
             <a data-nav="home" th:href="@{/}"><i class="bi bi-house-door-fill"></i>Ana Sayfa</a>
             <a th:href="@{/} + '#arsiv'"><i class="bi bi-folder2-open"></i>Projeler</a>
-            <a th:href="@{/(odak='kategori')} + '#arsiv'"><i class="bi bi-grid"></i>Kategoriler</a>
+            <a th:href="@{/(odak='kategori')} + '#arsiv'"><i class="bi bi-grid"></i>Proje türleri</a>
+            <a th:href="@{/(odak='program')} + '#arsiv'"><i class="bi bi-compass"></i>Yarışma ve destekler</a>
             <a th:href="@{/(odak='yil')} + '#arsiv'"><i class="bi bi-calendar3"></i>Yıllara göre</a>
             <a th:href="@{/(odak='birim')} + '#arsiv'"><i class="bi bi-bank"></i>Akademik birimler</a>
             <a data-nav="mine" th:if="${viewer != null}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>

@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -46,7 +47,7 @@ class ProjectManagementTests {
         users.deleteAll();
         owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
         unitId = units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId();
-        categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
+        categoryId = categories.findByCategoryName("Bitirme Projesi").orElseThrow().getCategoryId();
     }
 
     private User addUser(String email, UserRole role) {
@@ -120,7 +121,7 @@ class ProjectManagementTests {
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("form", new ProjectForm("Sensor network", "A campus sensor study",
-                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy")));
+                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy", List.of())));
         mvc.perform(form(path, owner)).andExpect(redirectedUrl("/my-projects"));
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(content().string(not(containsString("sensors, energy"))));
@@ -130,7 +131,7 @@ class ProjectManagementTests {
     void ownerCanEditDatesContentAndClassification() throws Exception {
         Project saved = createProject();
         String path = "/my-projects/" + saved.getProjectId();
-        String newCategory = categories.findByCategoryName("Course Project").orElseThrow().getCategoryId();
+        String newCategory = categories.findByCategoryName("Ders Projesi").orElseThrow().getCategoryId();
         String newUnit = units.findByUnitName("Eğitim Fakültesi").orElseThrow().getUnitId();
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("title", "Updated").param("summary", "Updated summary").param("purpose", "New goal")

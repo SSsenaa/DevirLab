@@ -19,7 +19,8 @@
                 <button type="button" data-year="" aria-pressed="true">Tümü</button>
                 <button th:each="year : ${years}" type="button" th:attr="data-year=${year}" aria-pressed="false" th:text="${year}"></button>
             </div>
-            <select id="category" aria-label="Kategori"><option value="">Tüm kategoriler</option><option th:each="cat : ${categories}" th:value="${cat}" th:text="${@catalogLabels.display(cat)}"></option></select>
+            <select id="category" aria-label="Proje türü"><option value="">Tüm proje türleri</option><option th:each="cat : ${categories}" th:value="${cat}" th:text="${@catalogLabels.display(cat)}"></option></select>
+            <select id="program" aria-label="Yarışma / destek programı"><option value="">Tüm programlar</option><option th:each="program : ${programs}" th:value="${program}" th:text="${program}"></option></select>
             <select id="unit" aria-label="Akademik birim"><option value="">Tüm birimler</option><option th:each="unit : ${units}" th:value="${unit}" th:text="${@catalogLabels.display(unit)}"></option></select>
             <select id="sort" aria-label="Sıralama"><option th:if="${examples}" value="featured">Öne çıkan</option><option value="latest">En yeni</option><option value="oldest">En eski</option><option value="name">Ada göre</option></select>
             <div class="view-switch" role="group" aria-label="Görünüm"><button type="button" id="as-grid" aria-label="Izgara görünümü" aria-pressed="true"><i class="bi bi-grid-fill"></i></button><button type="button" id="as-list" aria-label="Liste görünümü" aria-pressed="false"><i class="bi bi-list-ul"></i></button></div>
@@ -31,7 +32,7 @@
         </div>
         <div id="card-grid" class="card-grid">
             <article class="gallery-card" th:each="card : ${cards}" th:classappend="${card.locked} ? 'restricted'"
-                     th:attr="data-id=${card.id},data-year=${card.year},data-category=${card.category},data-unit=${card.unit},data-keywords=${#strings.listJoin(card.keywords, ' ')}">
+                     th:attr="data-id=${card.id},data-year=${card.year},data-category=${card.category},data-programs=${#strings.listJoin(card.programs, '|')},data-unit=${card.unit},data-keywords=${#strings.listJoin(card.keywords, ' ')}">
                 <div class="cover">
                     <img th:if="${card.image != null}" th:src="@{${card.image}}" referrerpolicy="no-referrer" alt="">
                     <img th:if="${card.image == null}" class="default-cover" th:src="@{/images/emblem.png}" alt="">
@@ -39,12 +40,30 @@
                     <button type="button" class="save-card" aria-pressed="false" th:attr="aria-label=|${card.title} · bu cihazda kaydet|"><i class="bi bi-bookmark"></i></button>
                 </div>
                 <div class="card-copy">
-                    <span class="category-tag" th:text="${@catalogLabels.display(card.category)}"></span>
+                    <div class="card-tags">
+                        <span class="category-tag" th:text="${@catalogLabels.display(card.category)}"></span>
+                        <span class="program-tag" th:each="program : ${card.programs}" th:text="${program}"></span>
+                    </div>
                     <h3><button type="button" class="card-title" th:text="${card.title}"></button></h3>
-                    <p class="summary" th:text="${card.locked ? 'Bu örnekte proje ayrıntılarının paylaşımı izne bağlıdır.' : card.summary}"></p>
+                    <p class="summary" th:text="${card.locked ? 'Özet, amaç ve deneyim kaydı erişim izniyle açılır.' : card.summary}"></p>
                     <div class="meta"><span><i class="bi bi-calendar3"></i><span th:text="${card.year}"></span></span><span th:if="${!#strings.isEmpty(card.author)}"><i class="bi bi-person"></i><span th:text="${card.author}"></span></span></div>
                     <div class="meta unit"><i class="bi bi-bank"></i><span th:text="${@catalogLabels.display(card.unit)}"></span></div>
-                    <p class="purpose" hidden th:unless="${card.locked}" th:text="${card.purpose}"></p>
+                    <ul class="keyword-list" th:unless="${card.keywords.empty}" aria-label="Anahtar kelimeler">
+                        <li th:each="keyword : ${card.keywords}" th:text="${keyword}"></li>
+                    </ul>
+                    <div class="card-detail" hidden>
+                        <p class="detail-meta"><span th:text="${card.year}"></span> · <span th:text="${@catalogLabels.display(card.unit)}"></span><th:block th:unless="${#strings.isEmpty(card.period)}"> · <span th:text="${card.period}"></span></th:block></p>
+                        <div class="detail-keywords" th:unless="${card.keywords.empty}"><h3>Anahtar kelimeler</h3>
+                            <ul class="keyword-list"><li th:each="keyword : ${card.keywords}"><button type="button" class="keyword-search" th:text="${keyword}" th:attr="aria-label=|${keyword} ile ara|"></button></li></ul></div>
+                        <th:block th:unless="${card.locked}">
+                            <h3>Özet</h3><p th:text="${card.summary}"></p>
+                            <th:block th:unless="${#strings.isEmpty(card.purpose)}"><h3>Projenin amacı</h3><p th:text="${card.purpose}"></p></th:block>
+                            <th:block th:unless="${#strings.isEmpty(card.author)}"><h3>Proje sahibi</h3><p th:text="${card.author}"></p></th:block>
+                            <th:block th:unless="${card.experience.empty}"><h3 class="experience-title">Deneyim kaydı</h3>
+                                <dl class="experience-list"><th:block th:each="item : ${card.experience}"><dt th:text="${item.label}"></dt><dd th:text="${item.text}"></dd></th:block></dl></th:block>
+                        </th:block>
+                        <p class="detail-locked" th:if="${card.locked}"><i class="bi bi-lock"></i> Özet, amaç, tarihler, proje sahibi ve deneyim kaydı erişim izni onaylanınca açılır.</p>
+                    </div>
                 </div>
             </article>
         </div>
@@ -55,8 +74,7 @@
         </div>
         <dialog id="detail" aria-labelledby="detail-title">
             <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
-            <span class="detail-category"></span><h2 id="detail-title"></h2><p class="detail-meta"></p><p class="detail-summary"></p>
-            <h3 class="purpose-label">Projenin amacı</h3><p class="detail-purpose"></p>
+            <div class="detail-tags"></div><h2 id="detail-title"></h2><div class="detail-body"></div>
         </dialog>
     </section>
 </main>

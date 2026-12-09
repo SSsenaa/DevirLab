@@ -10,6 +10,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
@@ -20,7 +22,9 @@ import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Domain model class: Project.
@@ -30,7 +34,8 @@ import java.util.List;
  * Associations used by user and access control (US-20):
  *  - creates     : User (owner)        1 -> owner
  *  - belongs to  : AcademicUnit        1 -> academicUnit
- *  - classifies  : Category            1 -> category
+ *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
+ *  - supported by: SupportProgram   0..* -> supportPrograms (e.g. TEKNOFEST, TÜBİTAK 2209-A)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
  * Other associations of the domain model (advisor, team, experience record,
  * external resources) are added by the related tasks.
@@ -85,6 +90,12 @@ public class Project {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    // supported by: zero or more competition / support programs
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "project_support_programs", joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "program_id"))
+    private Set<SupportProgram> supportPrograms = new LinkedHashSet<>();
 
     // has: exactly one visibility setting (default PUBLIC until the owner changes it, US-19)
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
@@ -197,6 +208,10 @@ public class Project {
 
     public void setAcademicUnit(AcademicUnit academicUnit) {
         this.academicUnit = academicUnit;
+    }
+
+    public Set<SupportProgram> getSupportPrograms() {
+        return supportPrograms;
     }
 
     public Category getCategory() {

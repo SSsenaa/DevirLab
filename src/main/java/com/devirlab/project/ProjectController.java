@@ -2,15 +2,16 @@ package com.devirlab.project;
 
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
+import com.devirlab.domain.SupportProgram;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
+import com.devirlab.repository.SupportProgramRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,13 +35,16 @@ public class ProjectController {
     private final ProjectRepository projects;
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
+    private final SupportProgramRepository programs;
     private final UserRepository users;
 
     public ProjectController(ProjectRepository projects, AcademicUnitRepository units,
-                             CategoryRepository categories, UserRepository users) {
+                             CategoryRepository categories, SupportProgramRepository programs,
+                             UserRepository users) {
         this.projects = projects;
         this.units = units;
         this.categories = categories;
+        this.programs = programs;
         this.users = users;
     }
 
@@ -103,8 +107,13 @@ public class ProjectController {
         if (!errors.hasFieldErrors("categoryId")) {
             category = categories.findById(form.categoryId()).orElse(null);
             if (category == null) {
-                errors.rejectValue("categoryId", "invalid.category", "Listeden bir kategori seç.");
+                errors.rejectValue("categoryId", "invalid.category", "Listeden bir proje türü seç.");
             }
+        }
+        List<String> programIds = form.programIds().stream().distinct().toList();
+        List<SupportProgram> selectedPrograms = programs.findAllById(programIds);
+        if (selectedPrograms.size() != programIds.size()) {
+            errors.rejectValue("programIds", "invalid.program", "Listeden bir yarışma veya destek programı seç.");
         }
         if (errors.hasErrors()) {
             return formPage(model, project.getProjectId());
@@ -117,6 +126,8 @@ public class ProjectController {
         project.setEndDate(form.endDate());
         project.setAcademicUnit(unit);
         project.setCategory(category);
+        project.getSupportPrograms().clear();
+        project.getSupportPrograms().addAll(selectedPrograms);
         project.getKeywords().clear();
         project.getKeywords().addAll(keywords);
         if (!creating) {
@@ -130,7 +141,8 @@ public class ProjectController {
     private String formPage(Model model, String id) {
         model.addAttribute("projectId", id);
         model.addAttribute("units", units.findAllInTurkishOrder());
-        model.addAttribute("categories", categories.findAll(Sort.by("categoryName")));
+        model.addAttribute("categories", categories.findAllInTurkishOrder());
+        model.addAttribute("programs", programs.findAllInTurkishOrder());
         return "projects/form";
     }
 

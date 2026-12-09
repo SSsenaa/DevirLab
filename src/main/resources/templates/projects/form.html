@@ -38,14 +38,23 @@
                 <p id="unit-error" class="field-error" th:errors="*{unitId}"></p>
             </div>
             <div>
-                <label for="categoryId">Kategori</label>
+                <label for="categoryId">Proje türü</label>
                 <select th:field="*{categoryId}" required aria-describedby="category-error">
-                    <option value="">Kategori seç</option>
+                    <option value="">Proje türü seç</option>
                     <option th:each="category : ${categories}" th:value="${category.categoryId}" th:text="${@catalogLabels.display(category.categoryName)}"></option>
                 </select>
                 <p id="category-error" class="field-error" th:errors="*{categoryId}"></p>
             </div>
         </div>
+        <fieldset class="program-choices" aria-describedby="programs-hint programs-error">
+            <legend>Yarışma / destek programı <span>(isteğe bağlı)</span></legend>
+            <p id="programs-hint" class="hint">Proje bir yarışmaya katıldıysa veya destek aldıysa işaretle. Birden fazla seçebilirsin.</p>
+            <label class="check" th:each="program : ${programs}">
+                <input type="checkbox" th:field="*{programIds}" th:value="${program.programId}">
+                <span th:text="${program.programName}"></span>
+            </label>
+            <p id="programs-error" class="field-error" th:errors="*{programIds}"></p>
+        </fieldset>
         <label for="keywords">Anahtar kelimeler <span>(isteğe bağlı)</span></label>
         <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">
         <p id="keywords-hint" class="hint">Anahtar kelimeleri virgülle ayır.</p>

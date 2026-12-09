@@ -24,7 +24,8 @@ Only the classes needed for user and access control are included:
 | Class | Used for |
 |---|---|
 | `User`, `UserRole` | registration, verification, login (US-01, US-02) |
-| `Project`, `AcademicUnit`, `Category` | project information shown according to access rules (US-20) |
+| `Project`, `AcademicUnit`, `Category` | project information shown according to access rules (US-20). `Category` is the project type (Ders Projesi, Bitirme Projesi, ...) |
+| `SupportProgram` | optional competition / support programs of a project (TEKNOFEST, TÜBİTAK 2209-A, ...), 0..* per project |
 | `VisibilitySetting`, `VisibilityLevel` | PUBLIC / ADU_TEAM_ONLY / APPROVAL_REQUIRED (US-20) |
 | `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20) |
 

@@ -11,7 +11,7 @@ public class CatalogLabels {
             case "Faculty of Communication" -> "İletişim Fakültesi";
             case "Course Project" -> "Ders Projesi";
             case "Graduation Project" -> "Bitirme Projesi";
-            case "Competition Project" -> "Yarışma Projesi";
+            case "Competition Project" -> "Bağımsız Proje";
             default -> name;
         };
     }

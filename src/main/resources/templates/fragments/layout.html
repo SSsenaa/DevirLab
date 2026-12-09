@@ -32,10 +32,10 @@
                     <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
                 </summary>
                 <div class="account-options"><a th:href="@{/my-projects}">Projelerim</a>
-                    <form th:if="${previewLogin}" th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
+                    <form th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
                 </div>
             </details>
-            <a th:if="${viewer == null and previewLogin == true}" class="btn login-link" th:href="@{/login}"><i class="bi bi-person"></i>Demo girişi</a>
+            <a th:if="${viewer == null}" class="btn login-link" th:href="@{/login}"><i class="bi bi-person"></i>Giriş yap</a>
         </div>
     </header>
     <div class="nav-scrim" hidden></div>

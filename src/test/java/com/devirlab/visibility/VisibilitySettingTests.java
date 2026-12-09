@@ -113,7 +113,8 @@ class VisibilitySettingTests {
         mvc.perform(get(path).with(user(other.getEmail()))).andExpect(status().isNotFound());
         mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
                 .param("visibilityLevel", "ADU_TEAM_ONLY")).andExpect(status().isNotFound());
-        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
         assertThat(project().getVisibilityLevel()).isEqualTo(VisibilityLevel.PUBLIC);
     }
 }

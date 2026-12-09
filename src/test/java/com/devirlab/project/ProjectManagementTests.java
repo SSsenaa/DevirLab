@@ -201,8 +201,9 @@ class ProjectManagementTests {
 
     @Test
     void creationRequiresASignedInStudent() throws Exception {
-        mvc.perform(get("/my-projects")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/my-projects").with(csrf())).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get("/my-projects")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(post("/my-projects").with(csrf())).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
         User advisor = addUser("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
         mvc.perform(form("/my-projects", advisor)).andExpect(status().isForbidden());
         assertThat(projects.count()).isZero();
@@ -264,6 +265,7 @@ class ProjectManagementTests {
         mvc.perform(get(path).with(user(other.getEmail()))).andExpect(status().isNotFound());
         mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
                 .param("developmentProcess", "x")).andExpect(status().isNotFound());
-        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
     }
 }

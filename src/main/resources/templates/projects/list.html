@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Projelerim')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <header class="project-heading">
+        <h1>Projelerim</h1>
+        <a th:if="${canCreate}" class="btn" th:href="@{/my-projects/new}">Yeni proje</a>
+    </header>
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <div th:if="${projects.empty}" class="card"><p>Henüz projen yok.</p></div>
+    <article th:each="project : ${projects}" class="card project-item">
+        <div class="project-meta">
+            <span th:text="${@catalogLabels.display(project.category.categoryName)}"></span>
+            <span aria-hidden="true">·</span>
+            <span th:text="${project.year}"></span>
+        </div>
+        <h2 th:text="${project.title}"></h2>
+        <p class="project-summary" th:text="${project.summary}"></p>
+        <div class="project-row">
+            <span th:text="${@catalogLabels.display(project.academicUnit.unitName)}"></span>
+            <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
+               th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
+        </div>
+    </article>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

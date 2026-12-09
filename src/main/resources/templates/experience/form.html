@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Deneyim kaydı')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
+    <h1>Deneyim kaydı</h1>
+    <p th:text="${project.title}"></p>
+    <form class="card project-form" method="post" th:object="${form}"
+          th:action="@{/my-projects/{id}/experience(id=${project.projectId})}">
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
+
+        <label for="developmentProcess">Geliştirme süreci</label>
+        <textarea th:field="*{developmentProcess}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{developmentProcess}"></p>
+
+        <label for="attemptedMethods">Denenen yöntemler</label>
+        <textarea th:field="*{attemptedMethods}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{attemptedMethods}"></p>
+
+        <label for="challenges">Karşılaşılan zorluklar</label>
+        <textarea th:field="*{challenges}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{challenges}"></p>
+
+        <label for="lessonsLearned">Çıkarılan dersler</label>
+        <textarea th:field="*{lessonsLearned}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{lessonsLearned}"></p>
+
+        <label for="recommendations">Öneriler</label>
+        <textarea th:field="*{recommendations}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{recommendations}"></p>
+
+        <label for="continuationPoints">Devam noktaları</label>
+        <textarea th:field="*{continuationPoints}" rows="5" maxlength="5000"></textarea>
+        <p class="field-error" th:errors="*{continuationPoints}"></p>
+
+        <div class="project-actions">
+            <button class="btn" type="submit">Kaydet</button>
+            <a th:href="@{/my-projects}">Vazgeç</a>
+        </div>
+    </form>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

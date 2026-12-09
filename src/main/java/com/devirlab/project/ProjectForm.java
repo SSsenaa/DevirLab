@@ -1,7 +1,6 @@
 package com.devirlab.project;
 
 import com.devirlab.domain.Project;
-import com.devirlab.domain.SupportProgram;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -20,10 +19,10 @@ public record ProjectForm(
         @NotBlank String unitId,
         @NotBlank String categoryId,
         String keywords,
-        List<String> programIds) {
+        List<SupportProgram> programs) {
 
     public ProjectForm {
-        programIds = programIds == null ? List.of() : List.copyOf(programIds);
+        programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();
     }
 
     static ProjectForm empty() {
@@ -34,7 +33,7 @@ public record ProjectForm(
         return new ProjectForm(project.getTitle(), project.getSummary(), project.getPurpose(),
                 project.getStartDate(), project.getEndDate(), project.getAcademicUnit().getUnitId(),
                 project.getCategory().getCategoryId(), String.join(", ", project.getKeywords()),
-                project.getSupportPrograms().stream().map(SupportProgram::getProgramId).toList());
+                List.copyOf(project.getSupportPrograms()));
     }
 
     List<String> keywordList() {

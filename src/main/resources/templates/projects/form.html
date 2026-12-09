@@ -50,10 +50,10 @@
             <legend>Yarışma / destek programı <span>(isteğe bağlı)</span></legend>
             <p id="programs-hint" class="hint">Proje bir yarışmaya katıldıysa veya destek aldıysa işaretle. Birden fazla seçebilirsin.</p>
             <label class="check" th:each="program : ${programs}">
-                <input type="checkbox" th:field="*{programIds}" th:value="${program.programId}">
-                <span th:text="${program.programName}"></span>
+                <input type="checkbox" th:field="*{programs}" th:value="${program}">
+                <span th:text="${program.label}"></span>
             </label>
-            <p id="programs-error" class="field-error" th:errors="*{programIds}"></p>
+            <p id="programs-error" class="field-error" th:errors="*{programs}"></p>
         </fieldset>
         <label for="keywords">Anahtar kelimeler <span>(isteğe bağlı)</span></label>
         <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">

@@ -2,10 +2,8 @@ package com.devirlab.project;
 
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
-import com.devirlab.domain.SupportProgram;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
-import com.devirlab.repository.SupportProgramRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -50,14 +48,6 @@ class ProjectCatalog implements ApplicationRunner {
             "Topluluk Projesi",
             "Bağımsız Proje");
 
-    /** Competition / support programs (SupportProgram). Optional, any number. */
-    static final List<String> SUPPORT_PROGRAMS = List.of(
-            "TEKNOFEST",
-            "TÜBİTAK 2209-A",
-            "TÜBİTAK 2209-B",
-            "BAP",
-            SupportProgramRepository.OTHER);
-
     /** Category names used by the first catalog. "Competition Project" was a program, not a type. */
     private static final Map<String, String> RENAMED_CATEGORIES = Map.of(
             "Course Project", "Ders Projesi",
@@ -72,12 +62,10 @@ class ProjectCatalog implements ApplicationRunner {
 
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
-    private final SupportProgramRepository programs;
 
-    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories, SupportProgramRepository programs) {
+    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories) {
         this.units = units;
         this.categories = categories;
-        this.programs = programs;
     }
 
     @Override
@@ -103,11 +91,6 @@ class ProjectCatalog implements ApplicationRunner {
         for (String type : PROJECT_TYPES) {
             if (categories.findByCategoryName(type).isEmpty()) {
                 categories.save(new Category(type));
-            }
-        }
-        for (String program : SUPPORT_PROGRAMS) {
-            if (programs.findByProgramName(program).isEmpty()) {
-                programs.save(new SupportProgram(program));
             }
         }
     }

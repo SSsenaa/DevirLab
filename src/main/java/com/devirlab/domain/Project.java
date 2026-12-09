@@ -1,5 +1,7 @@
 package com.devirlab.domain;
 
+import com.devirlab.project.SupportProgram;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -10,8 +12,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
@@ -30,12 +32,13 @@ import java.util.Set;
  * Domain model class: Project.
  * Attributes: projectId, title, summary, purpose, startDate, endDate [0..1], /year (derived),
  * keywords [0..*], coverImageUrl [0..1], createdDate, updatedDate.
+ * Implementation addition: supportPrograms [0..*] (TEKNOFEST, TÜBİTAK 2209-A, ...), kept apart from
+ * Category (the project type). Like keywords, it is a list of values, not a separate class.
  *
  * Associations used by user and access control (US-20):
  *  - creates     : User (owner)        1 -> owner
  *  - belongs to  : AcademicUnit        1 -> academicUnit
  *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
- *  - supported by: SupportProgram   0..* -> supportPrograms (e.g. TEKNOFEST, TÜBİTAK 2209-A)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
  * Other associations of the domain model (advisor, team, experience record,
  * external resources) are added by the related tasks.
@@ -91,10 +94,11 @@ public class Project {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // supported by: zero or more competition / support programs
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "project_support_programs", joinColumns = @JoinColumn(name = "project_id"),
-            inverseJoinColumns = @JoinColumn(name = "program_id"))
+    // zero or more competition / support programs (stored like keywords)
+    @ElementCollection
+    @CollectionTable(name = "project_support_programs", joinColumns = @JoinColumn(name = "project_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "program", length = 40)
     private Set<SupportProgram> supportPrograms = new LinkedHashSet<>();
 
     // has: exactly one visibility setting (default PUBLIC until the owner changes it, US-19)

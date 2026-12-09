@@ -2,7 +2,7 @@ package com.devirlab.web;
 
 import com.devirlab.domain.ExperienceRecord;
 import com.devirlab.domain.Project;
-import com.devirlab.domain.SupportProgram;
+import com.devirlab.project.SupportProgram;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -44,7 +44,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
         return new GalleryCard(project.getProjectId(), project.getTitle(), project.getSummary(),
                 project.getPurpose(), project.getYear(), period(project.getStartDate(), project.getEndDate()),
                 project.getCategory().getCategoryName(),
-                project.getSupportPrograms().stream().map(SupportProgram::getProgramName).sorted().toList(),
+                project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
                 coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), false,
                 experience(project.getExperienceRecord()));

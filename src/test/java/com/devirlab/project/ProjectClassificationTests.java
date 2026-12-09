@@ -2,13 +2,11 @@ package com.devirlab.project;
 
 import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
-import com.devirlab.domain.SupportProgram;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
-import com.devirlab.repository.SupportProgramRepository;
 import com.devirlab.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Project type (Category) and competition / support program (SupportProgram) are separate (review item 2). */
+/** Project type (Category) and competition / support program are separate (review item 2). */
 @SpringBootTest
 @AutoConfigureMockMvc
 class ProjectClassificationTests {
@@ -37,7 +35,6 @@ class ProjectClassificationTests {
     @Autowired UserRepository users;
     @Autowired AcademicUnitRepository units;
     @Autowired CategoryRepository categories;
-    @Autowired SupportProgramRepository programs;
     @Autowired ProjectCatalog catalog;
     @Autowired TransactionTemplate tx;
 
@@ -52,9 +49,6 @@ class ProjectClassificationTests {
         owner = users.save(owner);
     }
 
-    private String program(String name) {
-        return programs.findByProgramName(name).orElseThrow().getProgramId();
-    }
 
     private MockHttpServletRequestBuilder form(String... programIds) {
         return post("/my-projects").with(user(owner.getEmail())).with(csrf())
@@ -63,8 +57,8 @@ class ProjectClassificationTests {
                 .param("unitId", units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId())
                 .param("categoryId", categories.findByCategoryName("Bitirme Projesi").orElseThrow().getCategoryId())
                 .param("keywords", "ESP32, IoT")
-                .param("_programIds", "on")
-                .param("programIds", programIds.length == 0 ? null : programIds);
+                .param("_programs", "on")
+                .param("programs", programIds.length == 0 ? null : programIds);
     }
 
     @Test
@@ -72,7 +66,7 @@ class ProjectClassificationTests {
         assertThat(categories.findAll()).extracting(Category::getCategoryName)
                 .containsAll(ProjectCatalog.PROJECT_TYPES)
                 .doesNotContain("TEKNOFEST", "TÜBİTAK 2209-A", "Course Project", "Competition Project");
-        assertThat(programs.findAllInTurkishOrder()).extracting(SupportProgram::getProgramName)
+        assertThat(SupportProgram.labels())
                 .containsExactly("BAP", "TEKNOFEST", "TÜBİTAK 2209-A", "TÜBİTAK 2209-B", "Diğer");
     }
 
@@ -97,12 +91,12 @@ class ProjectClassificationTests {
 
     @Test
     void graduationProjectCanAlsoBeA2209AndTeknofestProject() throws Exception {
-        mvc.perform(form(program("TÜBİTAK 2209-A"), program("TEKNOFEST"))).andExpect(redirectedUrl("/my-projects"));
+        mvc.perform(form("TUBITAK_2209_A", "TEKNOFEST")).andExpect(redirectedUrl("/my-projects"));
         tx.executeWithoutResult(status -> {
             Project saved = projects.findAll().get(0);
             assertThat(saved.getCategory().getCategoryName()).isEqualTo("Bitirme Projesi");
-            assertThat(saved.getSupportPrograms()).extracting(SupportProgram::getProgramName)
-                    .containsExactlyInAnyOrder("TÜBİTAK 2209-A", "TEKNOFEST");
+            assertThat(saved.getSupportPrograms())
+                    .containsExactlyInAnyOrder(SupportProgram.TUBITAK_2209_A, SupportProgram.TEKNOFEST);
         });
         mvc.perform(get("/").param("koleksiyon", "kampus"))
                 .andExpect(content().string(containsString("class=\"category-tag\">Bitirme Projesi<")))
@@ -113,13 +107,13 @@ class ProjectClassificationTests {
 
     @Test
     void programsAreOptionalAndCanBeRemoved() throws Exception {
-        mvc.perform(form(program("BAP"))).andExpect(redirectedUrl("/my-projects"));
+        mvc.perform(form("BAP")).andExpect(redirectedUrl("/my-projects"));
         Project saved = projects.findAll().get(0);
         // Unticking every box sends only Spring's "_programIds" marker.
         mvc.perform(post("/my-projects/" + saved.getProjectId()).with(user(owner.getEmail())).with(csrf())
                         .param("title", "x").param("summary", "y").param("purpose", "z").param("startDate", "2026-02-01")
                         .param("unitId", saved.getAcademicUnit().getUnitId()).param("categoryId", saved.getCategory().getCategoryId())
-                        .param("_programIds", "on"))
+                        .param("_programs", "on"))
                 .andExpect(redirectedUrl("/my-projects"));
         tx.executeWithoutResult(status -> assertThat(projects.findById(saved.getProjectId()).orElseThrow()
                 .getSupportPrograms()).isEmpty());

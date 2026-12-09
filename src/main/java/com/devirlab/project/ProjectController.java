@@ -2,13 +2,11 @@ package com.devirlab.project;
 
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
-import com.devirlab.domain.SupportProgram;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
-import com.devirlab.repository.SupportProgramRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
 import jakarta.validation.Valid;
@@ -35,16 +33,13 @@ public class ProjectController {
     private final ProjectRepository projects;
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
-    private final SupportProgramRepository programs;
     private final UserRepository users;
 
     public ProjectController(ProjectRepository projects, AcademicUnitRepository units,
-                             CategoryRepository categories, SupportProgramRepository programs,
-                             UserRepository users) {
+                             CategoryRepository categories, UserRepository users) {
         this.projects = projects;
         this.units = units;
         this.categories = categories;
-        this.programs = programs;
         this.users = users;
     }
 
@@ -110,11 +105,6 @@ public class ProjectController {
                 errors.rejectValue("categoryId", "invalid.category", "Listeden bir proje türü seç.");
             }
         }
-        List<String> programIds = form.programIds().stream().distinct().toList();
-        List<SupportProgram> selectedPrograms = programs.findAllById(programIds);
-        if (selectedPrograms.size() != programIds.size()) {
-            errors.rejectValue("programIds", "invalid.program", "Listeden bir yarışma veya destek programı seç.");
-        }
         if (errors.hasErrors()) {
             return formPage(model, project.getProjectId());
         }
@@ -127,7 +117,7 @@ public class ProjectController {
         project.setAcademicUnit(unit);
         project.setCategory(category);
         project.getSupportPrograms().clear();
-        project.getSupportPrograms().addAll(selectedPrograms);
+        project.getSupportPrograms().addAll(form.programs());
         project.getKeywords().clear();
         project.getKeywords().addAll(keywords);
         if (!creating) {
@@ -142,7 +132,7 @@ public class ProjectController {
         model.addAttribute("projectId", id);
         model.addAttribute("units", units.findAllInTurkishOrder());
         model.addAttribute("categories", categories.findAllInTurkishOrder());
-        model.addAttribute("programs", programs.findAllInTurkishOrder());
+        model.addAttribute("programs", SupportProgram.values());
         return "projects/form";
     }
 

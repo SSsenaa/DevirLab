@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Deneyim kaydı')}"></head>
+<head th:replace="~{fragments/layout :: head('Proje deneyimi')}"></head>
 <body data-page="mine">
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main id="icerik" class="workspace projects"><div class="owned-area">
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
-    <h1>Deneyim kaydı</h1>
+    <h1>Proje deneyimi</h1>
     <p th:text="${project.title}"></p>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/experience(id=${project.projectId})}">
-        <p class="form-intro">Tüm alanlar isteğe bağlı. Kaydını proje ilerledikçe güncelleyebilirsin.</p>
+        <p class="form-intro">Tüm alanlar isteğe bağlı. Proje ilerledikçe notlarını güncelleyebilirsin.</p>
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
 
         <fieldset class="form-section">
-            <legend>Süreç ve zorluklar</legend>
+            <legend>Proje süreci</legend>
 
-            <label for="developmentProcess">Geliştirme süreci</label>
+            <label for="developmentProcess">Geliştirme aşamaları</label>
             <textarea th:field="*{developmentProcess}" rows="3" maxlength="5000"></textarea>
             <p class="field-error" th:errors="*{developmentProcess}"></p>
 
@@ -29,17 +29,17 @@
         </fieldset>
 
         <fieldset class="form-section">
-            <legend>Dersler ve devam</legend>
+            <legend>Sonraki ekibe notlar</legend>
 
-            <label for="lessonsLearned">Çıkarılan dersler</label>
+            <label for="lessonsLearned">Öğrendiklerimiz</label>
             <textarea th:field="*{lessonsLearned}" rows="3" maxlength="5000"></textarea>
             <p class="field-error" th:errors="*{lessonsLearned}"></p>
 
-            <label for="recommendations">Öneriler</label>
+            <label for="recommendations">Önerilerimiz</label>
             <textarea th:field="*{recommendations}" rows="3" maxlength="5000"></textarea>
             <p class="field-error" th:errors="*{recommendations}"></p>
 
-            <label for="continuationPoints">Devam noktaları</label>
+            <label for="continuationPoints">Sonraki adımlar</label>
             <textarea th:field="*{continuationPoints}" rows="3" maxlength="5000"></textarea>
             <p class="field-error" th:errors="*{continuationPoints}"></p>
         </fieldset>

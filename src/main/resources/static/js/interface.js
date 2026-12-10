@@ -28,6 +28,7 @@
     const cards = $$('.gallery-card', grid);
     const search = $('#site-search');
     const category = $('#category');
+    const program = $('#program');
     const unit = $('#unit');
     const sort = $('#sort');
     const yearButtons = $$('#years button');
@@ -56,6 +57,7 @@
         for (const card of sorted) {
             const data = card.dataset;
             card.hidden = Boolean((year && year !== data.year) || (category.value && category.value !== data.category)
+                || (program.value && !(data.programs || '').split('|').includes(program.value))
                 || (unit.value && unit.value !== data.unit) || (savedOnly && !saved.has(data.id))
                 || (term && !lookup.get(card).includes(term)));
             if (!card.hidden) count++;
@@ -89,22 +91,26 @@
         });
         $('.card-title', card).addEventListener('click', () => {
             $('#detail-title').textContent = textOf('.card-title', card);
-            $('.detail-category', detail).textContent = textOf('.category-tag', card);
-            $('.detail-meta', detail).textContent = card.dataset.year + ' · ' + textOf('.meta.unit', card);
-            $('.detail-summary', detail).textContent = textOf('.summary', card);
-            const purpose = textOf('.purpose', card);
-            $('.purpose-label', detail).hidden = !purpose;
-            $('.detail-purpose', detail).textContent = purpose;
+            $('.detail-tags', detail).replaceChildren($('.card-tags', card).cloneNode(true));
+            $('.detail-body', detail).replaceChildren(...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true)));
             detail.showModal();
         });
     }
+    detail.addEventListener('click', event => {
+        const keyword = event.target.closest('.keyword-search');
+        if (!keyword) return;
+        detail.close();
+        search.value = keyword.textContent.trim();
+        render();
+        $('#arsiv').scrollIntoView();
+    });
     search.addEventListener('input', render);
     $('.searchbar').addEventListener('submit', event => {
         event.preventDefault();
         render();
         $('#arsiv').scrollIntoView();
     });
-    [category, unit, sort].forEach(control => control.addEventListener('change', render));
+    [category, program, unit, sort].forEach(control => control.addEventListener('change', render));
     yearButtons.forEach(button => button.addEventListener('click', () => {
         year = button.dataset.year;
         render();
@@ -116,7 +122,7 @@
         $('#arsiv').scrollIntoView();
     });
     $('#reset-filters')?.addEventListener('click', () => {
-        year = search.value = category.value = unit.value = '';
+        year = search.value = category.value = program.value = unit.value = '';
         savedOnly = false;
         render();
     });
@@ -125,7 +131,7 @@
         grid.classList.toggle('list', index === 1);
         views.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
     }));
-    const focusTargets = { kategori: category, birim: unit, yil: yearButtons[0] };
+    const focusTargets = { kategori: category, program, birim: unit, yil: yearButtons[0] };
     const focusFilter = key => {
         setMenu(false);
         $('#arsiv').scrollIntoView();

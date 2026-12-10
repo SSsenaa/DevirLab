@@ -143,3 +143,9 @@ dd { margin: 0; white-space: pre-line; }
 .program-choices legend span { font-weight: 400; color: var(--muted); }
 .program-choices .check { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; font-weight: 400; }
 .program-choices .check input { width: auto; margin: 0; }
+
+
+/* Experience record form: grouped sections (US-15, US-17, US-18) */
+.form-intro { color: var(--muted); margin-top: 0; }
+.form-section { border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px 16px; margin: 0 0 18px; }
+.form-section legend { font-weight: 700; padding: 0 8px; color: var(--primary-dark); }

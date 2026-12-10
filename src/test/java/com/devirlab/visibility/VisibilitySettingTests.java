@@ -40,8 +40,8 @@ class VisibilitySettingTests {
         projects.deleteAll();
         users.deleteAll();
         owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
-        String unitId = units.findByUnitName("Faculty of Engineering").orElseThrow().getUnitId();
-        String categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
+        String unitId = units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId();
+        String categoryId = categories.findByCategoryName("Bitirme Projesi").orElseThrow().getCategoryId();
         mvc.perform(post("/my-projects").with(user(owner.getEmail())).with(csrf())
                         .param("title", "Sensor network").param("summary", "A campus sensor study")
                         .param("purpose", "Measure energy use").param("startDate", "2026-11-27")
@@ -116,7 +116,8 @@ class VisibilitySettingTests {
         mvc.perform(get(path).with(user(other.getEmail()))).andExpect(status().isNotFound());
         mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
                 .param("visibilityLevel", "ADU_TEAM_ONLY")).andExpect(status().isNotFound());
-        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
         assertThat(project().getVisibilityLevel()).isEqualTo(VisibilityLevel.PUBLIC);
     }
 }

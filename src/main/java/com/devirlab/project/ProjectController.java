@@ -10,7 +10,6 @@ import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,7 +102,7 @@ public class ProjectController {
         if (!errors.hasFieldErrors("categoryId")) {
             category = categories.findById(form.categoryId()).orElse(null);
             if (category == null) {
-                errors.rejectValue("categoryId", "invalid.category", "Listeden bir kategori seç.");
+                errors.rejectValue("categoryId", "invalid.category", "Listeden bir proje türü seç.");
             }
         }
         if (errors.hasErrors()) {
@@ -117,6 +116,8 @@ public class ProjectController {
         project.setEndDate(form.endDate());
         project.setAcademicUnit(unit);
         project.setCategory(category);
+        project.getSupportPrograms().clear();
+        project.getSupportPrograms().addAll(form.programs());
         project.getKeywords().clear();
         project.getKeywords().addAll(keywords);
         if (!creating) {
@@ -129,8 +130,9 @@ public class ProjectController {
 
     private String formPage(Model model, String id) {
         model.addAttribute("projectId", id);
-        model.addAttribute("units", units.findAll(Sort.by("unitName")));
-        model.addAttribute("categories", categories.findAll(Sort.by("categoryName")));
+        model.addAttribute("units", units.findAllInTurkishOrder());
+        model.addAttribute("categories", categories.findAllInTurkishOrder());
+        model.addAttribute("programs", SupportProgram.values());
         return "projects/form";
     }
 

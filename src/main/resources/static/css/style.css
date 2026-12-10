@@ -149,3 +149,8 @@ dd { margin: 0; white-space: pre-line; }
 .project-form .choice .choice-text { color: var(--text); font-size: 1rem; }
 .choice:has(input:checked) { border: 2px solid var(--primary); padding: 11px 13px; background: #f0ecff; }
 .choice:has(input:focus-visible) { outline: 3px solid #8d77f5; outline-offset: 2px; }
+.program-choices { border: 0; padding: 0; margin: 14px 0 4px; }
+.program-choices legend { font-weight: 600; padding: 0; }
+.program-choices legend span { font-weight: 400; color: var(--muted); }
+.program-choices .check { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; font-weight: 400; }
+.program-choices .check input { width: auto; margin: 0; }

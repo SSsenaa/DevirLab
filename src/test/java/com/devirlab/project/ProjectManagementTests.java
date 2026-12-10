@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -45,8 +46,8 @@ class ProjectManagementTests {
         projects.deleteAll();
         users.deleteAll();
         owner = addUser("student@adu.edu.tr", UserRole.STUDENT);
-        unitId = units.findByUnitName("Faculty of Engineering").orElseThrow().getUnitId();
-        categoryId = categories.findByCategoryName("Graduation Project").orElseThrow().getCategoryId();
+        unitId = units.findByUnitName("Mühendislik Fakültesi").orElseThrow().getUnitId();
+        categoryId = categories.findByCategoryName("Bitirme Projesi").orElseThrow().getCategoryId();
     }
 
     private User addUser(String email, UserRole role) {
@@ -120,7 +121,7 @@ class ProjectManagementTests {
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("form", new ProjectForm("Sensor network", "A campus sensor study",
-                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy")));
+                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy", List.of())));
         mvc.perform(form(path, owner)).andExpect(redirectedUrl("/my-projects"));
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(content().string(not(containsString("sensors, energy"))));
@@ -130,8 +131,8 @@ class ProjectManagementTests {
     void ownerCanEditDatesContentAndClassification() throws Exception {
         Project saved = createProject();
         String path = "/my-projects/" + saved.getProjectId();
-        String newCategory = categories.findByCategoryName("Course Project").orElseThrow().getCategoryId();
-        String newUnit = units.findByUnitName("Faculty of Education").orElseThrow().getUnitId();
+        String newCategory = categories.findByCategoryName("Ders Projesi").orElseThrow().getCategoryId();
+        String newUnit = units.findByUnitName("Eğitim Fakültesi").orElseThrow().getUnitId();
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("title", "Updated").param("summary", "Updated summary").param("purpose", "New goal")
                         .param("startDate", "2027-01-01").param("endDate", "2027-01-01")
@@ -146,21 +147,28 @@ class ProjectManagementTests {
     }
 
     @Test
-    void campusGalleryOnlyRendersPublicProjectsAndKeepsExamplesSeparate() throws Exception {
+    void campusGalleryFollowsAccessRulesAndKeepsExamplesSeparate() throws Exception {
         Project saved = createProject();
         saved.setCoverImageUrl("https://example.org/cover.jpg");
         projects.save(saved);
+        // TASK-23 (US-20): a visitor sees a PUBLIC project as a locked card with basic information only.
         mvc.perform(get("/").param("koleksiyon", "kampus"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Sensor network")))
                 .andExpect(content().string(containsString("https://example.org/cover.jpg")))
+                .andExpect(content().string(not(containsString("Measure energy use"))))
                 .andExpect(content().string(not(containsString("Otonom Tarım İHA’sı"))));
-        for (VisibilityLevel level : new VisibilityLevel[] {VisibilityLevel.ADU_TEAM_ONLY, VisibilityLevel.APPROVAL_REQUIRED}) {
-            saved.getVisibilitySetting().setVisibilityLevel(level);
-            projects.save(saved);
-            mvc.perform(get("/").param("koleksiyon", "kampus"))
-                    .andExpect(content().string(not(containsString("Sensor network"))))
-                    .andExpect(content().string(not(containsString("Measure energy use"))));
-        }
+        // ADU_TEAM_ONLY is not listed for visitors at all.
+        saved.getVisibilitySetting().setVisibilityLevel(VisibilityLevel.ADU_TEAM_ONLY);
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(content().string(not(containsString("Sensor network"))))
+                .andExpect(content().string(not(containsString("Measure energy use"))));
+        // APPROVAL_REQUIRED shows only the basic information until access is approved.
+        saved.getVisibilitySetting().setVisibilityLevel(VisibilityLevel.APPROVAL_REQUIRED);
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(content().string(containsString("Sensor network")))
+                .andExpect(content().string(not(containsString("Measure energy use"))));
         mvc.perform(get("/").param("koleksiyon", "ornek"))
                 .andExpect(content().string(containsString("Otonom Tarım İHA’sı")))
                 .andExpect(content().string(containsString("Örnek projeler")));
@@ -201,8 +209,9 @@ class ProjectManagementTests {
 
     @Test
     void creationRequiresASignedInStudent() throws Exception {
-        mvc.perform(get("/my-projects")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/my-projects").with(csrf())).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get("/my-projects")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(post("/my-projects").with(csrf())).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
         User advisor = addUser("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
         mvc.perform(form("/my-projects", advisor)).andExpect(status().isForbidden());
         assertThat(projects.count()).isZero();
@@ -264,6 +273,7 @@ class ProjectManagementTests {
         mvc.perform(get(path).with(user(other.getEmail()))).andExpect(status().isNotFound());
         mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
                 .param("developmentProcess", "x")).andExpect(status().isNotFound());
-        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        // Since TASK-03, visitors are sent to the login page before they reach the project pages.
+        mvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
     }
 }

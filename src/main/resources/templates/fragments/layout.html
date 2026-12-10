@@ -31,7 +31,7 @@
                 <summary class="account-person" aria-label="Hesap menüsü">
                     <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
                 </summary>
-                <div class="account-options"><a th:href="@{/my-projects}">Projelerim</a>
+                <div class="account-options"><a th:if="${viewer.canManageProjects}" th:href="@{/my-projects}">Projelerim</a>
                     <form th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
                 </div>
             </details>
@@ -47,7 +47,7 @@
             <a th:href="@{/(odak='program')} + '#arsiv'"><i class="bi bi-compass"></i>Yarışma ve destekler</a>
             <a th:href="@{/(odak='yil')} + '#arsiv'"><i class="bi bi-calendar3"></i>Yıllara göre</a>
             <a th:href="@{/(odak='birim')} + '#arsiv'"><i class="bi bi-bank"></i>Akademik birimler</a>
-            <a data-nav="mine" th:if="${viewer != null}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
+            <a data-nav="mine" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
             <hr>
             <button type="button" data-open="about"><i class="bi bi-info-circle"></i>Hakkında</button>
             <button type="button" data-open="contact"><i class="bi bi-chat-dots"></i>İletişim</button>

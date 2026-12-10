@@ -41,12 +41,20 @@ public record GalleryCard(String id, String title, String summary, String purpos
     }
 
     static GalleryCard fromPublicProject(Project project) {
+        return fromProject(project, false);
+    }
+
+    /**
+     * TASK-23 (US-20): the project as the viewer may see it.
+     * locked = true for BASIC access: only the basic information is put on the card.
+     */
+    static GalleryCard fromProject(Project project, boolean locked) {
         return new GalleryCard(project.getProjectId(), project.getTitle(), project.getSummary(),
                 project.getPurpose(), project.getYear(), period(project.getStartDate(), project.getEndDate()),
                 project.getCategory().getCategoryName(),
                 project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
-                coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), false,
+                coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), locked,
                 experience(project.getExperienceRecord()));
     }
 

@@ -147,21 +147,28 @@ class ProjectManagementTests {
     }
 
     @Test
-    void campusGalleryOnlyRendersPublicProjectsAndKeepsExamplesSeparate() throws Exception {
+    void campusGalleryFollowsAccessRulesAndKeepsExamplesSeparate() throws Exception {
         Project saved = createProject();
         saved.setCoverImageUrl("https://example.org/cover.jpg");
         projects.save(saved);
+        // TASK-23 (US-20): a visitor sees a PUBLIC project as a locked card with basic information only.
         mvc.perform(get("/").param("koleksiyon", "kampus"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Sensor network")))
                 .andExpect(content().string(containsString("https://example.org/cover.jpg")))
+                .andExpect(content().string(not(containsString("Measure energy use"))))
                 .andExpect(content().string(not(containsString("Otonom Tarım İHA’sı"))));
-        for (VisibilityLevel level : new VisibilityLevel[] {VisibilityLevel.ADU_TEAM_ONLY, VisibilityLevel.APPROVAL_REQUIRED}) {
-            saved.getVisibilitySetting().setVisibilityLevel(level);
-            projects.save(saved);
-            mvc.perform(get("/").param("koleksiyon", "kampus"))
-                    .andExpect(content().string(not(containsString("Sensor network"))))
-                    .andExpect(content().string(not(containsString("Measure energy use"))));
-        }
+        // ADU_TEAM_ONLY is not listed for visitors at all.
+        saved.getVisibilitySetting().setVisibilityLevel(VisibilityLevel.ADU_TEAM_ONLY);
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(content().string(not(containsString("Sensor network"))))
+                .andExpect(content().string(not(containsString("Measure energy use"))));
+        // APPROVAL_REQUIRED shows only the basic information until access is approved.
+        saved.getVisibilitySetting().setVisibilityLevel(VisibilityLevel.APPROVAL_REQUIRED);
+        projects.save(saved);
+        mvc.perform(get("/").param("koleksiyon", "kampus"))
+                .andExpect(content().string(containsString("Sensor network")))
+                .andExpect(content().string(not(containsString("Measure energy use"))));
         mvc.perform(get("/").param("koleksiyon", "ornek"))
                 .andExpect(content().string(containsString("Otonom Tarım İHA’sı")))
                 .andExpect(content().string(containsString("Örnek projeler")));

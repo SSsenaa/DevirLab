@@ -13,6 +13,7 @@
     <article th:each="project : ${projects}" class="card project-item">
         <div class="project-meta">
             <span th:text="${@catalogLabels.display(project.category.categoryName)}"></span>
+            <th:block th:each="program : ${project.supportPrograms}"><span aria-hidden="true">·</span><span th:text="${program.label}"></span></th:block>
             <span aria-hidden="true">·</span>
             <span th:text="${project.year}"></span>
         </div>
@@ -24,6 +25,8 @@
               th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
             <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
                th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
+            <a th:href="@{/my-projects/{id}/visibility(id=${project.projectId})}"
+               th:attr="aria-label=|${project.title} görünürlük ayarı|">Görünürlük</a>
         </div>
     </article>
 </div></main>

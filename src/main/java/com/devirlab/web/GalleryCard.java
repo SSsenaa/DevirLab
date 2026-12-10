@@ -1,19 +1,82 @@
 package com.devirlab.web;
 
+import com.devirlab.domain.ExperienceRecord;
 import com.devirlab.domain.Project;
+import com.devirlab.project.SupportProgram;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public record GalleryCard(String id, String title, String summary, String purpose, int year,
-                          String category, String unit, String author, String image,
-                          List<String> keywords, boolean locked) {
+/**
+ * One project in the archive.
+ * A locked card (access permission needed) only carries the basic information:
+ * title, project type, support programs, year, academic unit and keywords.
+ * Summary, purpose, dates, owner and experience record stay empty until access is granted.
+ */
+public record GalleryCard(String id, String title, String summary, String purpose, int year, String period,
+                          String category, List<String> programs, String unit, String author, String image,
+                          List<String> keywords, boolean locked, List<ExperienceItem> experience) {
+
+    /** One filled field of the experience record, e.g. "Çıkarılan dersler". */
+    public record ExperienceItem(String label, String text) {}
+
+    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("tr"));
+
+    public GalleryCard {
+        programs = programs == null ? List.of() : List.copyOf(programs);
+        keywords = keywords == null ? List.of() : List.copyOf(keywords);
+        experience = experience == null ? List.of() : List.copyOf(experience);
+        if (locked) {
+            summary = purpose = period = author = "";
+            experience = List.of();
+        }
+        summary = summary == null ? "" : summary;
+        purpose = purpose == null ? "" : purpose;
+        period = period == null ? "" : period;
+        author = author == null ? "" : author;
+    }
 
     static GalleryCard fromPublicProject(Project project) {
+        return fromProject(project, false);
+    }
+
+    /**
+     * TASK-23 (US-20): the project as the viewer may see it.
+     * locked = true for BASIC access: only the basic information is put on the card.
+     */
+    static GalleryCard fromProject(Project project, boolean locked) {
         return new GalleryCard(project.getProjectId(), project.getTitle(), project.getSummary(),
-                project.getPurpose(), project.getYear(), project.getCategory().getCategoryName(),
+                project.getPurpose(), project.getYear(), period(project.getStartDate(), project.getEndDate()),
+                project.getCategory().getCategoryName(),
+                project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
-                coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), false);
+                coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), locked,
+                experience(project.getExperienceRecord()));
+    }
+
+    static String period(LocalDate start, LocalDate end) {
+        if (start == null) return "";
+        return MONTH.format(start) + " – " + (end == null ? "devam ediyor" : MONTH.format(end));
+    }
+
+    private static List<ExperienceItem> experience(ExperienceRecord record) {
+        List<ExperienceItem> items = new ArrayList<>();
+        if (record == null) return items;
+        add(items, "Geliştirme süreci", record.getDevelopmentProcess());
+        add(items, "Denenen yöntemler", record.getAttemptedMethods());
+        add(items, "Karşılaşılan zorluklar", record.getChallenges());
+        add(items, "Çıkarılan dersler", record.getLessonsLearned());
+        add(items, "Öneriler", record.getRecommendations());
+        add(items, "Devam noktaları", record.getContinuationPoints());
+        return items;
+    }
+
+    private static void add(List<ExperienceItem> items, String label, String text) {
+        if (text != null && !text.isBlank()) items.add(new ExperienceItem(label, text.strip()));
     }
 
     private static String coverUrl(String value) {

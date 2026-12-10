@@ -55,7 +55,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
                 project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
                 coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), locked,
-                experience(project.getExperienceRecord()));
+                locked ? List.of() : experience(project.getExperienceRecord()));
     }
 
     static String period(LocalDate start, LocalDate end) {
@@ -71,7 +71,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
         add(items, "Karşılaşılan zorluklar", record.getChallenges());
         add(items, "Çıkarılan dersler", record.getLessonsLearned());
         add(items, "Öneriler", record.getRecommendations());
-        add(items, "Devam noktaları", record.getContinuationPoints());
+        add(items, "Sonraki adımlar", record.getContinuationPoints());
         return items;
     }
 

@@ -5,7 +5,11 @@
     "summary": "Tarımsal alanların izlenmesi için otonom uçuş gerçekleştirebilen bir İHA prototipi.",
     "purpose": "Tarlada yapılan gözlemleri hava görüntüleriyle karşılaştırmak ve sulama ihtiyacını belirlemek.",
     "year": 2025,
-    "category": "TEKNOFEST",
+    "period": "Eylül 2024 – Ağustos 2025",
+    "category": "Topluluk Projesi",
+    "programs": [
+      "TEKNOFEST"
+    ],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/drone.webp",
@@ -14,7 +18,21 @@
       "tarım",
       "görüntüleme"
     ],
-    "locked": false
+    "locked": false,
+    "experience": [
+      {
+        "label": "Karşılaşılan zorluklar",
+        "text": "Rüzgârlı havalarda otonom uçuşta konum sapması yaşandı; PID ayarları sahada yeniden yapıldı."
+      },
+      {
+        "label": "Çıkarılan dersler",
+        "text": "Saha testlerini yarışma takviminden en az iki ay önce başlatmak gerekiyor."
+      },
+      {
+        "label": "Devam noktaları",
+        "text": "Görüntülerden sulama haritası çıkaran modül henüz tamamlanmadı."
+      }
+    ]
   },
   {
     "id": "ornek-wind",
@@ -22,7 +40,9 @@
     "summary": "Rüzgâr hızı ve kanat geometrisinin türbin verimine etkisinin sayısal analizi.",
     "purpose": "Farklı kanat geometrilerini aynı rüzgâr koşullarında karşılaştırmak.",
     "year": 2024,
-    "category": "Tez",
+    "period": "Şubat 2023 – Haziran 2024",
+    "category": "Tez Çalışması",
+    "programs": [],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/wind.webp",
@@ -30,7 +50,8 @@
       "rüzgâr",
       "enerji"
     ],
-    "locked": false
+    "locked": false,
+    "experience": []
   },
   {
     "id": "ornek-sensor",
@@ -38,12 +59,21 @@
     "summary": "",
     "purpose": "",
     "year": 2023,
-    "category": "TÜBİTAK 2209-A",
+    "period": "",
+    "category": "Bitirme Projesi",
+    "programs": [
+      "TÜBİTAK 2209-A"
+    ],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/sensor.webp",
-    "keywords": [],
-    "locked": true
+    "keywords": [
+      "ESP32",
+      "IoT",
+      "sensör"
+    ],
+    "locked": true,
+    "experience": []
   },
   {
     "id": "ornek-leaf",
@@ -51,7 +81,11 @@
     "summary": "Yaprak görüntülerinden hastalık belirtilerini tanıyan bir derin öğrenme modeli.",
     "purpose": "Erken tanı için farklı ışık koşullarında toplanan yaprak görüntülerini değerlendirmek.",
     "year": 2023,
+    "period": "Ekim 2022 – Haziran 2023",
     "category": "Bitirme Projesi",
+    "programs": [
+      "TÜBİTAK 2209-A"
+    ],
     "unit": "Ziraat Fakültesi",
     "author": "",
     "image": "/images/leaf.webp",
@@ -59,7 +93,17 @@
       "bitki",
       "yapay zekâ"
     ],
-    "locked": false
+    "locked": false,
+    "experience": [
+      {
+        "label": "Denenen yöntemler",
+        "text": "Sıfırdan eğitilen CNN ile transfer öğrenme (MobileNetV2) karşılaştırıldı."
+      },
+      {
+        "label": "Çıkarılan dersler",
+        "text": "Farklı ışık koşullarında toplanmış veri, model seçiminden daha çok fark yarattı."
+      }
+    ]
   },
   {
     "id": "ornek-satellite",
@@ -67,7 +111,11 @@
     "summary": "Küçük uydu haberleşmesi için yer istasyonu donanımı ve yazılım tasarımı.",
     "purpose": "Bir yer istasyonunda telemetri verilerinin alınmasını ve izlenmesini sağlamak.",
     "year": 2024,
-    "category": "TEKNOFEST",
+    "period": "Ekim 2023 – Eylül 2024",
+    "category": "Topluluk Projesi",
+    "programs": [
+      "TEKNOFEST"
+    ],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/satellite.webp",
@@ -75,7 +123,8 @@
       "uydu",
       "haberleşme"
     ],
-    "locked": false
+    "locked": false,
+    "experience": []
   },
   {
     "id": "ornek-brain",
@@ -83,7 +132,11 @@
     "summary": "Beyin MR görüntülerini sınıflandırmaya yönelik bir makine öğrenmesi çalışması.",
     "purpose": "Örnek görüntü kümeleri üzerinde sınıflandırma yaklaşımlarını karşılaştırmak.",
     "year": 2022,
+    "period": "Mart 2021 – Aralık 2022",
     "category": "Araştırma Projesi",
+    "programs": [
+      "BAP"
+    ],
     "unit": "Tıp Fakültesi",
     "author": "",
     "image": "/images/brain.webp",
@@ -91,7 +144,8 @@
       "MR",
       "sınıflandırma"
     ],
-    "locked": false
+    "locked": false,
+    "experience": []
   },
   {
     "id": "ornek-robot",
@@ -99,12 +153,18 @@
     "summary": "",
     "purpose": "",
     "year": 2023,
+    "period": "",
     "category": "Bitirme Projesi",
+    "programs": [],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/robot.webp",
-    "keywords": [],
-    "locked": true
+    "keywords": [
+      "robot kol",
+      "3B yazıcı"
+    ],
+    "locked": true,
+    "experience": []
   },
   {
     "id": "ornek-ocean",
@@ -112,7 +172,11 @@
     "summary": "Göl ve kıyı bölgelerinde su kalitesi verilerinin toplanması için bir ROV tasarımı.",
     "purpose": "Uzaktan kumandalı bir araçla su altı ölçümlerinin düzenli şekilde kaydedilmesini sağlamak.",
     "year": 2022,
-    "category": "Öğrenci Topluluğu",
+    "period": "Kasım 2021 – Temmuz 2022",
+    "category": "Topluluk Projesi",
+    "programs": [
+      "TEKNOFEST"
+    ],
     "unit": "Mühendislik Fakültesi",
     "author": "",
     "image": "/images/ocean.webp",
@@ -120,6 +184,7 @@
       "su altı",
       "robotik"
     ],
-    "locked": false
+    "locked": false,
+    "experience": []
   }
 ]

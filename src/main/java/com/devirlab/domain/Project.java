@@ -1,5 +1,7 @@
 package com.devirlab.domain;
 
+import com.devirlab.project.SupportProgram;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -10,6 +12,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
@@ -20,17 +24,21 @@ import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Domain model class: Project.
  * Attributes: projectId, title, summary, purpose, startDate, endDate [0..1], /year (derived),
  * keywords [0..*], coverImageUrl [0..1], createdDate, updatedDate.
+ * Implementation addition: supportPrograms [0..*] (TEKNOFEST, TÜBİTAK 2209-A, ...), kept apart from
+ * Category (the project type). Like keywords, it is a list of values, not a separate class.
  *
  * Associations used by user and access control (US-20):
  *  - creates     : User (owner)        1 -> owner
  *  - belongs to  : AcademicUnit        1 -> academicUnit
- *  - classifies  : Category            1 -> category
+ *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
  * Other associations of the domain model (advisor, team, experience record,
  * external resources) are added by the related tasks.
@@ -85,6 +93,13 @@ public class Project {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    // zero or more competition / support programs (stored like keywords)
+    @ElementCollection
+    @CollectionTable(name = "project_support_programs", joinColumns = @JoinColumn(name = "project_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "program", length = 40)
+    private Set<SupportProgram> supportPrograms = new LinkedHashSet<>();
 
     // has: exactly one visibility setting (default PUBLIC until the owner changes it, US-19)
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
@@ -197,6 +212,10 @@ public class Project {
 
     public void setAcademicUnit(AcademicUnit academicUnit) {
         this.academicUnit = academicUnit;
+    }
+
+    public Set<SupportProgram> getSupportPrograms() {
+        return supportPrograms;
     }
 
     public Category getCategory() {

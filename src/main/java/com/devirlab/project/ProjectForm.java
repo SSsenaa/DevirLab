@@ -18,16 +18,22 @@ public record ProjectForm(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
         @NotBlank String unitId,
         @NotBlank String categoryId,
-        String keywords) {
+        String keywords,
+        List<SupportProgram> programs) {
+
+    public ProjectForm {
+        programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();
+    }
 
     static ProjectForm empty() {
-        return new ProjectForm("", "", "", null, null, "", "", "");
+        return new ProjectForm("", "", "", null, null, "", "", "", List.of());
     }
 
     static ProjectForm from(Project project) {
         return new ProjectForm(project.getTitle(), project.getSummary(), project.getPurpose(),
                 project.getStartDate(), project.getEndDate(), project.getAcademicUnit().getUnitId(),
-                project.getCategory().getCategoryId(), String.join(", ", project.getKeywords()));
+                project.getCategory().getCategoryId(), String.join(", ", project.getKeywords()),
+                List.copyOf(project.getSupportPrograms()));
     }
 
     List<String> keywordList() {

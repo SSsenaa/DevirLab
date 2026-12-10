@@ -138,3 +138,8 @@ dd { margin: 0; white-space: pre-line; }
     .project-grid { grid-template-columns: minmax(0, 1fr); }
     .projects .card { padding: 18px; }
 }
+.program-choices { border: 0; padding: 0; margin: 14px 0 4px; }
+.program-choices legend { font-weight: 600; padding: 0; }
+.program-choices legend span { font-weight: 400; color: var(--muted); }
+.program-choices .check { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; font-weight: 400; }
+.program-choices .check input { width: auto; margin: 0; }

@@ -65,27 +65,27 @@ class ExperienceFeedbackTests {
     @Test
     void formExplainsThatEveryFieldIsOptional() throws Exception {
         mvc.perform(get(path).with(user(owner.getEmail())))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Tüm alanlar isteğe bağlı.")))
-                .andExpect(content().string(containsString("Süreç ve zorluklar")))
-                .andExpect(content().string(containsString("Dersler ve devam")));
-    }
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Tüm alanlar isteğe bağlı.")))
+            .andExpect(content().string(containsString("Proje süreci")))
+            .andExpect(content().string(containsString("Sonraki ekibe notlar")));
+}
 
     @Test
     void emptyRecordCanBeSavedBecauseEveryFieldIsOptional() throws Exception {
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf()))
-                .andExpect(redirectedUrl("/my-projects"));
-        assertThat(project().getExperienceRecord()).isNotNull();
-        assertThat(project().getExperienceRecord().getChallenges()).isNull();
+            .andExpect(redirectedUrl("/my-projects"));
+            assertThat(project().getExperienceRecord()).isNotNull();
+            assertThat(project().getExperienceRecord().getChallenges()).isNull();
     }
 
     @Test
     void firstSaveSaysTheRecordWasCreatedWithTheProjectTitle() throws Exception {
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
-                        .param("developmentProcess", "Önce prototipi kurduk."))
-                .andExpect(redirectedUrl("/my-projects"))
-                .andExpect(flash().attribute("notice", containsString("Sensor network")))
-                .andExpect(flash().attribute("notice", containsString("oluşturuldu")));
+            .param("developmentProcess", "Önce prototipi kurduk."))
+            .andExpect(redirectedUrl("/my-projects"))
+            .andExpect(flash().attribute("notice", containsString("Sensor network")))
+            .andExpect(flash().attribute("notice", containsString("oluşturuldu")));
     }
 
     @Test

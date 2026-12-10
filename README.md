@@ -17,19 +17,30 @@ mvn test                                               # run all JUnit tests
 H2 console (dev profile only, from this computer only): http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/devirlab`, user `sa`, empty password). Never enable it on a shared server.
 
-## Domain model classes in this branch (package `com.devirlab.domain`)
+## Sprint 1 features (all merged into `main`)
+| User story | What works | Package |
+|---|---|---|
+| US-01, US-02 | Registration with an ADÜ email, email verification, login/logout, sessions | `auth`, `config` |
+| US-06, US-07, US-09, US-10 | Create, list and edit own projects; faculty, project type, support programs, keywords | `project` |
+| US-15, US-17, US-18 | Experience record: process, methods, challenges, lessons, recommendations, continuation points | `experience` |
+| US-19 | Owner sets the visibility level | `visibility` |
+| US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
+
+In development there is no mail server: the verification link is shown on the page and written to the log.
+
+## Domain model classes (package `com.devirlab.domain`)
 Class, attribute and association names are exactly the same as in the DevirLab domain model.
-Only the classes needed for user and access control are included:
 
 | Class | Used for |
 |---|---|
 | `User`, `UserRole` | registration, verification, login (US-01, US-02) |
-| `Project`, `AcademicUnit`, `Category` | project information shown according to access rules (US-20). `Category` is the project type (Ders Projesi, Bitirme Projesi, ...) |
-| `VisibilitySetting`, `VisibilityLevel` | PUBLIC / ADU_TEAM_ONLY / APPROVAL_REQUIRED (US-20) |
-| `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20) |
+| `Project` | project information, owner, dates, keywords, support programs (US-06, US-07, US-10) |
+| `AcademicUnit`, `Category` | ADÜ faculty and project type (Ders Projesi, Bitirme Projesi, ...) (US-09) |
+| `ExperienceRecord` | one experience record per project (US-15, US-17, US-18) |
+| `VisibilitySetting`, `VisibilityLevel` | PUBLIC / ADU_TEAM_ONLY / APPROVAL_REQUIRED (US-19, US-20) |
+| `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20; request workflow in Sprint 2) |
 
-The other domain classes (`Team`, `ExperienceRecord`, `ExternalResource`, `Bookmark`, `ResourceType`)
-and the remaining `Project` associations are added by the related tasks.
+Not added yet (Sprint 2 and later): `Team`, `ExternalResource`, `Bookmark`, `ResourceType`.
 
 ## Team conventions (to merge easily)
 - Do not rename domain classes/fields; use the names of the domain model when adding new ones.

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Objects;
 import java.security.Principal;
 
 /** US-15, US-17, US-18: the owner writes the experience record of a project. */
@@ -54,25 +55,47 @@ public class ExperienceController {
             model.addAttribute("project", project);
             return "experience/form";
         }
+        String title = "“" + project.getTitle() + "”";
         ExperienceRecord record = project.getExperienceRecord();
         if (record == null) { // exactly one record per project
             record = new ExperienceRecord(project);
             project.setExperienceRecord(record);
+            apply(record, form);
+            project.markUpdated();
+            projects.save(project);
+            redirect.addFlashAttribute("notice", title + " için deneyim kaydı oluşturuldu.");
+        } else if (isChanged(record, form)) {
+            apply(record, form);
+            project.markUpdated(); // the project's updatedDate is refreshed
+            projects.save(project);
+            redirect.addFlashAttribute("notice", title + " deneyim kaydı güncellendi.");
+        } else {
+            redirect.addFlashAttribute("notice", "Bir değişiklik yapmadınız.");
         }
+        return "redirect:/my-projects";
+    }
+
+    private static void apply(ExperienceRecord record, ExperienceForm form) {
         record.setDevelopmentProcess(clean(form.developmentProcess()));
         record.setAttemptedMethods(clean(form.attemptedMethods()));
         record.setChallenges(clean(form.challenges()));
         record.setLessonsLearned(clean(form.lessonsLearned()));
         record.setRecommendations(clean(form.recommendations()));
         record.setContinuationPoints(clean(form.continuationPoints()));
-        project.markUpdated(); // the project's updatedDate is refreshed
-        projects.save(project);
-        redirect.addFlashAttribute("notice", "Deneyim kaydı kaydedildi.");
-        return "redirect:/my-projects";
     }
 
+    private static boolean isChanged(ExperienceRecord record, ExperienceForm form) {
+        return !Objects.equals(clean(record.getDevelopmentProcess()), clean(form.developmentProcess()))
+                || !Objects.equals(clean(record.getAttemptedMethods()), clean(form.attemptedMethods()))
+                || !Objects.equals(clean(record.getChallenges()), clean(form.challenges()))
+                || !Objects.equals(clean(record.getLessonsLearned()), clean(form.lessonsLearned()))
+                || !Objects.equals(clean(record.getRecommendations()), clean(form.recommendations()))
+                || !Objects.equals(clean(record.getContinuationPoints()), clean(form.continuationPoints()));
+    }
+
+    /** Blank text is stored as null, so "empty" means the same thing everywhere. */
     private static String clean(String s) {
-        return s == null ? null : s.strip();
+        return s == null || s.isBlank() ? null : s.strip();
     }
 
     private Project ownedProject(String id, Principal principal) {

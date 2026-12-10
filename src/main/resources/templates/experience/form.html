@@ -9,31 +9,40 @@
     <p th:text="${project.title}"></p>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/experience(id=${project.projectId})}">
+        <p class="form-intro">Tüm alanlar isteğe bağlı. Kaydını proje ilerledikçe güncelleyebilirsin.</p>
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
 
-        <label for="developmentProcess">Geliştirme süreci</label>
-        <textarea th:field="*{developmentProcess}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{developmentProcess}"></p>
+        <fieldset class="form-section">
+            <legend>Süreç ve zorluklar</legend>
 
-        <label for="attemptedMethods">Denenen yöntemler</label>
-        <textarea th:field="*{attemptedMethods}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{attemptedMethods}"></p>
+            <label for="developmentProcess">Geliştirme süreci</label>
+            <textarea th:field="*{developmentProcess}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{developmentProcess}"></p>
 
-        <label for="challenges">Karşılaşılan zorluklar</label>
-        <textarea th:field="*{challenges}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{challenges}"></p>
+            <label for="attemptedMethods">Denenen yöntemler</label>
+            <textarea th:field="*{attemptedMethods}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{attemptedMethods}"></p>
 
-        <label for="lessonsLearned">Çıkarılan dersler</label>
-        <textarea th:field="*{lessonsLearned}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{lessonsLearned}"></p>
+            <label for="challenges">Karşılaşılan zorluklar</label>
+            <textarea th:field="*{challenges}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{challenges}"></p>
+        </fieldset>
 
-        <label for="recommendations">Öneriler</label>
-        <textarea th:field="*{recommendations}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{recommendations}"></p>
+        <fieldset class="form-section">
+            <legend>Dersler ve devam</legend>
 
-        <label for="continuationPoints">Devam noktaları</label>
-        <textarea th:field="*{continuationPoints}" rows="5" maxlength="5000"></textarea>
-        <p class="field-error" th:errors="*{continuationPoints}"></p>
+            <label for="lessonsLearned">Çıkarılan dersler</label>
+            <textarea th:field="*{lessonsLearned}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{lessonsLearned}"></p>
+
+            <label for="recommendations">Öneriler</label>
+            <textarea th:field="*{recommendations}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{recommendations}"></p>
+
+            <label for="continuationPoints">Devam noktaları</label>
+            <textarea th:field="*{continuationPoints}" rows="3" maxlength="5000"></textarea>
+            <p class="field-error" th:errors="*{continuationPoints}"></p>
+        </fieldset>
 
         <div class="project-actions">
             <button class="btn" type="submit">Kaydet</button>

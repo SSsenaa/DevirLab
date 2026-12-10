@@ -10,7 +10,9 @@
     --pad: clamp(15px, 1.6vw, 30px);
     --head: 92px;
 }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 12px); }
+/* The navbar fragment wraps the topbar; without this the sticky topbar is limited to the wrapper's height and scrolls away. */
+.site-chrome { display: contents; }
 body { margin: 0; color: var(--ink); font: 400 14px/1.5 Poppins, system-ui, sans-serif; background: #fbfaff; }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -20,7 +22,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 [hidden] { display: none !important; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 20; background: white; padding: 8px; }
 .skip:focus { top: 8px; }
-.topbar { position: sticky; top: 0; z-index: 5; min-height: var(--head); padding: 10px var(--pad); display: grid; grid-template-columns: var(--rail) minmax(200px, 1fr) auto; align-items: center; gap: clamp(14px, 2.5vw, 44px); background: #fbfafff7; }
+.topbar { position: sticky; top: 0; z-index: 5; min-height: var(--head); padding: 10px var(--pad); display: grid; grid-template-columns: var(--rail) minmax(200px, 1fr) auto; align-items: center; gap: clamp(14px, 2.5vw, 44px); background: #fbfaff; }
 .brand-wrap, .brand, .account, .account-person, .hero-actions, .gallery-head, .searchbar, .collection-links, .view-switch, .meta { display: flex; align-items: center; }
 .brand { color: #211744; gap: 8px; text-decoration: none; line-height: 1; }
 .brand img { width: clamp(39px, 3.6vw, 55px); height: auto; mix-blend-mode: multiply; }

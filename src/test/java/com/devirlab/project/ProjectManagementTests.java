@@ -276,4 +276,15 @@ class ProjectManagementTests {
         // Since TASK-03, visitors are sent to the login page before they reach the project pages.
         mvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
     }
+
+    @Test
+    void myProjectsLinkIsShownToStudentsButNotToAdvisors() throws Exception {
+        User advisor = addUser("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
+        mvc.perform(get("/").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/my-projects\"")));
+        mvc.perform(get("/").with(user(advisor.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("href=\"/my-projects\""))));
+    }
 }

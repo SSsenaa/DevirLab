@@ -21,6 +21,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.containsString;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -92,7 +93,9 @@ class VisibilitySettingTests {
         mvc.perform(get(path).with(user(owner.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(view().name("visibility/form"))
-                .andExpect(model().attribute("form", new VisibilityForm(VisibilityLevel.PUBLIC)));
+                .andExpect(model().attribute("form", new VisibilityForm(VisibilityLevel.PUBLIC)))
+                .andExpect(content().string(containsString("Proje ayrıntılarını kimler görebilir?")))
+                .andExpect(content().string(containsString("class=\"choice\"")));
     }
 
     @Test

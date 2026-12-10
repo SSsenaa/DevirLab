@@ -138,3 +138,14 @@ dd { margin: 0; white-space: pre-line; }
     .project-grid { grid-template-columns: minmax(0, 1fr); }
     .projects .card { padding: 18px; }
 }
+
+
+/* Visibility form: radio and label on one line, selected row highlighted (US-19) */
+.choice-list { border: 0; padding: 0; margin: 0 0 8px; }
+.choice-list legend { font-weight: 700; padding: 0; margin-bottom: 10px; }
+.choice { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 10px; padding: 12px 14px;
+          border: 1px solid var(--border); border-radius: 8px; font-weight: normal; cursor: pointer; }
+.choice input[type=radio] { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); }
+.project-form .choice .choice-text { color: var(--text); font-size: 1rem; }
+.choice:has(input:checked) { border: 2px solid var(--primary); padding: 11px 13px; background: #f0ecff; }
+.choice:has(input:focus-visible) { outline: 3px solid #8d77f5; outline-offset: 2px; }

@@ -10,12 +10,13 @@
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/visibility(id=${project.projectId})}">
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
-        <fieldset>
-            <legend>Projeyi kimler görebilsin?</legend>
-            <div th:each="level : ${levels}">
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
+        <fieldset class="choice-list">
+            <legend>Proje ayrıntılarını kimler görebilir?</legend>
+            <label class="choice" th:each="level : ${levels}">
                 <input type="radio" th:field="*{visibilityLevel}" th:value="${level.key}">
-                <label th:for="${#ids.prev('visibilityLevel')}" th:text="${level.value}"></label>
-            </div>
+                <span class="choice-text" th:text="${level.value}"></span>
+            </label>
         </fieldset>
         <div class="project-actions">
             <button class="btn" type="submit">Kaydet</button>

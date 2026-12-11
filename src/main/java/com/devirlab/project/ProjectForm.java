@@ -11,15 +11,20 @@ import java.util.Arrays;
 import java.util.List;
 
 public record ProjectForm(
-        @NotBlank @Size(max = 255) String title,
-        @NotBlank @Size(max = 2000) String summary,
-        @NotBlank @Size(max = 2000) String purpose,
+        @NotBlank @Size(max = TITLE_MAX) String title,
+        @NotBlank @Size(max = TEXT_MAX) String summary,
+        @NotBlank @Size(max = TEXT_MAX) String purpose,
         @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
         @NotBlank String unitId,
         @NotBlank String categoryId,
         String keywords,
         List<SupportProgram> programs) {
+
+    /** Limits shown on the form and checked on save. */
+    public static final int TITLE_MAX = 255;
+    public static final int TEXT_MAX = 2000;
+    public static final int KEYWORD_MAX = 255;
 
     public ProjectForm {
         programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();

@@ -4,7 +4,7 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container narrow">
+<main id="icerik" class="container narrow">
     <div class="card">
         <h1>Hesap oluştur</h1>
         <p class="muted">Üniversite e-posta adresinle kayıt ol ve rolünü seç.</p>
@@ -30,13 +30,15 @@
             </select>
             <div class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
 
-            <label for="academicTitle">Akademik unvan <span class="muted">(isteğe bağlı, yalnızca danışmanlar için)</span></label>
-            <input type="text" id="academicTitle" th:field="*{academicTitle}" placeholder="ör. Doç. Dr.">
-            <div class="field-error" th:if="${#fields.hasErrors('academicTitle')}" th:errors="*{academicTitle}"></div>
+            <div id="academicTitleField" th:hidden="${form.role == null or form.role.name() != 'ACADEMIC_ADVISOR'}">
+                <label for="academicTitle">Akademik unvan <span class="muted">(isteğe bağlı)</span></label>
+                <input type="text" id="academicTitle" th:field="*{academicTitle}" placeholder="ör. Doç. Dr.">
+                <div class="field-error" th:if="${#fields.hasErrors('academicTitle')}" th:errors="*{academicTitle}"></div>
+            </div>
 
             <label for="password">Şifre</label>
             <input type="password" id="password" th:field="*{password}" autocomplete="new-password">
-            <div class="hint">En az 8 karakter.</div>
+            <div class="hint">8–72 karakter. Türkçe harfler (ş, ğ, ü…) iki karakter yer kaplar.</div>
             <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
 
             <label for="confirmPassword">Şifre tekrarı</label>
@@ -49,5 +51,20 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+    // The academic title is only asked from academic advisors (MT-13).
+    (function () {
+        var role = document.getElementById('role');
+        var field = document.getElementById('academicTitleField');
+        if (!role || !field) { return; }
+        function update() {
+            var advisor = role.value === 'ACADEMIC_ADVISOR';
+            field.hidden = !advisor;
+            if (!advisor) { document.getElementById('academicTitle').value = ''; }
+        }
+        role.addEventListener('change', update);
+        update();
+    })();
+</script>
 </body>
 </html>

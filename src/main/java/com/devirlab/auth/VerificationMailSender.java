@@ -9,9 +9,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 /**
- * TASK-02: sends the verification link.
- * If SMTP is configured (spring.mail.host ...) a real email is sent.
- * The link is always written to the application log, so the flow also works in development.
+ * TASK-02: sends the verification link by email when SMTP is configured (spring.mail.host …).
+ * The link itself is never written to the log: whoever has it can verify the account.
  */
 @Component
 public class VerificationMailSender {
@@ -24,12 +23,15 @@ public class VerificationMailSender {
         this.mailSenderProvider = mailSenderProvider;
     }
 
-    public void send(String toEmail, String fullName, String verificationLink) {
-        log.info("Verification link for {}: {}", toEmail, verificationLink);
+    /** True when a mail server is configured, so real emails can be sent. */
+    public boolean isMailConfigured() {
+        return mailSenderProvider.getIfAvailable() != null;
+    }
 
+    public void send(String toEmail, String fullName, String verificationLink, long validityHours) {
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
         if (mailSender == null) {
-            return; // no SMTP configured (development)
+            return; // no SMTP configured (demo): the link is only offered on the registration result page
         }
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
@@ -37,11 +39,12 @@ public class VerificationMailSender {
         message.setText("Merhaba " + fullName + ",\n\n"
                 + "DevirLab hesabını doğrulamak için aşağıdaki bağlantıyı aç:\n"
                 + verificationLink + "\n\n"
-                + "Bağlantı 24 saat geçerlidir.\n\nDevirLab");
+                + "Bağlantı " + validityHours + " saat geçerlidir.\n\nDevirLab");
         try {
             mailSender.send(message);
         } catch (MailException e) {
-            log.warn("Verification email to {} could not be sent: {}", toEmail, e.getMessage());
+            // no address or link in the log, only the error type
+            log.warn("Verification email could not be sent: {}", e.getClass().getSimpleName());
         }
     }
 }

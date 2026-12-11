@@ -1,6 +1,7 @@
 package com.devirlab.auth;
 
 import com.devirlab.domain.UserRole;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -18,24 +19,38 @@ import java.util.Optional;
 @Controller
 public class AuthController {
 
+    /** Session key: the account registered in this browser (email-free demo only). */
+    static final String DEMO_REGISTERED_EMAIL = "devirlab.demoRegisteredEmail";
+
     private final RegistrationService registrationService;
     private final EmailVerificationService emailVerificationService;
     private final CurrentUserService currentUserService;
-    private final boolean showVerificationLink;
+    private final boolean demoMode;
 
     public AuthController(RegistrationService registrationService,
                           EmailVerificationService emailVerificationService,
                           CurrentUserService currentUserService,
-                          @Value("${devirlab.verification.show-link-on-page:false}") boolean showVerificationLink) {
+                          @Value("${devirlab.verification.show-link-on-page:false}") boolean demoMode) {
         this.registrationService = registrationService;
         this.emailVerificationService = emailVerificationService;
         this.currentUserService = currentUserService;
-        this.showVerificationLink = showVerificationLink;
+        this.demoMode = demoMode;
     }
 
     @ModelAttribute("roles")
     public UserRole[] roles() {
         return UserRole.values();
+    }
+
+    /** True in the email-free demo: pages say no email is sent and offer the activation button. */
+    @ModelAttribute("demoMode")
+    public boolean demoMode() {
+        return demoMode;
+    }
+
+    @ModelAttribute("validityHours")
+    public long validityHours() {
+        return emailVerificationService.getTokenValidityHours();
     }
 
     // ---------- login (POST /login and POST /logout are handled by Spring Security) ----------
@@ -59,14 +74,18 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegistrationForm form,
                            BindingResult bindingResult,
+                           HttpSession session,
                            RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return "auth/register";
         }
         try {
             RegistrationResult result = registrationService.register(form);
-            redirectAttributes.addFlashAttribute("registeredEmail", result.getUser().getEmail());
-            if (showVerificationLink) {
+            String email = result.getUser().getEmail();
+            redirectAttributes.addFlashAttribute("registeredEmail", email);
+            if (demoMode) {
+                // the activation button is shown only to the browser that created the account
+                session.setAttribute(DEMO_REGISTERED_EMAIL, email);
                 redirectAttributes.addFlashAttribute("verificationLink", result.getVerificationLink());
             }
             return "redirect:/register/success";
@@ -77,7 +96,11 @@ public class AuthController {
     }
 
     @GetMapping("/register/success")
-    public String registrationSuccess() {
+    public String registrationSuccess(Model model) {
+        // only right after a real registration; opened directly it goes back to the form
+        if (!model.containsAttribute("registeredEmail")) {
+            return "redirect:/register";
+        }
         return "auth/register-success";
     }
 
@@ -91,23 +114,33 @@ public class AuthController {
 
     @GetMapping("/verify/resend")
     public String showResendForm(Model model) {
-        model.addAttribute("form", new ResendVerificationForm());
+        if (!model.containsAttribute("form")) {
+            model.addAttribute("form", new ResendVerificationForm());
+        }
         return "auth/resend-verification";
     }
 
     @PostMapping("/verify/resend")
     public String resend(@Valid @ModelAttribute("form") ResendVerificationForm form,
                          BindingResult bindingResult,
-                         Model model) {
+                         HttpSession session,
+                         RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return "auth/resend-verification";
         }
-        Optional<String> link = emailVerificationService.resendVerification(form.getEmail());
-        // Same message for every email, so the page does not reveal which accounts exist.
-        model.addAttribute("sent", true);
-        if (showVerificationLink) {
-            link.ifPresent(l -> model.addAttribute("verificationLink", l));
+        String email = RegistrationService.normalizeEmail(form.getEmail());
+        Object registeredHere = session.getAttribute(DEMO_REGISTERED_EMAIL);
+
+        if (!demoMode) {
+            emailVerificationService.resendVerification(email);
+        } else if (email.equals(registeredHere)) {
+            // demo: a new button only for the account created in this browser
+            Optional<String> link = emailVerificationService.resendVerification(email);
+            link.ifPresent(l -> redirectAttributes.addFlashAttribute("verificationLink", l));
         }
-        return "auth/resend-verification";
+        // Same answer for every email, so the page does not reveal which accounts exist.
+        // Redirect after POST: refreshing the page does not create another link.
+        redirectAttributes.addFlashAttribute("sent", true);
+        return "redirect:/verify/resend";
     }
 }

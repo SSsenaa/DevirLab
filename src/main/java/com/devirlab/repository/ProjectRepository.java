@@ -1,5 +1,7 @@
 package com.devirlab.repository;
 
+import com.devirlab.domain.AcademicUnit;
+import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.User;
 import com.devirlab.domain.VisibilityLevel;
@@ -16,6 +18,10 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
     @EntityGraph(attributePaths = {"academicUnit", "category", "owner", "keywords"})
     List<Project> findByVisibilitySettingVisibilityLevelOrderByStartDateDesc(VisibilityLevel level);
+
+    List<Project> findByAcademicUnit(AcademicUnit academicUnit);
+
+    List<Project> findByCategory(Category category);
 
     Optional<Project> findByProjectIdAndOwner(String projectId, User owner);
 }

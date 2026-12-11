@@ -128,6 +128,36 @@ class ProjectManagementTests {
     }
 
     @Test
+    void savingWithoutChangesKeepsTheUpdatedDate() throws Exception {
+        Project saved = createProject();
+        mvc.perform(form("/my-projects/" + saved.getProjectId(), owner))
+                .andExpect(redirectedUrl("/my-projects"))
+                .andExpect(flash().attribute("notice", "Herhangi bir değişiklik yapılmadı."));
+        assertThat(projects.findById(saved.getProjectId()).orElseThrow().getUpdatedDate())
+                .isEqualTo(saved.getUpdatedDate());
+    }
+
+    @Test
+    void tooLongKeywordIsNamedInTheError() throws Exception {
+        Project saved = createProject();
+        String tooLong = "b".repeat(256);
+        mvc.perform(form("/my-projects/" + saved.getProjectId(), owner).param("keywords", "sensors, " + tooLong))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("“" + "b".repeat(40) + "…” çok uzun.")))
+                .andExpect(content().string(containsString("en fazla 255 karakter olabilir.")));
+    }
+
+    @Test
+    void formNamesTheFacultyFieldAndShowsLengthLimits() throws Exception {
+        mvc.perform(get("/my-projects/new").with(user(owner.getEmail())))
+                .andExpect(content().string(containsString("<label for=\"unitId\">Fakülte</label>")))
+                .andExpect(content().string(not(containsString("Akademik birim"))))
+                .andExpect(content().string(containsString("Özet <span>(en fazla 2.000 karakter)</span>")))
+                .andExpect(content().string(containsString("Amaç <span>(en fazla 2.000 karakter)</span>")))
+                .andExpect(content().string(containsString("Her biri en fazla 255 karakter olabilir.")));
+    }
+
+    @Test
     void ownerCanEditDatesContentAndClassification() throws Exception {
         Project saved = createProject();
         String path = "/my-projects/" + saved.getProjectId();

@@ -2,8 +2,10 @@ package com.devirlab.project;
 
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
+import com.devirlab.domain.Project;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
+import com.devirlab.repository.ProjectRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -48,11 +50,16 @@ class ProjectCatalog implements ApplicationRunner {
             "Topluluk Projesi",
             "Bağımsız Proje");
 
-    /** Category names used by the first catalog. "Competition Project" was a program, not a type. */
+    static final String COMPETITION_PROJECT = "Competition Project";
+
+    /**
+     * Category names used by the first catalog. "Competition Project" was a program, not a type:
+     * its projects become "Bağımsız Proje" and get the "Diğer" program, so the competition is not lost.
+     */
     private static final Map<String, String> RENAMED_CATEGORIES = Map.of(
             "Course Project", "Ders Projesi",
             "Graduation Project", "Bitirme Projesi",
-            "Competition Project", "Bağımsız Proje");
+            COMPETITION_PROJECT, "Bağımsız Proje");
 
     /** Unit names used by the first catalog. Existing records keep their projects and get the official name. */
     private static final Map<String, String> RENAMED_UNITS = Map.of(
@@ -62,36 +69,76 @@ class ProjectCatalog implements ApplicationRunner {
 
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
+    private final ProjectRepository projects;
 
-    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories) {
+    ProjectCatalog(AcademicUnitRepository units, CategoryRepository categories, ProjectRepository projects) {
         this.units = units;
         this.categories = categories;
+        this.projects = projects;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        RENAMED_UNITS.forEach((oldName, officialName) -> units.findByUnitName(oldName).ifPresent(unit -> {
-            if (units.findByUnitName(officialName).isEmpty()) {
-                unit.setUnitName(officialName);
-                units.saveAndFlush(unit);
-            }
-        }));
+        RENAMED_UNITS.forEach(this::renameOrMergeUnit);
         for (String faculty : FACULTIES) {
             if (units.findByUnitName(faculty).isEmpty()) {
                 units.save(new AcademicUnit(faculty));
             }
         }
-        RENAMED_CATEGORIES.forEach((oldName, newName) -> categories.findByCategoryName(oldName).ifPresent(category -> {
-            if (categories.findByCategoryName(newName).isEmpty()) {
-                category.setCategoryName(newName);
-                categories.saveAndFlush(category);
-            }
-        }));
+        RENAMED_CATEGORIES.forEach(this::renameOrMergeCategory);
         for (String type : PROJECT_TYPES) {
             if (categories.findByCategoryName(type).isEmpty()) {
                 categories.save(new Category(type));
             }
         }
+    }
+
+    /**
+     * Gives an old English unit its official name. If the official unit already exists,
+     * its projects move there and the old record is removed, so the list never shows a faculty twice.
+     */
+    private void renameOrMergeUnit(String oldName, String officialName) {
+        units.findByUnitName(oldName).ifPresent(old -> {
+            var official = units.findByUnitName(officialName);
+            if (official.isEmpty()) {
+                old.setUnitName(officialName);
+                units.saveAndFlush(old);
+                return;
+            }
+            for (Project project : projects.findByAcademicUnit(old)) {
+                project.setAcademicUnit(official.get());
+                projects.save(project);
+            }
+            projects.flush();
+            units.delete(old);
+            units.flush();
+        });
+    }
+
+    /** Same as {@link #renameOrMergeUnit} for project types. */
+    private void renameOrMergeCategory(String oldName, String newName) {
+        categories.findByCategoryName(oldName).ifPresent(old -> {
+            if (COMPETITION_PROJECT.equals(oldName)) {
+                for (Project project : projects.findByCategory(old)) {
+                    if (project.getSupportPrograms().add(SupportProgram.OTHER)) {
+                        projects.save(project);
+                    }
+                }
+            }
+            var current = categories.findByCategoryName(newName);
+            if (current.isEmpty()) {
+                old.setCategoryName(newName);
+                categories.saveAndFlush(old);
+                return;
+            }
+            for (Project project : projects.findByCategory(old)) {
+                project.setCategory(current.get());
+                projects.save(project);
+            }
+            projects.flush();
+            categories.delete(old);
+            categories.flush();
+        });
     }
 }

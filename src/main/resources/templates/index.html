@@ -21,7 +21,7 @@
             </div>
             <select id="category" aria-label="Proje türü"><option value="">Tüm proje türleri</option><option th:each="cat : ${categories}" th:value="${cat}" th:text="${@catalogLabels.display(cat)}"></option></select>
             <select id="program" aria-label="Yarışma / destek programı"><option value="">Tüm programlar</option><option th:each="program : ${programs}" th:value="${program}" th:text="${program}"></option></select>
-            <select id="unit" aria-label="Akademik birim"><option value="">Tüm birimler</option><option th:each="unit : ${units}" th:value="${unit}" th:text="${@catalogLabels.display(unit)}"></option></select>
+            <select id="unit" aria-label="Fakülte"><option value="">Tüm fakülteler</option><option th:each="unit : ${units}" th:value="${unit}" th:text="${@catalogLabels.display(unit)}"></option></select>
             <select id="sort" aria-label="Sıralama"><option th:if="${examples}" value="featured">Öne çıkan</option><option value="latest">En yeni</option><option value="oldest">En eski</option><option value="name">Ada göre</option></select>
             <div class="view-switch" role="group" aria-label="Görünüm"><button type="button" id="as-grid" aria-label="Izgara görünümü" aria-pressed="true"><i class="bi bi-grid-fill"></i></button><button type="button" id="as-list" aria-label="Liste görünümü" aria-pressed="false"><i class="bi bi-list-ul"></i></button></div>
         </div>

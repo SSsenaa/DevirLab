@@ -1,5 +1,6 @@
 package com.devirlab.project;
 
+import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.User;
@@ -78,6 +79,46 @@ class ProjectClassificationTests {
         catalog.run(null);
         assertThat(categories.findById(old.getCategoryId()).orElseThrow().getCategoryName()).isEqualTo("Bağımsız Proje");
         assertThat(categories.findAll()).hasSize(ProjectCatalog.PROJECT_TYPES.size());
+    }
+
+    @Test
+    void oldRecordIsMergedWhenTheTurkishOneAlreadyExists() throws Exception {
+        mvc.perform(form("BAP")).andExpect(redirectedUrl("/my-projects"));
+        String projectId = projects.findAll().get(0).getProjectId();
+        AcademicUnit legacyUnit = units.saveAndFlush(new AcademicUnit("Faculty of Engineering"));
+        Category legacyType = categories.saveAndFlush(new Category("Graduation Project"));
+        tx.executeWithoutResult(status -> {
+            Project project = projects.findById(projectId).orElseThrow();
+            project.setAcademicUnit(legacyUnit);
+            project.setCategory(legacyType);
+        });
+        catalog.run(null);
+        assertThat(units.findByUnitName("Faculty of Engineering")).isEmpty();
+        assertThat(categories.findByCategoryName("Graduation Project")).isEmpty();
+        assertThat(units.findAll()).extracting(AcademicUnit::getUnitName).doesNotHaveDuplicates();
+        tx.executeWithoutResult(status -> {
+            Project project = projects.findById(projectId).orElseThrow();
+            assertThat(project.getAcademicUnit().getUnitName()).isEqualTo("Mühendislik Fakültesi");
+            assertThat(project.getCategory().getCategoryName()).isEqualTo("Bitirme Projesi");
+        });
+        mvc.perform(get("/my-projects/new").with(user(owner.getEmail())))
+                .andExpect(content().string(not(containsString("Graduation Project"))));
+    }
+
+    @Test
+    void competitionProjectKeepsItsCompetitionAsOtherProgram() throws Exception {
+        mvc.perform(form("BAP")).andExpect(redirectedUrl("/my-projects"));
+        String projectId = projects.findAll().get(0).getProjectId();
+        Category legacy = categories.saveAndFlush(new Category(ProjectCatalog.COMPETITION_PROJECT));
+        tx.executeWithoutResult(status -> projects.findById(projectId).orElseThrow().setCategory(legacy));
+        catalog.run(null);
+        assertThat(categories.findByCategoryName(ProjectCatalog.COMPETITION_PROJECT)).isEmpty();
+        tx.executeWithoutResult(status -> {
+            Project project = projects.findById(projectId).orElseThrow();
+            assertThat(project.getCategory().getCategoryName()).isEqualTo("Bağımsız Proje");
+            assertThat(project.getSupportPrograms())
+                    .containsExactlyInAnyOrder(SupportProgram.BAP, SupportProgram.OTHER);
+        });
     }
 
     @Test

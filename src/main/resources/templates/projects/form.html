@@ -9,13 +9,13 @@
     <form class="card project-form" method="post" th:object="${form}"
           th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
-        <label for="title">Proje başlığı</label>
+        <label for="title">Proje başlığı <span>(en fazla 255 karakter)</span></label>
         <input type="text" th:field="*{title}" required maxlength="255" aria-describedby="title-error">
         <p id="title-error" class="field-error" th:errors="*{title}"></p>
-        <label for="summary">Özet</label>
+        <label for="summary">Özet <span>(en fazla 2.000 karakter)</span></label>
         <textarea th:field="*{summary}" rows="3" required maxlength="2000" aria-describedby="summary-error"></textarea>
         <p id="summary-error" class="field-error" th:errors="*{summary}"></p>
-        <label for="purpose">Amaç</label>
+        <label for="purpose">Amaç <span>(en fazla 2.000 karakter)</span></label>
         <textarea th:field="*{purpose}" rows="3" required maxlength="2000" aria-describedby="purpose-error"></textarea>
         <p id="purpose-error" class="field-error" th:errors="*{purpose}"></p>
         <div class="project-grid">
@@ -30,9 +30,9 @@
                 <p id="end-error" class="field-error" th:errors="*{endDate}"></p>
             </div>
             <div>
-                <label for="unitId">Akademik birim</label>
+                <label for="unitId">Fakülte</label>
                 <select th:field="*{unitId}" required aria-describedby="unit-error">
-                    <option value="">Akademik birim seç</option>
+                    <option value="">Fakülte seç</option>
                     <option th:each="unit : ${units}" th:value="${unit.unitId}" th:text="${@catalogLabels.display(unit.unitName)}"></option>
                 </select>
                 <p id="unit-error" class="field-error" th:errors="*{unitId}"></p>
@@ -57,7 +57,7 @@
         </fieldset>
         <label for="keywords">Anahtar kelimeler <span>(isteğe bağlı)</span></label>
         <input type="text" th:field="*{keywords}" aria-describedby="keywords-hint keywords-error">
-        <p id="keywords-hint" class="hint">Anahtar kelimeleri virgülle ayır.</p>
+        <p id="keywords-hint" class="hint">Anahtar kelimeleri virgülle ayır. Her biri en fazla 255 karakter olabilir.</p>
         <p id="keywords-error" class="field-error" th:errors="*{keywords}"></p>
         <div class="project-actions">
             <button class="btn" type="submit" th:text="${projectId == null ? 'Proje oluştur' : 'Değişiklikleri kaydet'}"></button>

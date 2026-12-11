@@ -24,7 +24,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/my-projects")
@@ -88,15 +90,16 @@ public class ProjectController {
             errors.rejectValue("endDate", "date.order", "Bitiş tarihi başlangıç tarihinden önce olamaz.");
         }
         List<String> keywords = form.keywordList();
-        if (keywords.stream().anyMatch(keyword -> keyword.length() > 255)) {
-            errors.rejectValue("keywords", "keyword.length", "Her anahtar kelime en fazla 255 karakter olabilir.");
-        }
+        keywords.stream().filter(keyword -> keyword.length() > ProjectForm.KEYWORD_MAX).findFirst()
+                .ifPresent(tooLong -> errors.rejectValue("keywords", "keyword.length",
+                        "“" + shorten(tooLong) + "” çok uzun. Her anahtar kelime en fazla "
+                                + ProjectForm.KEYWORD_MAX + " karakter olabilir."));
         AcademicUnit unit = null;
         Category category = null;
         if (!errors.hasFieldErrors("unitId")) {
             unit = units.findById(form.unitId()).orElse(null);
             if (unit == null) {
-                errors.rejectValue("unitId", "invalid.unit", "Listeden bir akademik birim seç.");
+                errors.rejectValue("unitId", "invalid.unit", "Listeden bir fakülte seç.");
             }
         }
         if (!errors.hasFieldErrors("categoryId")) {
@@ -109,6 +112,11 @@ public class ProjectController {
             return formPage(model, project.getProjectId());
         }
         boolean creating = project.getProjectId() == null;
+        if (!creating && !isChanged(project, form, unit, category, keywords)) {
+            // Nothing is written, so updatedDate stays and the project keeps its place in the list.
+            redirect.addFlashAttribute("notice", "Herhangi bir değişiklik yapılmadı.");
+            return "redirect:/my-projects";
+        }
         project.setTitle(form.title().strip());
         project.setSummary(form.summary().strip());
         project.setPurpose(form.purpose().strip());
@@ -121,11 +129,29 @@ public class ProjectController {
         project.getKeywords().clear();
         project.getKeywords().addAll(keywords);
         if (!creating) {
-            project.markUpdated(); // Also refresh the date for keyword-only edits.
+            project.markUpdated(); // Also refresh the date for keyword- or program-only edits.
         }
         projects.save(project);
         redirect.addFlashAttribute("notice", creating ? "Proje oluşturuldu." : "Değişiklikler kaydedildi.");
         return "redirect:/my-projects";
+    }
+
+    /** True if saving the form would change anything stored for the project. */
+    private static boolean isChanged(Project project, ProjectForm form, AcademicUnit unit, Category category,
+                                     List<String> keywords) {
+        return !Objects.equals(project.getTitle(), form.title().strip())
+                || !Objects.equals(project.getSummary(), form.summary().strip())
+                || !Objects.equals(project.getPurpose(), form.purpose().strip())
+                || !Objects.equals(project.getStartDate(), form.startDate())
+                || !Objects.equals(project.getEndDate(), form.endDate())
+                || !Objects.equals(project.getAcademicUnit().getUnitId(), unit.getUnitId())
+                || !Objects.equals(project.getCategory().getCategoryId(), category.getCategoryId())
+                || !new HashSet<>(project.getSupportPrograms()).equals(new HashSet<>(form.programs()))
+                || !List.copyOf(project.getKeywords()).equals(keywords);
+    }
+
+    private static String shorten(String keyword) {
+        return keyword.length() <= 40 ? keyword : keyword.substring(0, 40) + "…";
     }
 
     private String formPage(Model model, String id) {

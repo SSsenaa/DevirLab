@@ -4,23 +4,31 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container narrow">
+<main id="icerik" class="container narrow">
     <div class="card">
-        <h1>Doğrulama bağlantısını tekrar gönder</h1>
+        <h1 th:text="${demoMode} ? 'Etkinleştirme düğmesi' : 'Doğrulama bağlantısını tekrar gönder'">Doğrulama bağlantısını tekrar gönder</h1>
 
-        <div class="alert alert-success" th:if="${sent}">
-            Bu adrese ait doğrulanmamış bir hesap varsa yeni bir doğrulama bağlantısı gönderildi.
-        </div>
-        <div class="alert alert-info" th:if="${verificationLink != null}">
-            <strong>Geliştirme modu:</strong>
-            <a th:href="${verificationLink}" th:text="${verificationLink}">doğrulama bağlantısı</a>
-        </div>
+        <p class="muted" th:if="${demoMode}">
+            Bu demo sürümünde e-posta gönderilmez. Yeni etkinleştirme düğmesi yalnızca hesabı bu tarayıcıda oluşturduysan gösterilir.
+        </p>
+
+        <th:block th:if="${sent}">
+            <div class="alert alert-success" th:unless="${demoMode}">
+                Bu adrese ait doğrulanmamış bir hesap varsa yeni bir doğrulama bağlantısı gönderildi.
+            </div>
+            <th:block th:if="${demoMode}">
+                <a class="btn" th:if="${verificationLink != null}" th:href="@{${verificationLink}}">Demo hesabımı etkinleştir</a>
+                <div class="alert alert-info" th:if="${verificationLink == null}">
+                    Bu tarayıcıda oluşturulmuş, etkinleştirilmemiş bir hesap bulunamadı.
+                </div>
+            </th:block>
+        </th:block>
 
         <form th:action="@{/verify/resend}" th:object="${form}" method="post" novalidate>
             <label for="email">Üniversite e-postası</label>
             <input type="email" id="email" th:field="*{email}" placeholder="ad.soyad@stu.adu.edu.tr">
             <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-            <button type="submit" class="btn">Bağlantıyı gönder</button>
+            <button type="submit" class="btn" th:text="${demoMode} ? 'Düğmeyi göster' : 'Bağlantıyı gönder'">Bağlantıyı gönder</button>
         </form>
     </div>
 </main>

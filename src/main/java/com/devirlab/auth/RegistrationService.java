@@ -59,6 +59,10 @@ public class RegistrationService {
         if (form.getPassword() == null || !form.getPassword().equals(form.getConfirmPassword())) {
             throw new RegistrationException("confirmPassword", "Şifreler eşleşmiyor.");
         }
+        if (LengthSafeBCryptPasswordEncoder.isTooLong(form.getPassword())) {
+            throw new RegistrationException("password",
+                    "Şifre çok uzun. Türkçe harfler (ş, ğ, ü…) iki karakter yer kapladığı için daha kısa bir şifre seç.");
+        }
         if (!universityEmailPolicy.isUniversityEmail(email)) {
             throw new RegistrationException("email",
                     "Üniversite e-posta adresini kullan (@" + universityEmailPolicy.getUniversityDomain() + ").");

@@ -4,25 +4,29 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container narrow">
+<main id="icerik" class="container narrow">
     <div class="card">
-        <h1>Hesap oluşturuldu</h1>
-        <div class="alert alert-success">
-            <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabın oluşturuldu.
-        </div>
-        <p>
-            Üniversite e-posta adresine bir doğrulama bağlantısı gönderdik.
-            Bu bağlantıyı açana kadar hesabın <strong>doğrulanmamış</strong> olarak kalır.
-        </p>
+        <th:block th:if="${demoMode}">
+            <h1>Demo hesabın oluşturuldu</h1>
+            <div class="alert alert-success">
+                <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabı oluşturuldu.
+            </div>
+            <p>Bu demo sürümünde e-posta gönderilmez. Devam etmek için aşağıdaki düğmeye tıkla.</p>
+            <a class="btn" th:if="${verificationLink != null}" th:href="@{${verificationLink}}">Demo hesabımı etkinleştir</a>
+        </th:block>
 
-        <div class="alert alert-info" th:if="${verificationLink != null}">
-            <strong>Geliştirme modu:</strong> e-posta sunucusu ayarlanmadığı için bağlantı burada gösteriliyor
-            (uygulama kaydına da yazılıyor).<br>
-            <a th:href="${verificationLink}" th:text="${verificationLink}">doğrulama bağlantısı</a>
-        </div>
-
-        <p class="muted">E-posta gelmedi mi? <a th:href="@{/verify/resend}">Bağlantıyı tekrar gönder</a>.</p>
-        <a class="btn" th:href="@{/}">Ana sayfaya dön</a>
+        <th:block th:unless="${demoMode}">
+            <h1>Hesap oluşturuldu</h1>
+            <div class="alert alert-success">
+                <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabın oluşturuldu.
+            </div>
+            <p>
+                Üniversite e-posta adresine bir doğrulama bağlantısı gönderdik.
+                Bağlantı <span th:text="${validityHours}">24</span> saat geçerlidir; açana kadar hesabın
+                <strong>doğrulanmamış</strong> olarak kalır.
+            </p>
+            <p class="muted">E-posta gelmedi mi? <a th:href="@{/verify/resend}">Bağlantıyı tekrar gönder</a>.</p>
+        </th:block>
     </div>
 </main>
 

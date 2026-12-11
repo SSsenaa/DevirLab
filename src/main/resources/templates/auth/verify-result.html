@@ -4,28 +4,33 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container narrow">
+<main id="icerik" class="container narrow">
     <div class="card" th:switch="${result.name()}">
-        <h1>E-posta doğrulama</h1>
+        <h1>Hesap doğrulama</h1>
 
         <div th:case="'VERIFIED'">
-            <div class="alert alert-success">Üniversite e-postan doğrulandı. Hesabın artık doğrulanmış durumda.</div>
-            <a class="btn" th:href="@{/}">Devam et</a>
+            <div class="alert alert-success"
+                 th:text="${demoMode} ? 'Demo hesabın etkinleştirildi. Şimdi giriş yapabilirsin.' : 'Hesabın doğrulandı. Şimdi giriş yapabilirsin.'">
+                Hesabın doğrulandı. Şimdi giriş yapabilirsin.
+            </div>
+            <a class="btn" th:href="@{/login}">Giriş yap</a>
         </div>
 
         <div th:case="'ALREADY_VERIFIED'">
             <div class="alert alert-info">Bu hesap zaten doğrulanmış.</div>
-            <a class="btn" th:href="@{/}">Devam et</a>
+            <a class="btn" th:href="@{/login}">Giriş yap</a>
         </div>
 
         <div th:case="'EXPIRED'">
             <div class="alert alert-error">Bu doğrulama bağlantısının süresi dolmuş.</div>
-            <a class="btn" th:href="@{/verify/resend}">Yeni bağlantı gönder</a>
+            <a class="btn" th:href="@{/verify/resend}">Yeni bağlantı al</a>
         </div>
 
         <div th:case="*">
-            <div class="alert alert-error">Bu doğrulama bağlantısı geçerli değil.</div>
-            <a class="btn" th:href="@{/verify/resend}">Yeni bağlantı gönder</a>
+            <div class="alert alert-error">Bu doğrulama bağlantısı geçerli değil ya da daha önce kullanılmış.</div>
+            <p>Hesabını daha önce doğruladıysan doğrudan giriş yapabilirsin.</p>
+            <a class="btn" th:href="@{/login}">Giriş yap</a>
+            <p class="muted"><a th:href="@{/verify/resend}">Yeni bağlantı al</a></p>
         </div>
     </div>
 </main>

@@ -10,8 +10,9 @@
 
         <div class="alert alert-error" th:if="${param.error}">E-posta veya şifre hatalı.</div>
         <div class="alert alert-error" th:if="${param.unverified}">
-            Üniversite e-postan henüz doğrulanmadı. Giriş yapmadan önce e-postandaki bağlantıyı aç.
-            <a th:href="@{/verify/resend}">Bağlantıyı tekrar gönder</a>
+            <th:block th:if="${demoMode}">Demo hesabın henüz etkinleştirilmedi. Kayıt olduktan sonra çıkan "Demo hesabımı etkinleştir" düğmesini kullan.</th:block>
+            <th:block th:unless="${demoMode}">Üniversite e-postan henüz doğrulanmadı. Giriş yapmadan önce e-postandaki bağlantıyı aç.</th:block>
+            <a th:href="@{/verify/resend}" th:text="${demoMode} ? 'Düğmeyi tekrar göster' : 'Bağlantıyı tekrar gönder'">Bağlantıyı tekrar gönder</a>
         </div>
         <div class="alert alert-success" th:if="${param.logout}">Oturumun kapatıldı.</div>
         <div class="alert alert-info" th:if="${param.expired}">

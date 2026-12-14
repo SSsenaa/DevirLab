@@ -61,7 +61,7 @@ public class RegistrationService {
         }
         if (LengthSafeBCryptPasswordEncoder.isTooLong(form.getPassword())) {
             throw new RegistrationException("password",
-                    "Şifre çok uzun. Türkçe harfler (ş, ğ, ü…) iki karakter yer kapladığı için daha kısa bir şifre seç.");
+                    "Şifren çok uzun. Daha kısa bir şifre dene.");
         }
         if (!universityEmailPolicy.isUniversityEmail(email)) {
             throw new RegistrationException("email",

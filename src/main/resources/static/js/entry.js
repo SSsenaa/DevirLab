@@ -32,7 +32,7 @@ const mark = (w, bad) => { w.classList.toggle("bad", bad); const i = w.querySele
 function check(f){
   let first = null; const fail = w => { if(!first) first = w.querySelector("input"); };
   if (f.id==="f-login"){
-    if (mark($("#fl-mail"), !adu($("#l-mail").value))) fail($("#fl-mail"));
+    if (mark($("#fl-mail"), !$("#l-mail").validity.valid)) fail($("#fl-mail"));
     if (mark($("#fl-pass"), !$("#l-pass").value)) fail($("#fl-pass"));
   } else {
     if (mark($("#fr-name"), !$("#r-name").value.trim())) fail($("#fr-name"));
@@ -65,7 +65,7 @@ $("#flow").innerHTML = chips + chips;
 /* şişe seviyesi: doğru doldurulan her alan sıvıyı yükseltir */
 const adu = v => /^[^\s@]+@([a-z0-9-]+\.)*adu\.edu\.tr$/i.test(v.trim());
 const steps = {
-  "p-login":[()=>adu($("#l-mail").value),()=>$("#l-pass").value.length>0],
+  "p-login":[()=>$("#l-mail").validity.valid,()=>$("#l-pass").value.length>0],
   "p-reg":[()=>!!$("#r-name").value.trim(),()=>adu($("#r-mail").value),()=>!!document.querySelector("[name=role]:checked"),()=>$("#r-pass").value.length>=8,()=>!!$("#confirmPassword").value && $("#confirmPassword").value === $("#r-pass").value]
 };
 const liquid = $("#liquid"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -158,7 +158,7 @@ function oldWink(){ old.querySelector(".lid.r").style.opacity = 0; old.querySele
 
 /* alanlara göre yorumlar */
 let mailOk = {};
-document.querySelectorAll("input[type=email]").forEach(i=>{
+document.querySelectorAll("#r-mail").forEach(i=>{
   i.addEventListener("focus", ()=>{ if (!i.value) talk("Okul e-postanı yaz, adu.edu.tr ile bitsin."); });
   i.addEventListener("input", ()=>{ const ok = adu(i.value); if (ok && !mailOk[i.id]) talk("Harika, bu tanıdık bir adres!", "yay", 2200); mailOk[i.id] = ok; });
   i.addEventListener("blur", ()=>{ if (i.value && !adu(i.value)) talk("Hmm, bu adres adu.edu.tr ile bitmiyor.", "bad"); });

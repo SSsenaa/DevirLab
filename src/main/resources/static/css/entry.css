@@ -197,3 +197,24 @@ body,.say,.el,.box,.role,.go,.tab,.flow span,.liquid,.pill{transition:background
     .tabs { margin-bottom: 14px; }
     .field { margin-bottom: 12px; }
 }
+
+.logo, .pill, .sticker, .copy h1, .copy > p {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+@media (max-width: 960px) {
+    .top { justify-content: center; padding: 12px 0 0; }
+    .pill { display: none; }
+    .logo {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        transform: none;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+    }
+    .logo img { width: clamp(175px, 51vw, 228px); height: auto; }
+}

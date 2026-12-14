@@ -23,7 +23,10 @@ public class DevirLabUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmailIgnoreCase(RegistrationService.normalizeEmail(email))
+        String address = RegistrationService.normalizeEmail(email);
+        User user = userRepository.findByEmailIgnoreCase(address)
+                .or(() -> userRepository.findByPersonalEmailIgnoreCase(address))
+                .filter(account -> account.getLoginEmail().equalsIgnoreCase(address))
                 .orElseThrow(() -> new UsernameNotFoundException("No user with this email"));
 
         return org.springframework.security.core.userdetails.User

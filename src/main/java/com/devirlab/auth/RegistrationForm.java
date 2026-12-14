@@ -21,7 +21,7 @@ public class RegistrationForm {
     private String email;
 
     @NotBlank(message = "Şifre zorunludur.")
-    @Size(min = 8, max = 72, message = "Şifre 8-72 karakter olmalıdır.")
+    @Size(min = 8, max = 72, message = "En az 8 karakter kullan. Şifren çok uzunsa kısalt.")
     private String password;
 
     @NotBlank(message = "Şifreyi tekrar gir.")

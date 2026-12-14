@@ -17,7 +17,7 @@
 
 <header class="top">
 
-  <div class="logo"><img th:src="@{/images/entry-logo.jpg}" alt="DevirLab: Bir projenin sonu, başka birinin başlangıcı olabilir." width="270" height="117"></div>
+  <div class="logo"><img draggable="false" th:src="@{/images/entry-logo.jpg}" alt="DevirLab: Bir projenin sonu, başka birinin başlangıcı olabilir." width="270" height="117"></div>
   <span class="pill">ADÜ'de başlayan bir öğrenci projesi</span>
 </header>
 
@@ -91,7 +91,7 @@
 
     <div class="panel" role="tabpanel" id="p-login" aria-labelledby="t-login" th:hidden="${registering}">
       <h2>Selam, yine geldin!</h2>
-      <p class="lead">ADÜ e-postan ve DevirLab şifrenle giriş yap.</p>
+      <p class="lead">Hesabına bağlı e-posta adresinle giriş yap.</p>
       <div role="status"><div class="flash show bad" th:if="${param.error}">E-posta veya şifre hatalı.</div>
         <div class="flash show bad" th:if="${param.unverified}">
             <th:block th:if="${demoMode}">Demo hesabın henüz etkinleştirilmedi. Kayıt olduktan sonra çıkan "Demo hesabımı etkinleştir" düğmesini kullan.</th:block>
@@ -106,9 +106,9 @@
         </div>
       <form id="f-login" th:action="@{/login}" method="post" novalidate>
         <div class="field" id="fl-mail">
-          <label for="l-mail">Üniversite e-postası</label>
-          <div class="box"><input id="l-mail" name="email" type="email" autocomplete="username" placeholder="ad.soyad@adu.edu.tr" required aria-describedby="l-mail-e"></div>
-          <p class="err" id="l-mail-e">Yalnızca adu.edu.tr uzantılı adresler geçerli.</p>
+          <label for="l-mail">E-posta</label>
+          <div class="box"><input id="l-mail" name="email" type="email" autocomplete="username" placeholder="E-posta" required aria-describedby="l-mail-e"></div>
+          <p class="err" id="l-mail-e">Geçerli bir e-posta adresi gir.</p>
         </div>
         <div class="field" id="fl-pass">
           <label for="l-pass">Şifre</label>
@@ -135,7 +135,7 @@
         </div>
         <div class="field" id="fr-mail">
           <label for="r-mail">Üniversite e-postası</label>
-          <div class="box"><input id="r-mail" th:field="*{email}" type="email" autocomplete="email" placeholder="ad.soyad@adu.edu.tr" required aria-describedby="r-mail-e"></div>
+          <div class="box"><input id="r-mail" th:field="*{email}" type="email" autocomplete="email" placeholder="E-posta" required aria-describedby="r-mail-e"></div>
           <p class="err" id="r-mail-e">Bu adres adu.edu.tr ile bitmiyor.</p>
         </div>
         <fieldset class="fs" id="fr-role">
@@ -153,7 +153,7 @@
         <div class="field" id="fr-pass">
           <label for="r-pass">Şifre belirle</label>
           <div class="box"><input id="r-pass" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-pass-h r-pass-e"><button type="button" class="peek" aria-controls="r-pass" aria-pressed="false">Göster</button></div>
-          <p class="hint" id="r-pass-h">En az 8 karakter, en fazla 72 bayt.</p>
+          <p class="hint" id="r-pass-h">En az 8 karakter.</p>
           <p class="err" id="r-pass-e">Şifre en az 8 karakter olmalı.</p>
         </div>
         <div class="field" id="fr-confirm">
@@ -168,7 +168,7 @@
       </form>
       <p class="swap">Zaten hesabın var mı? <button type="button" data-go="t-login">Giriş yap</button></p>
     </div>
-    <p class="pilot">Pilot dönemde yalnızca ADÜ öğrencileri ve akademisyenleri katılabilir.</p>
+    <p class="pilot">İlk kayıt için ADÜ e-posta adresi gerekir.</p>
 
   </div>
 </section>

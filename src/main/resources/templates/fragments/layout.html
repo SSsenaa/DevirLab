@@ -37,7 +37,9 @@
                 <summary class="account-person" aria-label="Hesap menüsü">
                     <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
                 </summary>
-                <div class="account-options"><a th:if="${viewer.canManageProjects}" th:href="@{/my-projects}">Projelerim</a>
+                <div class="account-options">
+                    <a th:if="${viewer.canManageProjects}" th:href="@{/profile}">Profilim</a>
+                    <a th:if="${viewer.canManageProjects}" th:href="@{/my-projects}">Projelerim</a>
                     <form th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
                 </div>
             </details>
@@ -58,7 +60,7 @@
             <button type="button" data-open="about"><i class="bi bi-info-circle"></i>Hakkında</button>
             <button type="button" data-open="contact"><i class="bi bi-chat-dots"></i>İletişim</button>
         </nav>
-        <div class="sidebar-note" aria-hidden="true">Bugünün<br>deneyimi,<br>yarının<br>başlangıcıdır.<span></span></div>
+        <div class="sidebar-note" aria-hidden="true"><i data-words="Bugünün&#10;deneyimi,&#10;yarının&#10;başlangıcıdır."></i><span></span></div>
     </aside>
     <dialog id="contact" aria-labelledby="contact-title">
         <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>

@@ -32,7 +32,10 @@ Direct archive links still apply the Sprint 1 visitor rules.
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
 
-In demo mode, the registration page offers an activation button in the browser that created the account.
+## Student profiles
+Verified students can open **Profilim** from the account menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+
+Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 
 ## Domain model classes (package `com.devirlab.domain`)
 Class, attribute and association names are exactly the same as in the DevirLab domain model.

@@ -36,7 +36,7 @@ class AccessControlServiceTest {
         assertThat(accessControlService.resolveAccess(data.verifiedStudent, data.publicProject)).isEqualTo(ProjectAccess.FULL);
     }
 
-    // ----- ADU_TEAM_ONLY: only the members of the project's team (team decision, 14.12.2026) -----
+    // ----- ADU_TEAM_ONLY: only the members of the project's team -----
 
     @Test
     void onlyTeamMembersSeeAduTeamOnlyProjects() {

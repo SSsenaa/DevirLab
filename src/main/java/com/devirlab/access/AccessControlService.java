@@ -24,8 +24,7 @@ import java.util.List;
  * APPROVAL_REQUIRED    | BASIC                   | BASIC (FULL if approved)   | FULL        | FULL
  * </pre>
  *
- * Team decision (sena, 14.12.2026): only verified users can use the platform, so ADU_TEAM_ONLY means
- * "only the members of the project's team" (Team, US-04/05/11). Team members read their team's projects
+ * ADU_TEAM_ONLY: only the owner and the members of the project's team (Team, US-04/05/11). Team members read their team's projects
  * without an access request; a project with no team is visible only to its owner at this level.
  *
  * Team decision: visitors who are not logged in see PUBLIC projects only with their basic

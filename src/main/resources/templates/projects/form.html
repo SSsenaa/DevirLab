@@ -46,6 +46,13 @@
                 <p id="category-error" class="field-error" th:errors="*{categoryId}"></p>
             </div>
         </div>
+        <label for="teamId">Proje takımı <span>(isteğe bağlı)</span></label>
+        <select th:field="*{teamId}" aria-describedby="team-hint team-error">
+            <option value="">Takım yok</option>
+            <option th:each="team : ${teams}" th:value="${team.teamId}" th:text="${team.teamName}"></option>
+        </select>
+        <p id="team-hint" class="hint">Yalnızca üyesi olduğun takımlar listelenir. <a th:href="@{/teams}">Takımlarım</a></p>
+        <p id="team-error" class="field-error" th:errors="*{teamId}"></p>
         <fieldset class="program-choices" aria-describedby="programs-hint programs-error">
             <legend>Yarışma / destek programı <span>(isteğe bağlı)</span></legend>
             <p id="programs-hint" class="hint">Proje bir yarışmaya katıldıysa veya destek aldıysa işaretle. Birden fazla seçebilirsin.</p>

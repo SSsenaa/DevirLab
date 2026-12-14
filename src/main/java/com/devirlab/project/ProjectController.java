@@ -3,11 +3,13 @@ package com.devirlab.project;
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
+import com.devirlab.domain.Team;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
 import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
+import com.devirlab.repository.TeamRepository;
 import com.devirlab.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -36,13 +38,15 @@ public class ProjectController {
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
     private final UserRepository users;
+    private final TeamRepository teams;
 
     public ProjectController(ProjectRepository projects, AcademicUnitRepository units,
-                             CategoryRepository categories, UserRepository users) {
+                             CategoryRepository categories, UserRepository users, TeamRepository teams) {
         this.projects = projects;
         this.units = units;
         this.categories = categories;
         this.users = users;
+        this.teams = teams;
     }
 
     @GetMapping
@@ -55,16 +59,17 @@ public class ProjectController {
 
     @GetMapping("/new")
     public String createForm(Principal principal, Model model) {
-        student(principal);
+        Project project = new Project();
+        project.setOwner(student(principal));
         model.addAttribute("form", ProjectForm.empty());
-        return formPage(model, null);
+        return formPage(model, project);
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable String id, Principal principal, Model model) {
         Project project = ownedProject(id, currentUser(principal));
         model.addAttribute("form", ProjectForm.from(project));
-        return formPage(model, id);
+        return formPage(model, project);
     }
 
     @PostMapping
@@ -108,11 +113,20 @@ public class ProjectController {
                 errors.rejectValue("categoryId", "invalid.category", "Listeden bir proje türü seç.");
             }
         }
+        Team team = null;
+        if (!form.teamId().isEmpty()) {
+            // US-11: only teams the owner belongs to (or the team already linked) can be selected.
+            team = teamOptions(project).stream().filter(option -> option.getTeamId().equals(form.teamId()))
+                    .findFirst().orElse(null);
+            if (team == null) {
+                errors.rejectValue("teamId", "invalid.team", "Listeden üyesi olduğun bir takım seç.");
+            }
+        }
         if (errors.hasErrors()) {
-            return formPage(model, project.getProjectId());
+            return formPage(model, project);
         }
         boolean creating = project.getProjectId() == null;
-        if (!creating && !isChanged(project, form, unit, category, keywords)) {
+        if (!creating && !isChanged(project, form, unit, category, keywords, team)) {
             // Nothing is written, so updatedDate stays and the project keeps its place in the list.
             redirect.addFlashAttribute("notice", "Herhangi bir değişiklik yapılmadı.");
             return "redirect:/my-projects";
@@ -124,6 +138,7 @@ public class ProjectController {
         project.setEndDate(form.endDate());
         project.setAcademicUnit(unit);
         project.setCategory(category);
+        project.setTeam(team);
         project.getSupportPrograms().clear();
         project.getSupportPrograms().addAll(form.programs());
         project.getKeywords().clear();
@@ -138,7 +153,7 @@ public class ProjectController {
 
     /** True if saving the form would change anything stored for the project. */
     private static boolean isChanged(Project project, ProjectForm form, AcademicUnit unit, Category category,
-                                     List<String> keywords) {
+                                     List<String> keywords, Team team) {
         return !Objects.equals(project.getTitle(), form.title().strip())
                 || !Objects.equals(project.getSummary(), form.summary().strip())
                 || !Objects.equals(project.getPurpose(), form.purpose().strip())
@@ -147,15 +162,31 @@ public class ProjectController {
                 || !Objects.equals(project.getAcademicUnit().getUnitId(), unit.getUnitId())
                 || !Objects.equals(project.getCategory().getCategoryId(), category.getCategoryId())
                 || !new HashSet<>(project.getSupportPrograms()).equals(new HashSet<>(form.programs()))
-                || !List.copyOf(project.getKeywords()).equals(keywords);
+                || !List.copyOf(project.getKeywords()).equals(keywords)
+                || !Objects.equals(teamId(project.getTeam()), teamId(team));
+    }
+
+    private static String teamId(Team team) {
+        return team == null ? null : team.getTeamId();
     }
 
     private static String shorten(String keyword) {
         return keyword.length() <= 40 ? keyword : keyword.substring(0, 40) + "…";
     }
 
-    private String formPage(Model model, String id) {
-        model.addAttribute("projectId", id);
+    /** Teams the owner belongs to, plus the team already linked to the project. */
+    private List<Team> teamOptions(Project project) {
+        List<Team> options = new java.util.ArrayList<>(teams.findByMembersContainingOrderByTeamNameAsc(project.getOwner()));
+        Team current = project.getTeam();
+        if (current != null && options.stream().noneMatch(team -> team.getTeamId().equals(current.getTeamId()))) {
+            options.add(current);
+        }
+        return options;
+    }
+
+    private String formPage(Model model, Project project) {
+        model.addAttribute("projectId", project.getProjectId());
+        model.addAttribute("teams", teamOptions(project));
         model.addAttribute("units", units.findAllInTurkishOrder());
         model.addAttribute("categories", categories.findAllInTurkishOrder());
         model.addAttribute("programs", SupportProgram.values());

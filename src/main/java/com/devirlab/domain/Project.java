@@ -40,7 +40,8 @@ import java.util.Set;
  *  - belongs to  : AcademicUnit        1 -> academicUnit
  *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
- * Other associations of the domain model (advisor, team, experience record,
+ *  - develops    : Team                0..1 -> team (US-11; its members may read ADU_TEAM_ONLY projects)
+ * Other associations of the domain model (advisor, experience record,
  * external resources) are added by the related tasks.
  */
 @Entity
@@ -93,6 +94,11 @@ public class Project {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    // develops: at most one team (US-11)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id")
+    private Team team;
 
     // zero or more competition / support programs (stored like keywords)
     @ElementCollection
@@ -216,6 +222,14 @@ public class Project {
 
     public Set<SupportProgram> getSupportPrograms() {
         return supportPrograms;
+    }
+
+    public Team getTeam() {
+        return team;
+    }
+
+    public void setTeam(Team team) {
+        this.team = team;
     }
 
     public Category getCategory() {

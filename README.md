@@ -25,6 +25,12 @@ H2 console (dev profile only, from this computer only): http://localhost:8080/h2
 | US-15, US-17, US-18 | Experience record: process, methods, challenges, lessons, recommendations, continuation points | `experience` |
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
+| US-04, US-05, US-11 | Teams: create a team, add/remove members, link a project to one of your teams | `team`, `project` |
+
+**ADU_TEAM_ONLY (team decision, 14.12.2026):** only verified users can use DevirLab, so this level means
+"only the project's team". Members of the linked team (and the owner) read the project and its experience
+record without an access request; everyone else does not see it. The level can be chosen only after the
+project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
 In development there is no mail server: the verification link is shown on the page and written to the log.
 
@@ -39,8 +45,9 @@ Class, attribute and association names are exactly the same as in the DevirLab d
 | `ExperienceRecord` | one experience record per project (US-15, US-17, US-18) |
 | `VisibilitySetting`, `VisibilityLevel` | PUBLIC / ADU_TEAM_ONLY / APPROVAL_REQUIRED (US-19, US-20) |
 | `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20; request workflow in Sprint 2) |
+| `Team` | teamId, teamName, createdDate; membership with `User` (1..* ↔ 0..*), Team 0..1 develops Project (US-04, US-05, US-11) |
 
-Not added yet (Sprint 2 and later): `Team`, `ExternalResource`, `Bookmark`, `ResourceType`.
+Not added yet (Sprint 2 and later): `ExternalResource`, `Bookmark`, `ResourceType`.
 
 ## Team conventions (to merge easily)
 - Do not rename domain classes/fields; use the names of the domain model when adding new ones.

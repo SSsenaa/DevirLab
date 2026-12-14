@@ -27,8 +27,7 @@ H2 console (dev profile only, from this computer only): http://localhost:8080/h2
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
 | US-04, US-05, US-11 | Teams: create a team, add/remove members, link a project to one of your teams | `team`, `project` |
 
-**ADU_TEAM_ONLY (team decision, 14.12.2026):** only verified users can use DevirLab, so this level means
-"only the project's team". Members of the linked team (and the owner) read the project and its experience
+**ADU_TEAM_ONLY:** only the owner and the project's team see the project. Members of the linked team (and the owner) read the project and its experience
 record without an access request; everyone else does not see it. The level can be chosen only after the
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 

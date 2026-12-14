@@ -6,6 +6,7 @@ import com.devirlab.domain.RequestStatus;
 import com.devirlab.domain.User;
 import com.devirlab.domain.VisibilityLevel;
 import com.devirlab.repository.AccessRequestRepository;
+import com.devirlab.repository.TeamRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,12 +17,16 @@ import java.util.List;
  * TASK-23 (US-20): project access control according to visibility levels and user verification status.
  *
  * <pre>
- * Visibility level     | visitor (not logged in) | logged-in user             | owner
- * ---------------------+-------------------------+----------------------------+------
- * PUBLIC               | BASIC                   | FULL                       | FULL
- * ADU_TEAM_ONLY        | NONE (hidden)           | FULL if verified ADÜ user  | FULL
- * APPROVAL_REQUIRED    | BASIC                   | BASIC (FULL if approved)   | FULL
+ * Visibility level     | visitor (not logged in) | logged-in user             | team member | owner
+ * ---------------------+-------------------------+----------------------------+-------------+------
+ * PUBLIC               | BASIC                   | FULL                       | FULL        | FULL
+ * ADU_TEAM_ONLY        | NONE (hidden)           | NONE (hidden)              | FULL        | FULL
+ * APPROVAL_REQUIRED    | BASIC                   | BASIC (FULL if approved)   | FULL        | FULL
  * </pre>
+ *
+ * Team decision (sena, 14.12.2026): only verified users can use the platform, so ADU_TEAM_ONLY means
+ * "only the members of the project's team" (Team, US-04/05/11). Team members read their team's projects
+ * without an access request; a project with no team is visible only to its owner at this level.
  *
  * Team decision: visitors who are not logged in see PUBLIC projects only with their basic
  * information (title, year, category, academic unit); the summary, purpose and experience
@@ -40,18 +45,20 @@ public class AccessControlService {
 
     private final AccessRequestRepository accessRequestRepository;
     private final UniversityEmailPolicy universityEmailPolicy;
+    private final TeamRepository teamRepository;
 
     public AccessControlService(AccessRequestRepository accessRequestRepository,
-                                UniversityEmailPolicy universityEmailPolicy) {
+                                UniversityEmailPolicy universityEmailPolicy, TeamRepository teamRepository) {
         this.accessRequestRepository = accessRequestRepository;
         this.universityEmailPolicy = universityEmailPolicy;
+        this.teamRepository = teamRepository;
     }
 
     public ProjectAccess resolveAccess(User viewer, Project project) {
         if (project == null) {
             return ProjectAccess.NONE;
         }
-        if (project.isOwnedBy(viewer)) {
+        if (project.isOwnedBy(viewer) || isTeamMember(viewer, project)) {
             return ProjectAccess.FULL;
         }
 
@@ -62,7 +69,7 @@ public class AccessControlService {
 
         return switch (level) {
             case PUBLIC -> viewer != null ? ProjectAccess.FULL : ProjectAccess.BASIC;
-            case ADU_TEAM_ONLY -> isVerifiedAduUser(viewer) ? ProjectAccess.FULL : ProjectAccess.NONE;
+            case ADU_TEAM_ONLY -> ProjectAccess.NONE; // owner and team members were handled above
             case APPROVAL_REQUIRED -> hasApprovedAccess(viewer, project) ? ProjectAccess.FULL : ProjectAccess.BASIC;
         };
     }
@@ -89,6 +96,13 @@ public class AccessControlService {
         return viewer != null
                 && viewer.isVerified()
                 && universityEmailPolicy.isUniversityEmail(viewer.getEmail());
+    }
+
+    /** Verified member of the team that develops the project (US-11). */
+    public boolean isTeamMember(User viewer, Project project) {
+        return isVerifiedAduUser(viewer)
+                && project.getTeam() != null
+                && teamRepository.existsByTeamIdAndMembersContaining(project.getTeam().getTeamId(), viewer);
     }
 
     /** True if the viewer's access request for this project has been approved by the owner. */

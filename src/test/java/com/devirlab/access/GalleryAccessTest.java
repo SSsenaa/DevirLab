@@ -47,13 +47,21 @@ class GalleryAccessTest {
     }
 
     @Test
-    void verifiedAduUserSeesPublicAndAduTeamOnlyProjectsInFull() throws Exception {
+    void verifiedStudentOutsideTheTeamDoesNotSeeTeamOnlyProjects() throws Exception {
         mockMvc.perform(get("/").param("koleksiyon", "kampus").with(user(data.verifiedStudent.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Summary of Public Project")))
-                .andExpect(content().string(containsString("Summary of ADU Team Only Project")))
+                .andExpect(content().string(not(containsString("ADU Team Only Project"))))
                 .andExpect(content().string(containsString("Approval Required Project")))
                 .andExpect(content().string(not(containsString("Summary of Approval Required Project"))));
+    }
+
+    @Test
+    void teamMemberSeesTheTeamsProjectsInFullWithoutARequest() throws Exception {
+        mockMvc.perform(get("/").param("koleksiyon", "kampus").with(user(data.teamMember.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Summary of ADU Team Only Project")))
+                .andExpect(content().string(containsString("Summary of Approval Required Project")));
     }
 
     @Test

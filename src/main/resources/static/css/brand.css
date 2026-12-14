@@ -55,7 +55,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar nav a, .sidebar nav button { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 43px; padding: 9px 13px; border: 0; border-radius: 10px; color: #44366c; background: transparent; text-decoration: none; text-align: left; font-weight: 500; }
 .sidebar nav i { width: 20px; font-size: 18px; }
 .sidebar nav a:hover, .sidebar nav button:hover { background: #efebfb; }
-body[data-page=home] [data-nav=home], body[data-page=mine] [data-nav=mine] { background: #eae3ff; color: #5134cd; }
+body[data-page=home] [data-nav=home], body[data-page=mine] [data-nav=mine], body[data-page=teams] [data-nav=teams] { background: #eae3ff; color: #5134cd; }
 .sidebar hr { border: 0; border-top: 1px solid var(--border); width: 96%; margin: 12px 0; }
 .sidebar-note { margin: auto 4px 0; padding: 23px clamp(12px, 2.2vw, 36px) 34px; border-radius: 16px; color: #7253bc; background: radial-gradient(ellipse at 104% 94%, #d8cefa 0%, transparent 42%), linear-gradient(142deg,#f5f1ff,#eee9fb); font: 500 clamp(25px,2.2vw,36px)/1.02 Caveat, cursive; transform: rotate(-.4deg); }
 .sidebar-note span { display: block; margin: 9px 0 0 14px; width: 70%; height: 12px; border-top: 2px solid #b7a4ea; border-radius: 100%; transform: rotate(-12deg); }
@@ -209,3 +209,10 @@ dialog p { overflow-wrap: anywhere; white-space: pre-line; }
 
 .credits { max-width: 800px; margin: 40px auto; padding: 20px; }
 .credits li { margin-block: 9px; overflow-wrap: anywhere; }
+
+/* US-04/05: team member list */
+.team-members { list-style: none; margin: 0; padding: 0; }
+.team-members li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.team-members li:first-child { border-top: 0; }
+.team-members small { display: block; }
+.team-members form { margin: 0; }

@@ -1,38 +1,177 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Giriş yap')}"></head>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" th:with="registering=${registering == true}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevirLab giriş</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" th:href="@{/css/entry.css}">
+<th:block th:replace="~{fragments/layout :: app}"></th:block>
+<script defer th:src="@{/js/entry.js}"></script>
+</head>
 <body>
-<div th:replace="~{fragments/layout :: navbar}"></div>
 
-<main id="icerik" class="container narrow">
-    <div class="card">
-        <h1>Giriş yap</h1>
+<header class="top">
 
-        <div class="alert alert-error" th:if="${param.error}">E-posta veya şifre hatalı.</div>
-        <div class="alert alert-error" th:if="${param.unverified}">
+  <div class="logo"><img th:src="@{/images/entry-logo.jpg}" alt="DevirLab: Bir projenin sonu, başka birinin başlangıcı olabilir." width="270" height="117"></div>
+  <span class="pill">ADÜ'de başlayan bir öğrenci projesi</span>
+</header>
+
+<main class="lab">
+
+<section class="copy" aria-labelledby="h1">
+  <svg class="sticker" viewBox="0 0 140 140" aria-hidden="true">
+    <circle cx="70" cy="70" r="66" stroke-width="3" style="fill:var(--liq);stroke:var(--ink)"/>
+    <circle cx="70" cy="70" r="36" fill="#fff" stroke-width="3" style="stroke:var(--ink)"/>
+    <path id="ring" d="M70 70 m-50 0 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0" fill="none"/>
+    <g class="rg"><text><textPath href="#ring">sıradaki sensin • sıradaki sensin •</textPath></text></g>
+    <path d="M62 52h16M64 52v12l-10 18c-1 3 0 4 3 4h26c3 0 4-1 3-4L76 64V52" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke:var(--ink)"/>
+    <path d="M58 76c6-2 10 2 24 0l4 7c1 2 0 3-2 3H56c-2 0-3-1-2-3z" style="fill:var(--pri)"/>
+  </svg>
+  <h1 id="h1">Her proje bir sonrakine akar!</h1>
+  <p>Kıdemlilerin denedikleri, takıldıkları ve yarım bıraktıkları DevirLab'de birikiyor. Sen onların bıraktığı yerden başla.</p>
+  <div class="els" aria-label="Bir deneyim kaydında neler var">
+    <button type="button" class="el" data-say="Dy: Denenen yöntemler. Kıdemliler neyi denedi, ne işe yaradı?"><b>Dy</b><span>Denenen yöntemler</span></button>
+    <button type="button" class="el" data-say="Tk: Takılınan yerler. Onların 3 günü, senin 10 dakikan olsun!"><b>Tk</b><span>Takılınan yerler</span></button>
+    <button type="button" class="el" data-say="Dr: Alınan dersler. Bir dahakine ne farklı yapılırdı?"><b>Dr</b><span>Alınan dersler</span></button>
+    <button type="button" class="el" data-say="Dv: Devam noktaları. Proje tam burada kaldı, sıra sende!"><b>Dv</b><span>Devam noktaları</span></button>
+  </div>
+  <p class="els-cap">Her deneyim kaydı bu dört bileşenden oluşur. Birine tıkla, şişeye dök.</p>
+</section>
+
+<div class="pipe">
+  <div class="src">
+    <svg class="flask" viewBox="0 0 130 150">
+      <clipPath id="srcclip"><path d="M40 62 C14 70 6 96 14 118 C24 146 70 152 88 132 C104 114 100 78 70 64 Z"/></clipPath>
+      <path d="M40 2 H140 V38 H70 V64 C100 78 104 114 88 132 C70 152 24 146 14 118 C6 96 14 70 40 62 Z" style="fill:var(--glass)"/>
+      <g clip-path="url(#srcclip)"><path class="srcwave" d="M0 92 Q15 84 30 92 T60 92 T90 92 T120 92 T150 92 V160 H0Z" stroke-width="3" style="fill:var(--liq);stroke:var(--ink)"/></g>
+      <path d="M140 2 H40 V62 C14 70 6 96 14 118 C24 146 70 152 88 132 C104 114 100 78 70 64 V38 H140" fill="none" stroke-width="3.5" stroke-linejoin="round" style="stroke:var(--ink)"/>
+      <g transform="rotate(-6 53 114)"><rect x="20" y="103" width="66" height="22" rx="4" stroke-width="2.5" style="fill:var(--acc);stroke:var(--ink)"/>
+      <text x="53" y="118.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" style="fill:var(--ink)">biten proje</text></g>
+      <path d="M24 80 C20 88 20 96 22 102" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <g id="old" stroke-width="2.5" style="stroke:var(--ink)">
+        <circle cx="44" cy="84" r="7" fill="#fff"/><circle cx="64" cy="84" r="7" fill="#fff"/>
+        <circle class="op" cx="46.5" cy="85" r="3" stroke="none" style="fill:var(--ink)"/><circle class="op" cx="66.5" cy="85" r="3" stroke="none" style="fill:var(--ink)"/>
+        <path class="lid" d="M37 82 Q44 76 51 82" style="fill:var(--liq)"/><path class="lid r" d="M57 82 Q64 76 71 82" style="fill:var(--liq)"/>
+        <path id="wink" d="M57 85 Q64 90 71 85" fill="none" opacity="0"/>
+      </g>
+      <g transform="rotate(-18 30 66)"><path d="M10 64 L30 56 L52 64 L30 72Z" style="fill:var(--ink)"/><rect x="21" y="66" width="18" height="7" style="fill:var(--ink)"/><path d="M30 64 L48 66 V77" stroke-width="2.2" fill="none" style="stroke:var(--acc)"/><circle cx="48" cy="79" r="2.6" style="fill:var(--acc)"/></g>
+    </svg>
+    <div class="tube" aria-hidden="true"><div class="flow" id="flow"></div></div>
+  </div>
+  <div class="elbow">
+    <svg viewBox="0 0 72 150" preserveAspectRatio="none">
+      <path d="M0 3.5 H22 C42 3.5 54 15 54 34 V150 H18 V44 C18 40 17 37.5 14 37.5 H0Z" style="fill:var(--glass)"/>
+      <path d="M0 3.5 H22 C42 3.5 54 15 54 34 V150 M0 37.5 H14 C17 37.5 18 40 18 44 V150" fill="none" stroke-width="3.5" vector-effect="non-scaling-stroke" style="stroke:var(--ink)"/>
+      <circle class="drip" cx="36" cy="118" r="6" stroke-width="2" style="fill:var(--liq);stroke:var(--ink)"/>
+    </svg>
+  </div>
+  <p class="flowcap">Borudaki notlar örnektir. Birine tıkla, şişe okusun.</p>
+</div>
+
+<section class="erl" aria-label="Giriş ve kayıt">
+  <svg class="shoulder" viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M42 30 C42 44 0 70 0 96 H100 C100 70 58 44 58 30 V0 H42Z" style="fill:var(--glass)"/>
+    <path d="M42 0 V30 C42 44 0 70 0 96 M58 0 V30 C58 44 100 70 100 96" fill="none" stroke-width="3.5" vector-effect="non-scaling-stroke" style="stroke:var(--ink)"/>
+  </svg>
+  <p class="say" id="say" aria-hidden="true"></p>
+  <div class="face" id="face" aria-hidden="true"><em class="cheek l"></em><em class="cheek r"></em><span class="eye l"><i></i></span><span class="eye r"><i></i></span><b class="mouth"></b></div>
+  <div class="body">
+    <div class="hi" aria-hidden="true"></div>
+    <div class="liquid" id="liquid"><i class="back"></i></div>
+    <div class="marks" id="marks" aria-hidden="true"></div>
+    <div class="tabs" role="tablist" aria-label="Hesap">
+      <button class="tab" role="tab" id="t-login" aria-controls="p-login" th:attr="aria-selected=${!registering}" th:tabindex="${registering ? -1 : 0}">Giriş yap</button>
+      <button class="tab" role="tab" id="t-reg" aria-controls="p-reg" th:attr="aria-selected=${registering}" th:tabindex="${registering ? 0 : -1}">Kayıt ol</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-login" aria-labelledby="t-login" th:hidden="${registering}">
+      <h2>Selam, yine geldin!</h2>
+      <p class="lead">ADÜ e-postan ve DevirLab şifrenle giriş yap.</p>
+      <div role="status"><div class="flash show bad" th:if="${param.error}">E-posta veya şifre hatalı.</div>
+        <div class="flash show bad" th:if="${param.unverified}">
             <th:block th:if="${demoMode}">Demo hesabın henüz etkinleştirilmedi. Kayıt olduktan sonra çıkan "Demo hesabımı etkinleştir" düğmesini kullan.</th:block>
             <th:block th:unless="${demoMode}">Üniversite e-postan henüz doğrulanmadı. Giriş yapmadan önce e-postandaki bağlantıyı aç.</th:block>
             <a th:href="@{/verify/resend}" th:text="${demoMode} ? 'Düğmeyi tekrar göster' : 'Bağlantıyı tekrar gönder'">Bağlantıyı tekrar gönder</a>
         </div>
-        <div class="alert alert-success" th:if="${param.logout}">Oturumun kapatıldı.</div>
-        <div class="alert alert-info" th:if="${param.expired}">
+        <div class="flash show ok" th:if="${param.logout}">Oturumun kapatıldı.</div>
+        <div class="flash show" th:if="${param.expired}">
             Hesabınla başka bir yerden giriş yapıldığı için bu oturum sonlandırıldı.
         </div>
 
-        <form th:action="@{/login}" method="post">
-            <label for="email">Üniversite e-postası</label>
-            <input type="email" id="email" name="email" placeholder="ad.soyad@stu.adu.edu.tr" autocomplete="username" required autofocus>
-
-            <label for="password">Şifre</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-
-            <button type="submit" class="btn">Giriş yap</button>
-        </form>
-
-        <p class="muted">Hesabın yok mu? <a th:href="@{/register}">Kayıt ol</a></p>
+        </div>
+      <form id="f-login" th:action="@{/login}" method="post" novalidate>
+        <div class="field" id="fl-mail">
+          <label for="l-mail">Üniversite e-postası</label>
+          <div class="box"><input id="l-mail" name="email" type="email" autocomplete="username" placeholder="ad.soyad@adu.edu.tr" required aria-describedby="l-mail-e"></div>
+          <p class="err" id="l-mail-e">Yalnızca adu.edu.tr uzantılı adresler geçerli.</p>
+        </div>
+        <div class="field" id="fl-pass">
+          <label for="l-pass">Şifre</label>
+          <div class="box"><input id="l-pass" name="password" type="password" autocomplete="current-password" required aria-describedby="l-pass-e"><button type="button" class="peek" aria-controls="l-pass" aria-pressed="false">Göster</button></div>
+          <p class="err" id="l-pass-e">Şifreni yaz.</p>
+        </div>
+        <button class="go" type="submit">Giriş yap</button>
+      </form>
+      <p class="swap">Hesabın yok mu? <button type="button" data-go="t-reg">Kayıt ol</button></p>
     </div>
-</main>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div class="panel" role="tabpanel" id="p-reg" aria-labelledby="t-reg" th:hidden="${!registering}">
+      <h2>İlk deneyine başla</h2>
+      <p class="lead" th:if="${demoMode}">Kayıttan sonra demo hesabını ekrandaki düğmeyle etkinleştirebilirsin.</p>
+      <p class="lead" th:unless="${demoMode}">Üniversite e-postanla kaydol. Hesabını açmak için oraya bir doğrulama bağlantısı göndereceğiz.</p>
+      <form id="f-reg" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <div class="flash show bad" role="alert" th:if="${#fields.hasErrors('*')}">
+          <div th:each="message : ${#fields.allErrors()}" th:text="${message}"></div>
+        </div>
+        <div class="field" id="fr-name">
+          <label for="r-name">Ad soyad</label>
+          <div class="box"><input id="r-name" th:field="*{fullName}" autocomplete="name" required aria-describedby="r-name-e"></div>
+          <p class="err" id="r-name-e">Adını ve soyadını yaz.</p>
+        </div>
+        <div class="field" id="fr-mail">
+          <label for="r-mail">Üniversite e-postası</label>
+          <div class="box"><input id="r-mail" th:field="*{email}" type="email" autocomplete="email" placeholder="ad.soyad@adu.edu.tr" required aria-describedby="r-mail-e"></div>
+          <p class="err" id="r-mail-e">Bu adres adu.edu.tr ile bitmiyor.</p>
+        </div>
+        <fieldset class="fs" id="fr-role">
+          <legend>Platformda kim olarak yer alacaksın?</legend>
+          <div class="roles">
+            <label class="role"><input type="radio" th:field="*{role}" value="STUDENT"> <span>Öğrenciyim</span></label>
+            <label class="role"><input type="radio" th:field="*{role}" value="ACADEMIC_ADVISOR"> <span>Akademik danışmanım</span></label>
+          </div>
+          <p class="err">Birini seç.</p>
+        </fieldset>
+        <div class="field" id="academicTitleField" th:hidden="${form.role == null or form.role.name() != 'ACADEMIC_ADVISOR'}">
+          <label for="academicTitle">Akademik unvan (isteğe bağlı)</label>
+          <div class="box"><input th:field="*{academicTitle}" maxlength="60" placeholder="Ör. Doç. Dr."></div>
+        </div>
+        <div class="field" id="fr-pass">
+          <label for="r-pass">Şifre belirle</label>
+          <div class="box"><input id="r-pass" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-pass-h r-pass-e"><button type="button" class="peek" aria-controls="r-pass" aria-pressed="false">Göster</button></div>
+          <p class="hint" id="r-pass-h">En az 8 karakter, en fazla 72 bayt.</p>
+          <p class="err" id="r-pass-e">Şifre en az 8 karakter olmalı.</p>
+        </div>
+        <div class="field" id="fr-confirm">
+          <label for="confirmPassword">Şifre tekrarı</label>
+          <div class="box">
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required aria-describedby="confirm-error">
+            <button type="button" class="peek" aria-controls="confirmPassword" aria-pressed="false">Göster</button>
+          </div>
+          <p class="err" id="confirm-error">Şifreler eşleşmiyor.</p>
+        </div>
+        <button class="go" type="submit">Hesabımı oluştur</button>
+      </form>
+      <p class="swap">Zaten hesabın var mı? <button type="button" data-go="t-login">Giriş yap</button></p>
+    </div>
+    <p class="pilot">Pilot dönemde yalnızca ADÜ öğrencileri ve akademisyenleri katılabilir.</p>
+
+  </div>
+</section>
+</main>
 </body>
 </html>

@@ -17,6 +17,12 @@ mvn test                                               # run all JUnit tests
 H2 console (dev profile only, from this computer only): http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/devirlab`, user `sa`, empty password). Never enable it on a shared server.
 
+## App installation
+Open the running app at http://localhost:8080 in Chrome or Edge and choose Install DevirLab.
+For installation on a phone, serve the app over HTTPS and use Install app or Add to Home Screen.
+The app requires a connection to the Spring Boot server. The launch screen offers login and registration.
+Direct archive links still apply the Sprint 1 visitor rules.
+
 ## Sprint 1 features (all merged into `main`)
 | User story | What works | Package |
 |---|---|---|
@@ -26,7 +32,7 @@ H2 console (dev profile only, from this computer only): http://localhost:8080/h2
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
 
-In development there is no mail server: the verification link is shown on the page and written to the log.
+In demo mode, the registration page offers an activation button in the browser that created the account.
 
 ## Domain model classes (package `com.devirlab.domain`)
 Class, attribute and association names are exactly the same as in the DevirLab domain model.

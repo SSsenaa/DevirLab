@@ -58,6 +58,9 @@ public class HomeController {
         // TASK-23 (US-20): every project is shown as far as the viewer's access allows
         // (FULL = open card, BASIC = locked card with basic information, NONE = not listed).
         User viewer = currentUser.getCurrentUser().orElse(null);
+        if (viewer == null && !"kampus".equals(koleksiyon) && !"ornek".equals(koleksiyon)) {
+            return "redirect:/login";
+        }
         List<GalleryCard> campus = new ArrayList<>();
         for (Project project : projects.findAll(Sort.by(Sort.Direction.DESC, "startDate"))) {
             ProjectAccess access = accessControl.resolveAccess(viewer, project);

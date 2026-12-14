@@ -56,7 +56,7 @@ class AcademicUnitCatalogTests {
 
     @Test
     void homeFilterOffersEveryFaculty() throws Exception {
-        var page = mvc.perform(get("/")).andExpect(status().isOk());
+        var page = mvc.perform(get("/").param("koleksiyon", "ornek")).andExpect(status().isOk());
         for (String faculty : ProjectCatalog.FACULTIES) {
             page.andExpect(content().string(containsString("<option value=\"" + faculty + "\"")));
         }

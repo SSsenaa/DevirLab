@@ -3,7 +3,13 @@
 <head th:fragment="head(title)">
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title th:text="|${title} · DevirLab|">DevirLab</title>
-    <link rel="icon" type="image/png" th:href="@{/images/emblem.png}">
+    <th:block th:fragment="app">
+        <meta name="theme-color" content="#6A3FD0">
+        <link rel="manifest" th:href="@{/app.webmanifest}">
+        <link rel="apple-touch-icon" th:href="@{/images/app-192.png}">
+        <link rel="icon" type="image/png" th:href="@{/images/emblem.png}">
+        <script defer th:src="@{/js/app.js}"></script>
+    </th:block>
     <link rel="stylesheet" th:href="@{/css/fonts.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/brand.css}">

@@ -24,7 +24,7 @@ class H2ConsoleExposureTests {
     void consoleIsNotServedAndPagesCannotBeFramed() throws Exception {
         // Since TASK-03 visitors are sent to the login page first, so a logged-in user checks that the console is gone.
         mvc.perform(get("/h2-console/").with(user("someone@adu.edu.tr"))).andExpect(status().isNotFound());
-        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(header().string("X-Frame-Options", "DENY"));
+        mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(header().string("X-Frame-Options", "DENY"));
     }
 
     @Test

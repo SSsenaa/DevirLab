@@ -94,6 +94,7 @@
 .bi-bookmark::before { content: "\f1a2"; }
 .bi-bookmark-fill::before { content: "\f199"; }
 .bi-person::before { content: "\f4e1"; }
+.bi-people::before { content: "\f4d0"; }
 .bi-journal-text::before { content: "\f444"; }
 .bi-lock::before { content: "\f47b"; }
 .bi-arrow-right::before { content: "\f138"; }

@@ -36,15 +36,31 @@ class AccessControlServiceTest {
         assertThat(accessControlService.resolveAccess(data.verifiedStudent, data.publicProject)).isEqualTo(ProjectAccess.FULL);
     }
 
-    // ----- ADU_TEAM_ONLY: only verified ADÜ users -----
+    // ----- ADU_TEAM_ONLY: only the members of the project's team (team decision, 14.12.2026) -----
 
     @Test
-    void onlyVerifiedAduUsersSeeAduTeamOnlyProjects() {
-        assertThat(accessControlService.resolveAccess(data.verifiedStudent, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.FULL);
+    void onlyTeamMembersSeeAduTeamOnlyProjects() {
+        assertThat(accessControlService.resolveAccess(data.teamMember, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.FULL);
 
+        // a verified ADÜ student outside the team does not see it at all
+        assertThat(accessControlService.resolveAccess(data.verifiedStudent, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
         assertThat(accessControlService.resolveAccess(null, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
         assertThat(accessControlService.resolveAccess(data.unverifiedStudent, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
         assertThat(accessControlService.resolveAccess(data.verifiedOutsider, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
+        assertThat(accessControlService.resolveAccess(data.unverifiedTeamMember, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
+    }
+
+    @Test
+    void aduTeamOnlyProjectWithoutTeamIsVisibleOnlyToItsOwner() {
+        data.aduTeamOnlyProject.setTeam(null);
+
+        assertThat(accessControlService.resolveAccess(data.owner, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.FULL);
+        assertThat(accessControlService.resolveAccess(data.teamMember, data.aduTeamOnlyProject)).isEqualTo(ProjectAccess.NONE);
+    }
+
+    @Test
+    void teamMembersReadApprovalRequiredProjectsWithoutARequest() {
+        assertThat(accessControlService.resolveAccess(data.teamMember, data.approvalRequiredProject)).isEqualTo(ProjectAccess.FULL);
     }
 
     // ----- APPROVAL_REQUIRED: basic information until access is approved -----
@@ -93,13 +109,16 @@ class AccessControlServiceTest {
         assertThat(accessControlService.filterVisible(data.unverifiedStudent, data.allProjects()))
                 .containsExactly(data.publicProject, data.approvalRequiredProject);
         assertThat(accessControlService.filterVisible(data.verifiedStudent, data.allProjects()))
+                .containsExactly(data.publicProject, data.approvalRequiredProject);
+        assertThat(accessControlService.filterVisible(data.teamMember, data.allProjects()))
                 .containsExactly(data.publicProject, data.aduTeamOnlyProject, data.approvalRequiredProject);
     }
 
     @Test
     void detailsAreOnlyOpenWithFullAccess() {
         // full project (summary, purpose, experience record) only with FULL access
-        assertThat(accessControlService.canSeeDetails(data.verifiedStudent, data.aduTeamOnlyProject)).isTrue();
+        assertThat(accessControlService.canSeeDetails(data.teamMember, data.aduTeamOnlyProject)).isTrue();
+        assertThat(accessControlService.canSeeDetails(data.verifiedStudent, data.aduTeamOnlyProject)).isFalse();
         assertThat(accessControlService.canSeeDetails(data.verifiedStudent, data.approvalRequiredProject)).isFalse();
         // visitors who are not logged in see only the basic information of PUBLIC projects
         assertThat(accessControlService.canSeeDetails(null, data.publicProject)).isFalse();

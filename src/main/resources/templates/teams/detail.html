@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${team.teamName})}"></head>
+<body data-page="teams">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/teams}">← Takımlarım</a>
+    <h1 th:text="${team.teamName}"></h1>
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
+    <section class="card">
+        <h2>Üyeler</h2>
+        <ul class="team-members">
+            <li th:each="member : ${members}">
+                <span><strong th:text="${member.fullName}"></strong><span th:if="${team.isCreatedBy(member)}" class="muted"> · Takımı kurdu</span>
+                    <small class="muted" th:text="${member.email}"></small></span>
+                <form th:if="${canManage and !team.isCreatedBy(member)}" method="post"
+                      th:action="@{/teams/{id}/members/{userId}/remove(id=${team.teamId},userId=${member.userId})}">
+                    <button class="btn secondary" type="submit"
+                            th:attr="aria-label=|${member.fullName} kişisini takımdan çıkar|">Çıkar</button>
+                </form>
+            </li>
+        </ul>
+    </section>
+    <form th:if="${canManage}" class="card project-form" method="post"
+          th:action="@{/teams/{id}/members(id=${team.teamId})}">
+        <label for="email">Üye ekle <span>(doğrulanmış öğrenci hesabının okul e-postası)</span></label>
+        <input id="email" name="email" type="email" placeholder="ad.soyad@stu.adu.edu.tr" autocomplete="off" required>
+        <div class="project-actions">
+            <button class="btn" type="submit">Takıma ekle</button>
+        </div>
+    </form>
+    <p th:unless="${canManage}" class="muted">Üyeleri yalnızca takımı kuran kişi ekleyip çıkarabilir.</p>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

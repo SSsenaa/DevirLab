@@ -5,6 +5,7 @@ import com.devirlab.domain.AccessRequest;
 import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.RequestStatus;
+import com.devirlab.domain.Team;
 import com.devirlab.domain.User;
 import com.devirlab.domain.UserRole;
 import com.devirlab.domain.VisibilityLevel;
@@ -13,6 +14,7 @@ import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.AccessRequestRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
+import com.devirlab.repository.TeamRepository;
 import com.devirlab.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestComponent;
@@ -35,11 +37,16 @@ class AccessTestFixture {
     private CategoryRepository categoryRepository;
     @Autowired
     private AccessRequestRepository accessRequestRepository;
+    @Autowired
+    private TeamRepository teamRepository;
 
     User owner;
     User verifiedStudent;
     User unverifiedStudent;
     User verifiedOutsider;
+    User teamMember;
+    User unverifiedTeamMember;
+    Team team;
     Project publicProject;
     Project aduTeamOnlyProject;
     Project approvalRequiredProject;
@@ -50,6 +57,14 @@ class AccessTestFixture {
         unverifiedStudent = user("Unverified Student", "unverified@stu.adu.edu.tr", false);
         // verified flag set, but not an ADÜ address (e.g. added manually to the database)
         verifiedOutsider = user("Outside User", "outsider@gmail.com", true);
+        teamMember = user("Team Member", "member@stu.adu.edu.tr", true);
+        unverifiedTeamMember = user("Unverified Member", "unverified.member@stu.adu.edu.tr", false);
+
+        // The project's team: created by the owner, with one verified and one unverified member.
+        team = new Team("Test Team", owner);
+        team.getMembers().add(teamMember);
+        team.getMembers().add(unverifiedTeamMember);
+        team = teamRepository.save(team);
 
         AcademicUnit unit = academicUnitRepository.save(new AcademicUnit("Test Unit " + System.nanoTime()));
         Category category = categoryRepository.save(new Category("Test Category " + System.nanoTime()));
@@ -90,6 +105,7 @@ class AccessTestFixture {
         project.setAcademicUnit(unit);
         project.setCategory(category);
         project.setVisibilitySetting(new VisibilitySetting(level));
+        project.setTeam(team);
         return projectRepository.save(project);
     }
 }

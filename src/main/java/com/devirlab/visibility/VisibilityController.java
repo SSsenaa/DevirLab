@@ -33,7 +33,7 @@ public class VisibilityController {
 
     static {
         LABELS.put(VisibilityLevel.PUBLIC, "Herkese açık");
-        LABELS.put(VisibilityLevel.ADU_TEAM_ONLY, "Yalnızca doğrulanmış ADÜ kullanıcıları");
+        LABELS.put(VisibilityLevel.ADU_TEAM_ONLY, "Yalnızca proje takımı (takım üyeleri erişim istemeden görür)");
         LABELS.put(VisibilityLevel.APPROVAL_REQUIRED, "Onay gerekli (onaylanana kadar yalnızca temel bilgiler görünür)");
     }
 
@@ -58,6 +58,10 @@ public class VisibilityController {
                        BindingResult errors, Principal principal, Model model,
                        RedirectAttributes redirect) {
         Project project = ownedProject(id, principal);
+        if (!errors.hasErrors() && form.visibilityLevel() == VisibilityLevel.ADU_TEAM_ONLY && project.getTeam() == null) {
+            errors.rejectValue("visibilityLevel", "team.required");
+            model.addAttribute("teamError", "Bu seviyeyi seçmek için önce projeyi bir takıma bağla (Projeyi düzenle → Proje takımı).");
+        }
         if (errors.hasErrors()) {
             return page(model, project);
         }

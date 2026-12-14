@@ -9,8 +9,9 @@
     <p th:text="${project.title}"></p>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/visibility(id=${project.projectId})}">
-        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
-        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
+        <p th:if="${teamError}" class="alert alert-error" role="alert" th:text="${teamError}"></p>
+        <p th:if="${#fields.hasErrors('*') and teamError == null}" class="alert alert-error" role="alert">Listeden bir görünürlük seviyesi seç.</p>
+        <p class="muted" th:text="${project.team != null} ? |Proje takımı: ${project.team.teamName}| : 'Bu proje henüz bir takıma bağlı değil.'"></p>
         <fieldset class="choice-list">
             <legend>Proje ayrıntılarını kimler görebilir?</legend>
             <label class="choice" th:each="level : ${levels}">

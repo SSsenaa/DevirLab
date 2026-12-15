@@ -22,6 +22,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpSession;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +31,9 @@ import java.util.List;
 
 @Controller
 public class HomeController {
+    /** Session flag: the visitor chose "Giriş yapmadan göz at" on the login page. */
+    static final String GUEST_BROWSING = "devirlab.guestBrowsing";
+
     private final ProjectRepository projects;
     private final AcademicUnitRepository units;
     private final CategoryRepository categories;
@@ -54,10 +59,21 @@ public class HomeController {
 
     @GetMapping("/")
     @Transactional(readOnly = true)
-    public String home(@RequestParam(defaultValue = "") String koleksiyon, Model model) {
+    public String home(@RequestParam(defaultValue = "") String koleksiyon,
+                       @RequestParam(required = false) String misafir,
+                       HttpSession session, Model model) {
+        User viewer = currentUser.getCurrentUser().orElse(null);
+        // The application opens with the login / registration screen. A visitor who is not
+        // logged in sees the gallery only after choosing "Giriş yapmadan göz at" (kept for the session).
+        if (!currentUser.isLoggedIn()) {
+            if (misafir != null) {
+                session.setAttribute(GUEST_BROWSING, Boolean.TRUE);
+            } else if (session.getAttribute(GUEST_BROWSING) == null) {
+                return "redirect:/login";
+            }
+        }
         // TASK-23 (US-20): every project is shown as far as the viewer's access allows
         // (FULL = open card, BASIC = locked card with basic information, NONE = not listed).
-        User viewer = currentUser.getCurrentUser().orElse(null);
         List<GalleryCard> campus = new ArrayList<>();
         for (Project project : projects.findAll(Sort.by(Sort.Direction.DESC, "startDate"))) {
             ProjectAccess access = accessControl.resolveAccess(viewer, project);

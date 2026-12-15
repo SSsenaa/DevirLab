@@ -56,11 +56,11 @@ class AcademicUnitCatalogTests {
 
     @Test
     void homeFilterOffersEveryFaculty() throws Exception {
-        var page = mvc.perform(get("/")).andExpect(status().isOk());
+        var page = mvc.perform(get("/").param("misafir", "")).andExpect(status().isOk());
         for (String faculty : ProjectCatalog.FACULTIES) {
             page.andExpect(content().string(containsString("<option value=\"" + faculty + "\"")));
         }
-        mvc.perform(get("/").param("koleksiyon", "kampus"))
+        mvc.perform(get("/").param("misafir", "").param("koleksiyon", "kampus"))
                 .andExpect(content().string(containsString("Kuşadası Denizcilik Fakültesi")));
     }
 }

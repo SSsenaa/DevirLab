@@ -139,7 +139,7 @@ class ProjectClassificationTests {
             assertThat(saved.getSupportPrograms())
                     .containsExactlyInAnyOrder(SupportProgram.TUBITAK_2209_A, SupportProgram.TEKNOFEST);
         });
-        mvc.perform(get("/").param("koleksiyon", "kampus"))
+        mvc.perform(get("/").param("misafir", "").param("koleksiyon", "kampus"))
                 .andExpect(content().string(containsString("class=\"category-tag\">Bitirme Projesi<")))
                 .andExpect(content().string(containsString("class=\"program-tag\">TÜBİTAK 2209-A<")))
                 .andExpect(content().string(containsString("data-programs=\"")))
@@ -170,7 +170,7 @@ class ProjectClassificationTests {
 
     @Test
     void lockedExampleShowsBasicsAndKeywordsButNotDetails() throws Exception {
-        String page = mvc.perform(get("/").param("koleksiyon", "ornek")).andReturn().getResponse().getContentAsString();
+        String page = mvc.perform(get("/").param("misafir", "").param("koleksiyon", "ornek")).andReturn().getResponse().getContentAsString();
         int start = page.indexOf("data-id=\"ornek-sensor\"");
         String card = page.substring(start, page.indexOf("</article>", start));
         assertThat(card).contains("ESP32 Tabanlı Sensör İzleme Sistemi", "Bitirme Projesi", "TÜBİTAK 2209-A",

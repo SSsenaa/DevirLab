@@ -31,6 +31,9 @@ H2 console (dev profile only, from this computer only): http://localhost:8080/h2
 record without an access request; everyone else does not see it. The level can be chosen only after the
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
+**Opening screen:** the application opens with the login page (with a link to registration). A visitor who is not
+logged in reaches the home gallery only with "Giriş yapmadan göz at"; this choice is kept for the browser session.
+
 In development there is no mail server: the verification link is shown on the page and written to the log.
 
 ## Domain model classes (package `com.devirlab.domain`)

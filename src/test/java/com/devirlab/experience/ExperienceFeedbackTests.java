@@ -118,7 +118,7 @@ class ExperienceFeedbackTests {
         Project saved = project();
         String note = "Prototipin saha testini tamamlayın.";
         String visibilityPath = "/my-projects/" + saved.getProjectId() + "/visibility";
-        String archive = "/?koleksiyon=kampus";
+        String archive = "/?misafir=&koleksiyon=kampus";
 
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("continuationPoints", note))

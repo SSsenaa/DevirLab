@@ -37,7 +37,7 @@ class GalleryAccessTest {
 
     @Test
     void visitorSeesPublicAndApprovalProjectsOnlyWithBasicInformation() throws Exception {
-        mockMvc.perform(get("/").param("koleksiyon", "kampus"))
+        mockMvc.perform(get("/").param("misafir", "").param("koleksiyon", "kampus"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Public Project")))
                 .andExpect(content().string(containsString("Approval Required Project")))

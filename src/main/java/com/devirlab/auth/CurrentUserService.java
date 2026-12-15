@@ -25,13 +25,19 @@ public class CurrentUserService {
 
     /** The logged-in user, or empty for visitors who are not logged in. */
     public Optional<User> getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken) {
+        if (!isLoggedIn()) {
             return Optional.empty();
         }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return userRepository.findByEmailIgnoreCase(authentication.getName());
+    }
+
+    /** True when someone is logged in (not an anonymous visitor). */
+    public boolean isLoggedIn() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     /** The logged-in user; sends visitors to the login page if nobody is logged in. */

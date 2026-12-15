@@ -16,11 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -132,8 +135,31 @@ class LoginLogoutTest {
 
     @Test
     void publicPagesAreOpen() throws Exception {
-        mockMvc.perform(get("/")).andExpect(status().isOk());
+        mockMvc.perform(get("/").param("misafir", "")).andExpect(status().isOk());
         mockMvc.perform(get("/login")).andExpect(status().isOk());
         mockMvc.perform(get("/register")).andExpect(status().isOk());
+    }
+
+    @Test
+    void applicationOpensWithTheLoginScreen() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Kayıt ol")))
+                .andExpect(content().string(containsString("Giriş yapmadan göz at")));
+    }
+
+    @Test
+    void guestBrowsingIsRememberedForTheSession() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(get("/").param("misafir", "").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/").param("koleksiyon", "kampus").session(session)).andExpect(status().isOk());
+    }
+
+    @Test
+    void loggedInUserGoesStraightToTheGallery() throws Exception {
+        mockMvc.perform(get("/").with(user("someone@stu.adu.edu.tr"))).andExpect(status().isOk());
     }
 }

@@ -17,6 +17,12 @@ mvn test                                               # run all JUnit tests
 H2 console (dev profile only, from this computer only): http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/devirlab`, user `sa`, empty password). Never enable it on a shared server.
 
+## App installation
+Open the running app at http://localhost:8080 in Chrome or Edge and choose Install DevirLab.
+For installation on a phone, serve the app over HTTPS and use Install app or Add to Home Screen.
+The app requires a connection to the Spring Boot server. The launch screen offers login and registration.
+Direct archive links still apply the Sprint 1 visitor rules.
+
 ## Sprint 1 features (all merged into `main`)
 | User story | What works | Package |
 |---|---|---|
@@ -31,7 +37,10 @@ H2 console (dev profile only, from this computer only): http://localhost:8080/h2
 record without an access request; everyone else does not see it. The level can be chosen only after the
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
-In development there is no mail server: the verification link is shown on the page and written to the log.
+## Student profiles
+Verified students can open **Profilim** from the account menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+
+Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 
 ## Domain model classes (package `com.devirlab.domain`)
 Class, attribute and association names are exactly the same as in the DevirLab domain model.

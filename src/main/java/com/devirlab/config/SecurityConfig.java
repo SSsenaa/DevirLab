@@ -45,6 +45,8 @@ public class SecurityConfig {
                     auth.requestMatchers(
                             antMatcher("/"),
                             antMatcher("/error"),
+                            antMatcher("/app.webmanifest"),
+                            antMatcher("/sw.js"),
                             antMatcher("/fonts/**"),
                             antMatcher("/gorsel-kaynaklari.html"),
                             antMatcher("/login"),

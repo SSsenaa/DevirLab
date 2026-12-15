@@ -9,7 +9,7 @@
         <th:block th:if="${demoMode}">
             <h1>Demo hesabın oluşturuldu</h1>
             <div class="alert alert-success">
-                <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabı oluşturuldu.
+                <strong th:text="${registeredEmail}">E-posta</strong> hesabı oluşturuldu.
             </div>
             <p>Bu demo sürümünde e-posta gönderilmez. Devam etmek için aşağıdaki düğmeye tıkla.</p>
             <a class="btn" th:if="${verificationLink != null}" th:href="@{${verificationLink}}">Demo hesabımı etkinleştir</a>
@@ -18,7 +18,7 @@
         <th:block th:unless="${demoMode}">
             <h1>Hesap oluşturuldu</h1>
             <div class="alert alert-success">
-                <strong th:text="${registeredEmail}">ad.soyad@stu.adu.edu.tr</strong> hesabın oluşturuldu.
+                <strong th:text="${registeredEmail}">E-posta</strong> hesabın oluşturuldu.
             </div>
             <p>
                 Üniversite e-posta adresine bir doğrulama bağlantısı gönderdik.

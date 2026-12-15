@@ -65,6 +65,53 @@ class LoginLogoutTest {
     }
 
     @Test
+    void graduateCanChangeLoginOnlyAfterConfirmationAndKeepSchoolIdentity() throws Exception {
+        String personal = "graduate@example.org";
+        String id = userRepository.findByEmailIgnoreCase(EMAIL).orElseThrow().getUserId();
+        MockHttpSession session = loginSession();
+        mockMvc.perform(post("/profile/status").session(session).with(csrf()).param("graduated", "true"))
+                .andExpect(redirectedUrl("/profile"));
+        mockMvc.perform(post("/profile/email").session(session).with(csrf())
+                        .param("address", personal).param("password", PASSWORD))
+                .andExpect(redirectedUrl("/profile"));
+        String code = (String) mockMvc.perform(get("/profile").session(session))
+                .andExpect(status().isOk()).andReturn().getModelAndView().getModel().get("demoCode");
+        assertThat(code).matches("[0-9]{8}");
+        mockMvc.perform(post("/profile/confirm").session(session).with(csrf()).param("code", "00000000"))
+                .andExpect(redirectedUrl("/profile"));
+        assertThat(userRepository.findByPersonalEmailIgnoreCase(personal)).isEmpty();
+        mockMvc.perform(post("/profile/confirm").session(session).with(csrf()).param("code", code))
+                .andExpect(redirectedUrl("/profile"));
+        User graduate = userRepository.findByPersonalEmailIgnoreCase(personal).orElseThrow();
+        assertThat(graduate.getUserId()).isEqualTo(id);
+        assertThat(graduate.getEmail()).isEqualTo(EMAIL);
+        assertThat(graduate.isVerified()).isTrue();
+        assertThat(graduate.isGraduated()).isTrue();
+        mockMvc.perform(formLogin("/login").userParameter("email").user(EMAIL).password(PASSWORD))
+                .andExpect(unauthenticated());
+        mockMvc.perform(formLogin("/login").userParameter("email").user(personal).password(PASSWORD))
+                .andExpect(authenticated().withUsername(EMAIL).withRoles("STUDENT"));
+    }
+
+    @Test
+    void wrongPasswordAndOtherSchoolAddressesCannotStartEmailChange() throws Exception {
+        MockHttpSession session = loginSession();
+        mockMvc.perform(post("/profile/email").session(session).with(csrf())
+                        .param("address", "personal@example.org").param("password", "wrong"))
+                .andExpect(redirectedUrl("/profile"));
+        assertThat(session.getAttribute("profile.emailChange")).isNull();
+        mockMvc.perform(post("/profile/email").session(session).with(csrf())
+                        .param("address", "another@stu.adu.edu.tr").param("password", PASSWORD))
+                .andExpect(redirectedUrl("/profile"));
+        assertThat(session.getAttribute("profile.emailChange")).isNull();
+    }
+
+    private MockHttpSession loginSession() throws Exception {
+        return (MockHttpSession) mockMvc.perform(formLogin("/login").userParameter("email").user(EMAIL).password(PASSWORD))
+                .andExpect(authenticated()).andReturn().getRequest().getSession(false);
+    }
+
+    @Test
     void emailIsNotCaseSensitive() throws Exception {
         mockMvc.perform(formLogin("/login").userParameter("email").user("LOGIN.TEST@stu.adu.edu.tr").password(PASSWORD))
                 .andExpect(authenticated());
@@ -132,7 +179,7 @@ class LoginLogoutTest {
 
     @Test
     void publicPagesAreOpen() throws Exception {
-        mockMvc.perform(get("/")).andExpect(status().isOk());
+        mockMvc.perform(get("/")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
         mockMvc.perform(get("/login")).andExpect(status().isOk());
         mockMvc.perform(get("/register")).andExpect(status().isOk());
     }

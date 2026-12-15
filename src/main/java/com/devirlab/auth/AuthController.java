@@ -56,10 +56,11 @@ public class AuthController {
     // ---------- login (POST /login and POST /logout are handled by Spring Security) ----------
 
     @GetMapping("/login")
-    public String showLoginForm() {
+    public String showLoginForm(Model model) {
         if (currentUserService.getCurrentUser().isPresent()) {
             return "redirect:/";
         }
+        model.addAttribute("form", new RegistrationForm());
         return "auth/login";
     }
 

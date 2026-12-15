@@ -2,12 +2,28 @@ package com.devirlab.repository;
 
 import com.devirlab.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, String> {
 
     Optional<User> findByEmailIgnoreCase(String email);
+
+    Optional<User> findByPersonalEmailIgnoreCase(String email);
+
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update User u set u.graduated = :graduated where u.userId = :id")
+    void updateGraduation(String id, boolean graduated);
+
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update User u set u.personalEmail = :address where u.userId = :id "
+            + "and coalesce(u.personalEmail, u.email) = :previous")
+    int changeLoginEmail(String id, String previous, String address);
 
     boolean existsByEmailIgnoreCase(String email);
 }

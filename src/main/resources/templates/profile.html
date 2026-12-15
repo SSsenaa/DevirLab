@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profilim')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace">
+    <div class="profile">
+        <h1>Profilim</h1>
+        <p class="alert alert-success" role="status" th:if="${notice}" th:text="${notice}"></p>
+        <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <section class="card">
+            <div class="profile-heading">
+                <span class="avatar" th:text="${viewer.initials}"></span>
+                <div>
+                    <h2 th:text="${account.fullName}"></h2>
+                    <span class="muted" th:text="${account.profileLabel}"></span>
+                </div>
+            </div>
+            <p><i class="bi bi-patch-check-fill"></i> Doğrulanmış okul adresi<br>
+                <strong th:text="${account.email}"></strong></p>
+            <form method="post" th:action="@{/profile/status}">
+                <label for="graduated">Öğrencilik durumu</label>
+                <select name="graduated" id="graduated">
+                    <option value="false" th:selected="${!account.graduated}">Mevcut öğrenci</option>
+                    <option value="true" th:selected="${account.graduated}">Mezun</option>
+                </select>
+                <button class="btn secondary" type="submit">Durumu kaydet</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Giriş e-postası</h2>
+            <strong th:text="${account.loginEmail}"></strong>
+            <form th:unless="${pendingAddress}" method="post" th:action="@{/profile/email}">
+                <p class="muted">Mezun olduktan sonra da hesabına erişmek için kişisel adresini kullanabilirsin.
+                    Yeni adresini doğruladığında giriş adresin değişir. Projelerin ve okul doğrulaman korunur.</p>
+                <label for="address">Yeni e-posta</label>
+                <input id="address" name="address" type="email" placeholder="E-posta" maxlength="254" autocomplete="email" required>
+                <label for="currentPassword">Mevcut şifre</label>
+                <input id="currentPassword" name="password" type="password" autocomplete="current-password" required>
+                <button class="btn" type="submit">Doğrulama kodu iste</button>
+            </form>
+            <div th:if="${pendingAddress}">
+                <p>Yeni adres <strong th:text="${pendingAddress}"></strong></p>
+                <p class="alert alert-info" th:if="${demoCode}">Demo modunda e-posta gönderilmez.
+                    Doğrulama kodun <strong id="demo-code" th:text="${demoCode}"></strong></p>
+                <p th:unless="${demoCode}">Yeni adresine gönderdiğimiz kodu gir.</p>
+                <form method="post" th:action="@{/profile/confirm}">
+                    <label for="code">Doğrulama kodu</label>
+                    <input type="text" inputmode="numeric" name="code" id="code" autocomplete="one-time-code"
+                           pattern="[0-9]{8}" maxlength="8" placeholder="8 haneli kod" required>
+                    <p class="hint">Kod 10 dakika geçerlidir.</p>
+                    <button type="submit" class="btn">Yeni adresi doğrula</button>
+                </form>
+                <form method="post" th:action="@{/profile/cancel}">
+                    <button class="btn secondary" type="submit">Vazgeç</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

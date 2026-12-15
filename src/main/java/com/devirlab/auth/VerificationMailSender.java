@@ -28,6 +28,15 @@ public class VerificationMailSender {
         return mailSenderProvider.getIfAvailable() != null;
     }
 
+    public void sendChangeCode(String address, String code) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(address);
+        message.setSubject("DevirLab giriş adresi değişikliği");
+        message.setText("Yeni e-posta adresini doğrulamak için Profilim sayfasına " + code
+                + " kodunu gir. Kod 10 dakika geçerlidir. Bu işlemi sen başlatmadıysan mesajı yok say.");
+        mailSenderProvider.getObject().send(message);
+    }
+
     public void send(String toEmail, String fullName, String verificationLink, long validityHours) {
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
         if (mailSender == null) {

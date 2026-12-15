@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 
 /**
  * Domain model class: User.
- * Attributes: userId, fullName, email, role (UserRole), academicTitle [0..1], isVerified.
+ * Attributes: userId, fullName, email, personalEmail, graduated, role (UserRole), academicTitle [0..1], isVerified.
  *
  * Associations (owned by the other side):
  *  - Project "creates"        -> Project.owner
@@ -32,6 +32,13 @@ public class User {
 
     @Column(nullable = false, unique = true)
     private String email;
+
+    // Keep the verified university address as the stable identity for existing sessions and projects.
+    @Column(unique = true)
+    private String personalEmail;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean graduated;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -77,6 +84,19 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getLoginEmail() {
+        return personalEmail == null ? email : personalEmail;
+    }
+
+    public boolean isGraduated() {
+        return graduated;
+    }
+
+    public String getProfileLabel() {
+        if (isAcademicAdvisor()) return "Akademik danışman";
+        return graduated ? "Mezun" : "Mevcut öğrenci";
     }
 
     public UserRole getRole() {

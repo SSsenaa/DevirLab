@@ -210,6 +210,27 @@ dialog p { overflow-wrap: anywhere; white-space: pre-line; }
 .credits { max-width: 800px; margin: 40px auto; padding: 20px; }
 .credits li { margin-block: 9px; overflow-wrap: anywhere; }
 
+.sidebar-note, .hero-note, .hero h1, .brand small {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+[data-words]::before {
+    content: attr(data-words);
+    white-space: pre-line;
+    font-style: normal;
+}
+.profile { max-width: 620px; margin: 24px auto; overflow-wrap: anywhere; }
+.profile-heading { display: flex; align-items: center; gap: 14px; }
+.profile h2 { margin: 0; font-size: 1.2rem; }
+.profile .bi { color: var(--primary); }
+.profile .btn { margin-top: 16px; }
+.profile .avatar { flex-shrink: 0; }
+@media (max-width: 560px) {
+    .profile .card { padding: 18px; }
+    .profile .btn { width: 100%; }
+}
+
 /* US-04/05: team member list */
 .team-members { list-style: none; margin: 0; padding: 0; }
 .team-members li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }

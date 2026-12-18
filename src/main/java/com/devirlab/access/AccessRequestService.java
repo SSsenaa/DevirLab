@@ -1,0 +1,93 @@
+package com.devirlab.access;
+
+import com.devirlab.domain.AccessRequest;
+import com.devirlab.domain.Project;
+import com.devirlab.domain.RequestStatus;
+import com.devirlab.domain.User;
+import com.devirlab.domain.UserRole;
+import com.devirlab.domain.VisibilityLevel;
+import com.devirlab.repository.AccessRequestRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * US-21: a student sends an access request for a restricted project.
+ *
+ * <ul>
+ *   <li>A request belongs to exactly one project and starts as PENDING.</li>
+ *   <li>The request message is optional.</li>
+ *   <li>A second pending request for the same project cannot be sent.</li>
+ * </ul>
+ *
+ * Requests are possible only for APPROVAL_REQUIRED projects: they are the projects that show basic information
+ * until access is approved (US-20). An approved request opens the project through {@link AccessControlService}.
+ */
+@Service
+@Transactional
+public class AccessRequestService {
+
+    /** Same limit as the request_message column of AccessRequest. */
+    public static final int MAX_MESSAGE_LENGTH = 1000;
+
+    private final AccessRequestRepository accessRequestRepository;
+    private final AccessControlService accessControlService;
+
+    public AccessRequestService(AccessRequestRepository accessRequestRepository,
+                                AccessControlService accessControlService) {
+        this.accessRequestRepository = accessRequestRepository;
+        this.accessControlService = accessControlService;
+    }
+
+    /**
+     * Saves a new PENDING request of the requester for the project.
+     *
+     * @throws AccessRequestException when one of the request rules is broken (the message explains which)
+     */
+    public AccessRequest submit(User requester, Project project, String requestMessage) {
+        if (requester == null || !requester.isVerified()) {
+            throw new AccessRequestException("Erişim isteği göndermek için doğrulanmış bir hesapla giriş yapmalısın.");
+        }
+        if (requester.getRole() != UserRole.STUDENT) {
+            throw new AccessRequestException("Erişim isteğini yalnızca öğrenciler gönderebilir.");
+        }
+        if (project == null) {
+            throw new AccessRequestException("Proje bulunamadı.");
+        }
+        if (project.getVisibilityLevel() != VisibilityLevel.APPROVAL_REQUIRED) {
+            throw new AccessRequestException("Bu proje için erişim isteği gönderilemez.");
+        }
+        if (project.isOwnedBy(requester)) {
+            throw new AccessRequestException("Kendi projen için erişim isteği gönderemezsin.");
+        }
+        if (accessControlService.resolveAccess(requester, project) == ProjectAccess.FULL) {
+            throw new AccessRequestException("Bu projeye zaten tam erişimin var.");
+        }
+        if (hasPendingRequest(requester, project)) {
+            throw new AccessRequestException("Bu proje için beklemede olan bir isteğin zaten var.");
+        }
+
+        String message = normalizeMessage(requestMessage);
+        if (message != null && message.length() > MAX_MESSAGE_LENGTH) {
+            throw new AccessRequestException("İstek mesajı en fazla " + MAX_MESSAGE_LENGTH + " karakter olabilir.");
+        }
+
+        return accessRequestRepository.save(new AccessRequest(requester, project, message));
+    }
+
+    /** True when the requester already waits for an answer for this project. */
+    @Transactional(readOnly = true)
+    public boolean hasPendingRequest(User requester, Project project) {
+        return requester != null && project != null
+                && accessRequestRepository.existsByRequesterAndProjectAndRequestStatus(
+                        requester, project, RequestStatus.PENDING);
+    }
+
+    /** The message is optional: blank text is stored as no message. */
+    private static String normalizeMessage(String requestMessage) {
+        if (requestMessage == null) {
+            return null;
+        }
+        String trimmed = requestMessage.strip();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+}

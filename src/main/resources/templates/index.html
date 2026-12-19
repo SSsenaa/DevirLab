@@ -63,6 +63,7 @@
                                 <dl class="experience-list"><th:block th:each="item : ${card.experience}"><dt th:text="${item.label}"></dt><dd th:text="${item.text}"></dd></th:block></dl></th:block>
                         </th:block>
                         <p class="detail-locked" th:if="${card.locked}"><i class="bi bi-lock"></i> Özet, amaç, tarihler, proje sahibi ve deneyim kaydı erişim izni onaylanınca açılır.</p>
+                        <p th:if="${card.locked and !examples}"><a class="btn" th:href="@{/projects/{id}/access-request(id=${card.id})}"><i class="bi bi-send"></i> Erişim iste</a></p>
                     </div>
                 </div>
             </article>

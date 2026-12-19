@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erişim isteği')}"></head>
+<body data-page="home">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/(koleksiyon='kampus')} + '#arsiv'">← Projeler</a>
+    <h1>Erişim isteği</h1>
+    <p th:text="${project.title}"></p>
+
+    <div class="card project-form">
+        <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+        <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
+
+        <p class="muted">
+            Bu projenin yalnızca temel bilgileri herkese açık. Özet, amaç, tarihler, proje sahibi ve deneyim kaydı,
+            proje sahibi isteğini onaylayınca açılır.
+        </p>
+
+        <!-- a request is already waiting for the owner's answer -->
+        <p th:if="${pending}" class="alert alert-info" role="status">
+            <i class="bi bi-hourglass-split"></i> Bu proje için gönderdiğin istek beklemede. Proje sahibi yanıtlayınca proje sana açılır.
+        </p>
+
+        <!-- a request is not possible for another reason (own project, already open, not a student …) -->
+        <p th:if="${reason != null and !pending}" class="alert alert-info" role="status" th:text="${reason}"></p>
+
+        <form th:if="${reason == null}" method="post" th:object="${form}"
+              th:action="@{/projects/{id}/access-request(id=${project.projectId})}">
+            <label for="requestMessage">Proje sahibine mesajın <span class="muted">(isteğe bağlı)</span></label>
+            <textarea id="requestMessage" th:field="*{requestMessage}" rows="5" th:attr="maxlength=${maxLength}"
+                      placeholder="Projeyi neden incelemek istediğini kısaca yazabilirsin."></textarea>
+            <div class="field-error" th:if="${#fields.hasErrors('requestMessage')}" th:errors="*{requestMessage}"></div>
+            <div class="project-actions">
+                <button class="btn" type="submit"><i class="bi bi-send"></i> Erişim iste</button>
+                <a th:href="@{/(koleksiyon='kampus')} + '#arsiv'">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

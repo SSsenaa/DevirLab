@@ -44,26 +44,9 @@ public class AccessRequestService {
      * @throws AccessRequestException when one of the request rules is broken (the message explains which)
      */
     public AccessRequest submit(User requester, Project project, String requestMessage) {
-        if (requester == null || !requester.isVerified()) {
-            throw new AccessRequestException("Erişim isteği göndermek için doğrulanmış bir hesapla giriş yapmalısın.");
-        }
-        if (requester.getRole() != UserRole.STUDENT) {
-            throw new AccessRequestException("Erişim isteğini yalnızca öğrenciler gönderebilir.");
-        }
-        if (project == null) {
-            throw new AccessRequestException("Proje bulunamadı.");
-        }
-        if (project.getVisibilityLevel() != VisibilityLevel.APPROVAL_REQUIRED) {
-            throw new AccessRequestException("Bu proje için erişim isteği gönderilemez.");
-        }
-        if (project.isOwnedBy(requester)) {
-            throw new AccessRequestException("Kendi projen için erişim isteği gönderemezsin.");
-        }
-        if (accessControlService.resolveAccess(requester, project) == ProjectAccess.FULL) {
-            throw new AccessRequestException("Bu projeye zaten tam erişimin var.");
-        }
-        if (hasPendingRequest(requester, project)) {
-            throw new AccessRequestException("Bu proje için beklemede olan bir isteğin zaten var.");
+        String reason = reasonRequestNotPossible(requester, project);
+        if (reason != null) {
+            throw new AccessRequestException(reason);
         }
 
         String message = normalizeMessage(requestMessage);
@@ -72,6 +55,36 @@ public class AccessRequestService {
         }
 
         return accessRequestRepository.save(new AccessRequest(requester, project, message));
+    }
+
+    /**
+     * Why the requester cannot send a request for the project, or null when a request is possible.
+     * The request page uses it to show the reason instead of the form.
+     */
+    @Transactional(readOnly = true)
+    public String reasonRequestNotPossible(User requester, Project project) {
+        if (requester == null || !requester.isVerified()) {
+            return "Erişim isteği göndermek için doğrulanmış bir hesapla giriş yapmalısın.";
+        }
+        if (requester.getRole() != UserRole.STUDENT) {
+            return "Erişim isteğini yalnızca öğrenciler gönderebilir.";
+        }
+        if (project == null) {
+            return "Proje bulunamadı.";
+        }
+        if (project.getVisibilityLevel() != VisibilityLevel.APPROVAL_REQUIRED) {
+            return "Bu proje için erişim isteği gönderilemez.";
+        }
+        if (project.isOwnedBy(requester)) {
+            return "Kendi projen için erişim isteği gönderemezsin.";
+        }
+        if (accessControlService.resolveAccess(requester, project) == ProjectAccess.FULL) {
+            return "Bu projeye zaten tam erişimin var.";
+        }
+        if (hasPendingRequest(requester, project)) {
+            return "Bu proje için beklemede olan bir isteğin zaten var.";
+        }
+        return null;
     }
 
     /** True when the requester already waits for an answer for this project. */

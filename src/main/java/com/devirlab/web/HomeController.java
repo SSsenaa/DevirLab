@@ -3,6 +3,7 @@ package com.devirlab.web;
 import com.devirlab.access.AccessControlService;
 import com.devirlab.access.ProjectAccess;
 import com.devirlab.auth.CurrentUserService;
+import com.devirlab.bookmark.BookmarkService;
 import com.devirlab.domain.AcademicUnit;
 import com.devirlab.domain.Category;
 import com.devirlab.domain.Project;
@@ -36,17 +37,20 @@ public class HomeController {
     private final boolean previewExamples;
     private final AccessControlService accessControl;
     private final CurrentUserService currentUser;
+    private final BookmarkService bookmarks;
 
     public HomeController(ProjectRepository projects, AcademicUnitRepository units,
                           CategoryRepository categories, ObjectMapper mapper,
                           @Value("${devirlab.preview.examples:false}") boolean previewExamples,
-                          AccessControlService accessControl, CurrentUserService currentUser) throws IOException {
+                          AccessControlService accessControl, CurrentUserService currentUser,
+                          BookmarkService bookmarks) throws IOException {
         this.projects = projects;
         this.units = units;
         this.categories = categories;
         this.previewExamples = previewExamples;
         this.accessControl = accessControl;
         this.currentUser = currentUser;
+        this.bookmarks = bookmarks;
         try (var input = new ClassPathResource("gallery/examples.json").getInputStream()) {
             examples = mapper.readValue(input, new TypeReference<List<GalleryCard>>() {});
         }
@@ -76,6 +80,7 @@ public class HomeController {
         List<GalleryCard> cards = showExamples ? examples : campus;
         model.addAttribute("cards", cards);
         model.addAttribute("examples", showExamples);
+        model.addAttribute("savedProjectIds", bookmarks.savedProjectIds(viewer));
         model.addAttribute("years", cards.stream().map(GalleryCard::year).distinct().sorted(Comparator.reverseOrder()).toList());
         // The filters use the same lists as the project form.
         model.addAttribute("categories", categories.findAllInTurkishOrder().stream().map(Category::getCategoryName).toList());

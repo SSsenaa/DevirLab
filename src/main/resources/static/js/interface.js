@@ -142,6 +142,11 @@
         focusFilter(new URL(link.href).searchParams.get('odak'));
     }));
     render();
-    if (focusTargets[params.get('odak')]) focusFilter(params.get('odak'));
+    // After "Kaydet" the page comes back with ?proje=<id>: show the same project's details again.
+    const reopened = params.get('proje') && cards.find(card => card.dataset.id === params.get('proje'));
+    if (reopened) {
+        $('#arsiv').scrollIntoView();
+        $('.card-title', reopened).click();
+    } else if (focusTargets[params.get('odak')]) focusFilter(params.get('odak'));
     else if (search.value) $('#arsiv').scrollIntoView();
 })();

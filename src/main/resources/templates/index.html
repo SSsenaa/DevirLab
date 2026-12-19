@@ -63,6 +63,14 @@
                                 <dl class="experience-list"><th:block th:each="item : ${card.experience}"><dt th:text="${item.label}"></dt><dd th:text="${item.text}"></dd></th:block></dl></th:block>
                         </th:block>
                         <p class="detail-locked" th:if="${card.locked}"><i class="bi bi-lock"></i> Özet, amaç, tarihler, proje sahibi ve deneyim kaydı erişim izni onaylanınca açılır.</p>
+                        <!-- US-27: example projects are not in the database, so only campus projects can be saved -->
+                        <div class="detail-bookmark" th:if="${!examples and viewer != null and viewer.canManageProjects}">
+                            <p th:if="${bookmarkNotice != null and #strings.equals(card.id, param.proje)}" class="alert alert-success" role="status" th:text="${bookmarkNotice}"></p>
+                            <form th:unless="${savedProjectIds.contains(card.id)}" th:action="@{/projects/{id}/bookmark(id=${card.id})}" method="post">
+                                <button class="btn secondary" type="submit"><i class="bi bi-bookmark"></i> Kaydet</button>
+                            </form>
+                            <button th:if="${savedProjectIds.contains(card.id)}" class="btn secondary" type="button" disabled><i class="bi bi-bookmark-fill"></i> Kaydedildi</button>
+                        </div>
                         <p th:if="${card.locked and !examples}"><a class="btn" th:href="@{/projects/{id}/access-request(id=${card.id})}"><i class="bi bi-send"></i> Erişim iste</a></p>
                     </div>
                 </div>

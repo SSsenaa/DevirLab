@@ -15,14 +15,18 @@ import java.util.Locale;
  * One project in the archive.
  * A locked card (access permission needed) only carries the basic information:
  * title, project type, support programs, year, academic unit and keywords.
- * Summary, purpose, dates, owner and experience record stay empty until access is granted.
+ * Summary, purpose, dates, owner, external resources and experience record stay empty until access is granted.
  */
 public record GalleryCard(String id, String title, String summary, String purpose, int year, String period,
                           String category, List<String> programs, String unit, String author, String image,
-                          List<String> keywords, boolean locked, List<ExperienceItem> experience) {
+                          List<String> keywords, boolean locked, List<ExperienceItem> experience,
+                          List<ResourceItem> resources) {
 
     /** One filled field of the experience record, e.g. "Çıkarılan dersler". */
     public record ExperienceItem(String label, String text) {}
+
+    /** One external resource of the project (US-13), e.g. "Kaynak kod", its address and "GitHub deposu". */
+    public record ResourceItem(String title, String url, String type) {}
 
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("tr"));
 
@@ -30,9 +34,11 @@ public record GalleryCard(String id, String title, String summary, String purpos
         programs = programs == null ? List.of() : List.copyOf(programs);
         keywords = keywords == null ? List.of() : List.copyOf(keywords);
         experience = experience == null ? List.of() : List.copyOf(experience);
+        resources = resources == null ? List.of() : List.copyOf(resources);
         if (locked) {
             summary = purpose = period = author = "";
             experience = List.of();
+            resources = List.of();
         }
         summary = summary == null ? "" : summary;
         purpose = purpose == null ? "" : purpose;
@@ -55,7 +61,10 @@ public record GalleryCard(String id, String title, String summary, String purpos
                 project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
                 coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), locked,
-                locked ? List.of() : experience(project.getExperienceRecord()));
+                locked ? List.of() : experience(project.getExperienceRecord()),
+                locked ? List.of() : project.getExternalResources().stream()
+                        .map(resource -> new ResourceItem(resource.getTitle(), resource.getUrl(),
+                                resource.getResourceType().getLabel())).toList());
     }
 
     static String period(LocalDate start, LocalDate end) {

@@ -55,8 +55,7 @@ Class, attribute and association names are exactly the same as in the DevirLab d
 | `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20; request workflow in Sprint 2) |
 | `Team` | teamId, teamName, createdDate; membership with `User` (1..* ↔ 0..*), Team 0..1 develops Project (US-04, US-05, US-11) |
 | `Bookmark` | a project saved by a user, with its savedDate; at most one per user and project (US-27) |
-
-Not added yet (Sprint 2 and later): `ExternalResource`, `ResourceType`.
+| `ExternalResource`, `ResourceType` | links of a project: title, URL and type GITHUB_REPOSITORY / DEMO / DOCUMENTATION / OTHER (US-13) |
 
 ## Team conventions (to merge easily)
 - Do not rename domain classes/fields; use the names of the domain model when adding new ones.

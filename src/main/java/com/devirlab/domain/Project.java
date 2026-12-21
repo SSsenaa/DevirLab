@@ -15,7 +15,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -41,8 +43,8 @@ import java.util.Set;
  *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
  *  - develops    : Team                0..1 -> team (US-11; its members may read ADU_TEAM_ONLY projects)
- * Other associations of the domain model (advisor, experience record,
- * external resources) are added by the related tasks.
+ *  - contains    : ExternalResource    0..* -> externalResources (US-13)
+ * Other associations of the domain model (advisor) are added by the related tasks.
  */
 @Entity
 @Table(name = "projects")
@@ -115,6 +117,12 @@ public class Project {
     // includes: exactly one experience record (created when the owner first writes it, US-15)
     @OneToOne(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private ExperienceRecord experienceRecord;
+
+    // contains: zero or more external resources, which cannot exist without the project (US-13)
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("title")
+    private List<ExternalResource> externalResources = new ArrayList<>();
+
     public Project() {
     }
 
@@ -246,6 +254,10 @@ public class Project {
 
     public void setExperienceRecord(ExperienceRecord experienceRecord) {
       this.experienceRecord = experienceRecord;
+    }
+
+    public List<ExternalResource> getExternalResources() {
+        return externalResources;
     }
 
     public VisibilitySetting getVisibilitySetting() {

@@ -11,6 +11,7 @@
     }
     menu?.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
     $('.nav-scrim')?.addEventListener('click', () => setMenu(false));
+    $$('.sidebar nav a').forEach(link => link.addEventListener('click', () => setMenu(false)));
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && sidebar?.classList.contains('open')) {
             setMenu(false);
@@ -43,12 +44,32 @@
         if (Array.isArray(ids)) ids.forEach(id => saved.add(id));
     } catch { /* Storage can be unavailable in private browsing. */ }
     let savedOnly = params.get('kayitli') === '1';
+    // "İncelediklerim": the projects whose details this account opened in this browser, newest first.
+    const viewer = $('.site-chrome').dataset.viewer;
+    const viewedKey = 'devirlab.viewed-projects.' + viewer;
+    let viewed = [];
+    try {
+        const ids = JSON.parse((viewer && localStorage.getItem(viewedKey)) || '[]');
+        if (Array.isArray(ids)) viewed = ids;
+    } catch { /* Storage can be unavailable in private browsing. */ }
+    let viewedOnly = Boolean(viewer) && params.get('incelenen') === '1';
+    function rememberViewed(id) {
+        if (!viewer) return;
+        viewed = [id, ...viewed.filter(other => other !== id)].slice(0, 100);
+        try { localStorage.setItem(viewedKey, JSON.stringify(viewed)); } catch { /* Keep the current session's list. */ }
+    }
+    const galleryName = $('#gallery-title span');
+    const galleryNameText = galleryName.textContent;
+    const noResults = $('#no-results h3');
+    const noResultsText = noResults.textContent;
+    const resetButton = $('#reset-filters');
     let year = '';
     search.value = params.get('q') || '';
 
     function render() {
         const term = normalize(search.value.trim());
         const sorted = [...cards].sort((a, b) => {
+            if (viewedOnly) return viewed.indexOf(a.dataset.id) - viewed.indexOf(b.dataset.id);
             if (sort.value === 'featured') return 0;
             if (sort.value === 'name') return textOf('.card-title', a).localeCompare(textOf('.card-title', b), 'tr');
             return (sort.value === 'latest' ? -1 : 1) * (Number(a.dataset.year) - Number(b.dataset.year));
@@ -59,12 +80,30 @@
             card.hidden = Boolean((year && year !== data.year) || (category.value && category.value !== data.category)
                 || (program.value && !(data.programs || '').split('|').includes(program.value))
                 || (unit.value && unit.value !== data.unit) || (savedOnly && !saved.has(data.id))
+                || (viewedOnly && !viewed.includes(data.id))
                 || (term && !lookup.get(card).includes(term)));
             if (!card.hidden) count++;
             grid.append(card);
         }
         $('#result-count').textContent = '(' + count + ')';
         $('#no-results').hidden = count > 0;
+        const nothingViewed = viewedOnly && !cards.some(card => viewed.includes(card.dataset.id));
+        noResults.textContent = nothingViewed ? 'Bu koleksiyonda henüz bir proje incelemedin' : noResultsText;
+        if (resetButton) resetButton.textContent = nothingViewed ? 'Tüm projeleri göster' : 'Filtreleri temizle';
+        galleryName.textContent = viewedOnly ? 'İncelediklerim' : galleryNameText;
+        document.body.dataset.page = viewedOnly ? 'viewed' : 'home';
+        sort.hidden = viewedOnly;
+        if (!viewedOnly && params.has('incelenen')) {
+            // Leave the list in the address too, so its menu link opens it again.
+            params.delete('incelenen');
+            history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+        }
+        $$('.collection-links a').forEach(link => {
+            const url = new URL(link.href);
+            if (viewedOnly) url.searchParams.set('incelenen', '1');
+            else url.searchParams.delete('incelenen');
+            link.href = url;
+        });
         yearButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.year === year)));
         savedButton.classList.toggle('active', savedOnly);
         savedButton.setAttribute('aria-label', savedOnly ? 'Tüm projeleri göster' : 'Bu cihazda kaydedilen projeler');
@@ -94,6 +133,7 @@
             $('.detail-tags', detail).replaceChildren($('.card-tags', card).cloneNode(true));
             $('.detail-body', detail).replaceChildren(...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true)));
             detail.showModal();
+            rememberViewed(card.dataset.id);
         });
     }
     detail.addEventListener('click', event => {
@@ -118,12 +158,13 @@
     savedButton.addEventListener('click', event => {
         event.preventDefault();
         savedOnly = !savedOnly;
+        viewedOnly = false;
         render();
         $('#arsiv').scrollIntoView();
     });
-    $('#reset-filters')?.addEventListener('click', () => {
+    resetButton?.addEventListener('click', () => {
         year = search.value = category.value = program.value = unit.value = '';
-        savedOnly = false;
+        savedOnly = viewedOnly = false;
         render();
     });
     const views = [$('#as-grid'), $('#as-list')];
@@ -131,22 +172,11 @@
         grid.classList.toggle('list', index === 1);
         views.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
     }));
-    const focusTargets = { kategori: category, program, birim: unit, yil: yearButtons[0] };
-    const focusFilter = key => {
-        setMenu(false);
-        $('#arsiv').scrollIntoView();
-        focusTargets[key]?.focus({preventScroll: true});
-    };
-    $$('a[href*="odak="]').forEach(link => link.addEventListener('click', event => {
-        event.preventDefault();
-        focusFilter(new URL(link.href).searchParams.get('odak'));
-    }));
     render();
     // After "Kaydet" the page comes back with ?proje=<id>: show the same project's details again.
     const reopened = params.get('proje') && cards.find(card => card.dataset.id === params.get('proje'));
     if (reopened) {
         $('#arsiv').scrollIntoView();
         $('.card-title', reopened).click();
-    } else if (focusTargets[params.get('odak')]) focusFilter(params.get('odak'));
-    else if (search.value) $('#arsiv').scrollIntoView();
+    } else if (search.value || viewedOnly) $('#arsiv').scrollIntoView();
 })();

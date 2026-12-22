@@ -11,10 +11,10 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-@ControllerAdvice(basePackages = {"com.devirlab.web", "com.devirlab.project", "com.devirlab.experience", "com.devirlab.visibility", "com.devirlab.team"})
+@ControllerAdvice(basePackages = {"com.devirlab.web", "com.devirlab.project", "com.devirlab.experience", "com.devirlab.visibility", "com.devirlab.team", "com.devirlab.resource"})
 public class InterfaceModel {
     /** canManageProjects: only students create and manage projects (US-06), so only they see "Projelerim". */
-    public record Viewer(String name, String initials, String role, boolean canManageProjects) {}
+    public record Viewer(String id, String name, String initials, String role, boolean canManageProjects) {}
 
     private final UserRepository users;
     private final boolean previewLogin;
@@ -37,7 +37,7 @@ public class InterfaceModel {
                     .filter(part -> !part.isEmpty()).limit(2)
                     .map(part -> part.substring(0, part.offsetByCodePoints(0, 1)))
                     .collect(Collectors.joining()).toUpperCase(Locale.forLanguageTag("tr"));
-            return new Viewer(user.getFullName(), initials, user.getProfileLabel(),
+            return new Viewer(user.getUserId(), user.getFullName(), initials, user.getProfileLabel(),
                     user.getRole() == UserRole.STUDENT);
         }).orElse(null);
     }

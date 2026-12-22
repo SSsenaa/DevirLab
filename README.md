@@ -38,7 +38,7 @@ record without an access request; everyone else does not see it. The level can b
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
 ## Student profiles
-Verified students can open **Profilim** from the account menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+Verified students can open **Profilim** from the side menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
 
 Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 
@@ -55,8 +55,7 @@ Class, attribute and association names are exactly the same as in the DevirLab d
 | `AccessRequest`, `RequestStatus` | approved access to APPROVAL_REQUIRED projects (US-20; request workflow in Sprint 2) |
 | `Team` | teamId, teamName, createdDate; membership with `User` (1..* ↔ 0..*), Team 0..1 develops Project (US-04, US-05, US-11) |
 | `Bookmark` | a project saved by a user, with its savedDate; at most one per user and project (US-27) |
-
-Not added yet (Sprint 2 and later): `ExternalResource`, `ResourceType`.
+| `ExternalResource`, `ResourceType` | links of a project: title, URL and type GITHUB_REPOSITORY / DEMO / DOCUMENTATION / OTHER (US-13) |
 
 ## Team conventions (to merge easily)
 - Do not rename domain classes/fields; use the names of the domain model when adding new ones.

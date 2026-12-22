@@ -16,7 +16,7 @@
     <script defer th:src="@{/js/interface.js}"></script>
 </head>
 <body>
-<div th:fragment="navbar" class="site-chrome">
+<div th:fragment="navbar" class="site-chrome" th:attr="data-viewer=${viewer?.id}">
     <a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="topbar">
         <div class="brand-wrap">
@@ -29,7 +29,6 @@
         <form class="searchbar" th:action="@{/}" method="get" role="search">
             <button type="submit" aria-label="Projelerde ara" class="plain"><i class="bi bi-search"></i></button>
             <input id="site-search" type="search" name="q" aria-label="Proje ara" placeholder="Proje adı, konu veya anahtar kelime ara…" autocomplete="off">
-            <a class="filter-shortcut" th:href="@{/(odak='kategori')} + '#arsiv'" aria-label="Arama filtrelerine git"><i class="bi bi-sliders"></i></a>
         </form>
         <div class="account">
             <a class="quick-saved icon-button" th:href="@{/(kayitli='1')} + '#arsiv'" aria-label="Bu cihazda kaydedilen projeler"><i class="bi bi-bookmark"></i></a>
@@ -38,9 +37,6 @@
                     <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
                 </summary>
                 <div class="account-options">
-                    <a th:if="${viewer.canManageProjects}" th:href="@{/profile}">Profilim</a>
-                    <a th:if="${viewer.canManageProjects}" th:href="@{/my-projects}">Projelerim</a>
-                    <a th:if="${viewer.canManageProjects}" th:href="@{/teams}">Takımlarım</a>
                     <form th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
                 </div>
             </details>
@@ -51,13 +47,10 @@
     <aside id="sidebar" class="sidebar">
         <nav aria-label="Ana gezinme">
             <a data-nav="home" th:href="@{/}"><i class="bi bi-house-door-fill"></i>Ana Sayfa</a>
-            <a th:href="@{/} + '#arsiv'"><i class="bi bi-folder2-open"></i>Projeler</a>
-            <a th:href="@{/(odak='kategori')} + '#arsiv'"><i class="bi bi-grid"></i>Proje türleri</a>
-            <a th:href="@{/(odak='program')} + '#arsiv'"><i class="bi bi-compass"></i>Yarışma ve destekler</a>
-            <a th:href="@{/(odak='yil')} + '#arsiv'"><i class="bi bi-calendar3"></i>Yıllara göre</a>
-            <a th:href="@{/(odak='birim')} + '#arsiv'"><i class="bi bi-bank"></i>Fakülteler</a>
+            <a data-nav="profile" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/profile}"><i class="bi bi-person"></i>Profilim</a>
             <a data-nav="mine" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
             <a data-nav="teams" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/teams}"><i class="bi bi-people"></i>Takımlarım</a>
+            <a data-nav="viewed" th:if="${viewer != null}" th:href="@{/(incelenen='1')} + '#arsiv'"><i class="bi bi-clock-history"></i>İncelediklerim</a>
             <hr>
             <button type="button" data-open="about"><i class="bi bi-info-circle"></i>Hakkında</button>
             <button type="button" data-open="contact"><i class="bi bi-chat-dots"></i>İletişim</button>
@@ -74,7 +67,6 @@
         <img class="about-logo" th:src="@{/images/devirlab-logo.png}" alt="DevirLab">
         <h2 id="about-title">DevirLab hakkında</h2>
         <p>Aydın Adnan Menderes Üniversitesi’nde öğrenci projelerinin nasıl geliştirildiğini, denenen yöntemleri ve çıkarılan dersleri sonraki ekiplerle paylaşmak için tasarlandı.</p>
-        <a th:href="@{/gorsel-kaynaklari.html}">Görsel kaynakları</a>
     </dialog>
 </div>
 <footer th:fragment="footer" class="app-footer"><span>DevirLab · Aydın Adnan Menderes Üniversitesi</span><a th:href="@{/gorsel-kaynaklari.html}">Görsel kaynakları</a></footer>

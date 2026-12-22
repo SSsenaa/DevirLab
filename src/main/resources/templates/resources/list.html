@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Proje kaynakları')}"></head>
+<body data-page="mine">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
+    <h1>Proje kaynakları</h1>
+    <p th:text="${project.title}"></p>
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <section class="card" aria-labelledby="resources-title">
+        <h2 id="resources-title">Eklenen kaynaklar</h2>
+        <p th:if="${project.externalResources.empty}">Henüz kaynak eklenmedi.</p>
+        <ul class="resource-list" th:unless="${project.externalResources.empty}">
+            <li th:each="resource : ${project.externalResources}">
+                <a th:href="${resource.url}" target="_blank" rel="noopener noreferrer" th:text="${resource.title}"></a>
+                <span th:text="${resource.resourceType.label}"></span>
+            </li>
+        </ul>
+    </section>
+    <form class="card project-form" method="post" th:object="${form}"
+          th:action="@{/my-projects/{id}/resources(id=${project.projectId})}">
+        <h2>Yeni kaynak</h2>
+        <p class="form-intro">Kaynakları, projenin ayrıntılarını görebilen herkes açabilir.</p>
+        <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
+        <label for="title">Kaynak başlığı <span>(en fazla 255 karakter)</span></label>
+        <input type="text" th:field="*{title}" required maxlength="255" aria-describedby="title-error">
+        <p id="title-error" class="field-error" th:errors="*{title}"></p>
+        <label for="url">Bağlantı</label>
+        <input type="url" th:field="*{url}" required maxlength="2000" placeholder="https://" aria-describedby="url-error">
+        <p id="url-error" class="field-error" th:errors="*{url}"></p>
+        <label for="resourceType">Kaynak türü</label>
+        <select th:field="*{resourceType}" required aria-describedby="type-error">
+            <option value="">Kaynak türü seç</option>
+            <option th:each="type : ${types}" th:value="${type}" th:text="${type.label}"></option>
+        </select>
+        <p id="type-error" class="field-error" th:errors="*{resourceType}"></p>
+        <div class="project-actions">
+            <button class="btn" type="submit">Kaynak ekle</button>
+            <a th:href="@{/my-projects}">Vazgeç</a>
+        </div>
+    </form>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

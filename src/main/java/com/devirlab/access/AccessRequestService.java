@@ -9,9 +9,14 @@ import com.devirlab.repository.AccessRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 /**
  * US-21: a student sends an access request for a restricted project.
  * An academic advisor does the same for restricted projects they do not advise (US-12).
+ * US-22: the project owner approves or rejects the incoming requests.
  *
  * <ul>
  *   <li>A request belongs to exactly one project and starts as PENDING.</li>
@@ -82,6 +87,48 @@ public class AccessRequestService {
             return "Bu proje için beklemede olan bir isteğin zaten var.";
         }
         return null;
+    }
+
+    // ---------- US-22: the project owner approves or rejects incoming requests ----------
+
+    /** The pending requests for the owner's projects, oldest first (the one waiting longest on top). */
+    @Transactional(readOnly = true)
+    public List<AccessRequest> incomingRequests(User owner) {
+        if (owner == null) {
+            return List.of();
+        }
+        return accessRequestRepository.findByProjectOwnerAndRequestStatusOrderByRequestDateAsc(
+                owner, RequestStatus.PENDING);
+    }
+
+    /** The owner approves the request: the project opens in full for the requester (US-20). */
+    public AccessRequest approve(User owner, String requestId) {
+        return evaluate(owner, requestId, RequestStatus.APPROVED);
+    }
+
+    /** The owner rejects the request: the project keeps showing only basic information. */
+    public AccessRequest reject(User owner, String requestId) {
+        return evaluate(owner, requestId, RequestStatus.REJECTED);
+    }
+
+    /**
+     * Only the project owner evaluates a request. The status becomes APPROVED or REJECTED,
+     * and the evaluator and responseDate are saved. An evaluated request cannot be evaluated again.
+     */
+    private AccessRequest evaluate(User owner, String requestId, RequestStatus decision) {
+        AccessRequest request = (requestId == null ? Optional.<AccessRequest>empty()
+                : accessRequestRepository.findById(requestId))
+                .orElseThrow(() -> new AccessRequestException("Erişim isteği bulunamadı."));
+        if (owner == null || !request.getProject().isOwnedBy(owner)) {
+            throw new AccessRequestException("Bu isteği yalnızca proje sahibi değerlendirebilir.");
+        }
+        if (request.getRequestStatus() != RequestStatus.PENDING) {
+            throw new AccessRequestException("Bu istek zaten değerlendirilmiş.");
+        }
+        request.setRequestStatus(decision);
+        request.setEvaluator(owner);
+        request.setResponseDate(LocalDateTime.now());
+        return accessRequestRepository.save(request);
     }
 
     /** True when the requester already waits for an answer for this project. */

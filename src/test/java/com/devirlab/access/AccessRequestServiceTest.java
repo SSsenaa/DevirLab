@@ -166,15 +166,19 @@ class AccessRequestServiceTest {
     }
 
     @Test
-    void academicAdvisorsCannotRequest() {
+    void academicAdvisorsRequestAccessOnlyForProjectsTheyDoNotAdvise() {
         User advisor = new User("Test Advisor", "advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
         advisor.setPasswordHash("not-used-in-these-tests");
         advisor.setVerified(true);
         User savedAdvisor = userRepository.save(advisor);
 
+        assertThat(accessRequestService.submit(savedAdvisor, data.approvalRequiredProject, null).getRequestStatus())
+                .isEqualTo(RequestStatus.PENDING);
+
+        data.approvalRequiredProject.setAdvisor(savedAdvisor);
         assertThatThrownBy(() -> accessRequestService.submit(savedAdvisor, data.approvalRequiredProject, null))
                 .isInstanceOf(AccessRequestException.class)
-                .hasMessageContaining("öğrenciler");
+                .hasMessageContaining("zaten tam erişimin var");
     }
 
     @Test

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erişim istekleri')}"></head>
+<body data-page="requests">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="icerik" class="workspace projects"><div class="owned-area">
+    <h1>Erişim istekleri</h1>
+    <p class="muted">Projelerine gelen, yanıt bekleyen istekler. Onayladığın öğrenci projenin özetini, amacını ve deneyim kaydını görebilir; reddedersen proje onun için kilitli kalır.</p>
+
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
+
+    <p th:if="${requests.empty}" class="card muted">Yanıt bekleyen erişim isteği yok.</p>
+
+    <article class="card project-form" th:each="request : ${requests}">
+        <h2 th:text="${request.project.title}">Proje adı</h2>
+        <p>
+            <i class="bi bi-person"></i> <strong th:text="${request.requester.fullName}">Öğrenci</strong>
+            <span class="muted" th:text="${'· ' + #temporals.format(request.requestDate, 'dd.MM.yyyy HH:mm')}"></span>
+        </p>
+        <p th:if="${request.requestMessage != null}" th:text="${request.requestMessage}"></p>
+        <p th:if="${request.requestMessage == null}" class="muted">Mesaj eklenmemiş.</p>
+        <div class="project-actions">
+            <form method="post" th:action="@{/access-requests/{id}/approve(id=${request.requestId})}">
+                <button class="btn" type="submit"><i class="bi bi-check-lg"></i> Onayla</button>
+            </form>
+            <form method="post" th:action="@{/access-requests/{id}/reject(id=${request.requestId})}">
+                <button class="btn secondary" type="submit"><i class="bi bi-x-lg"></i> Reddet</button>
+            </form>
+        </div>
+    </article>
+</div></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

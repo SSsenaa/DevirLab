@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, String> {
@@ -26,4 +27,9 @@ public interface UserRepository extends JpaRepository<User, String> {
     int changeLoginEmail(String id, String previous, String address);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    /** US-12: the users who can be selected as a project's advisor (verified ACADEMIC_ADVISOR accounts). */
+    @Query("select u from User u where u.role = com.devirlab.domain.UserRole.ACADEMIC_ADVISOR "
+            + "and u.isVerified = true order by u.fullName, u.email")
+    List<User> findSelectableAdvisors();
 }

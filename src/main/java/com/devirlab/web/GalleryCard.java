@@ -15,10 +15,10 @@ import java.util.Locale;
  * One project in the archive.
  * A locked card (access permission needed) only carries the basic information:
  * title, project type, support programs, year, academic unit and keywords.
- * Summary, purpose, dates, owner, external resources and experience record stay empty until access is granted.
+ * Summary, purpose, dates, owner, advisor, external resources and experience record stay empty until access is granted.
  */
 public record GalleryCard(String id, String title, String summary, String purpose, int year, String period,
-                          String category, List<String> programs, String unit, String author, String image,
+                          String category, List<String> programs, String unit, String author, String advisor, String image,
                           List<String> keywords, boolean locked, List<ExperienceItem> experience,
                           List<ResourceItem> resources) {
 
@@ -36,7 +36,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
         experience = experience == null ? List.of() : List.copyOf(experience);
         resources = resources == null ? List.of() : List.copyOf(resources);
         if (locked) {
-            summary = purpose = period = author = "";
+            summary = purpose = period = author = advisor = "";
             experience = List.of();
             resources = List.of();
         }
@@ -44,6 +44,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
         purpose = purpose == null ? "" : purpose;
         period = period == null ? "" : period;
         author = author == null ? "" : author;
+        advisor = advisor == null ? "" : advisor;
     }
 
     static GalleryCard fromPublicProject(Project project) {
@@ -60,6 +61,7 @@ public record GalleryCard(String id, String title, String summary, String purpos
                 project.getCategory().getCategoryName(),
                 project.getSupportPrograms().stream().sorted().map(SupportProgram::getLabel).toList(),
                 project.getAcademicUnit().getUnitName(), project.getOwner().getFullName(),
+                project.getAdvisor() == null ? "" : project.getAdvisor().getTitledName(),
                 coverUrl(project.getCoverImageUrl()), List.copyOf(project.getKeywords()), locked,
                 locked ? List.of() : experience(project.getExperienceRecord()),
                 locked ? List.of() : project.getExternalResources().stream()

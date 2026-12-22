@@ -20,7 +20,8 @@ public record ProjectForm(
         @NotBlank String categoryId,
         String keywords,
         List<SupportProgram> programs,
-        String teamId) {
+        String teamId,
+        String advisorId) {
 
     /** Limits shown on the form and checked on save. */
     public static final int TITLE_MAX = 255;
@@ -30,10 +31,11 @@ public record ProjectForm(
     public ProjectForm {
         programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();
         teamId = teamId == null ? "" : teamId.strip();
+        advisorId = advisorId == null ? "" : advisorId.strip();
     }
 
     static ProjectForm empty() {
-        return new ProjectForm("", "", "", null, null, "", "", "", List.of(), "");
+        return new ProjectForm("", "", "", null, null, "", "", "", List.of(), "", "");
     }
 
     static ProjectForm from(Project project) {
@@ -41,7 +43,8 @@ public record ProjectForm(
                 project.getStartDate(), project.getEndDate(), project.getAcademicUnit().getUnitId(),
                 project.getCategory().getCategoryId(), String.join(", ", project.getKeywords()),
                 List.copyOf(project.getSupportPrograms()),
-                project.getTeam() == null ? "" : project.getTeam().getTeamId());
+                project.getTeam() == null ? "" : project.getTeam().getTeamId(),
+                project.getAdvisor() == null ? "" : project.getAdvisor().getUserId());
     }
 
     List<String> keywordList() {

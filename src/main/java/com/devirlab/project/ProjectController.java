@@ -122,11 +122,20 @@ public class ProjectController {
                 errors.rejectValue("teamId", "invalid.team", "Listeden üyesi olduğun bir takım seç.");
             }
         }
+        User advisor = null;
+        if (!form.advisorId().isEmpty()) {
+            // US-12: only verified ACADEMIC_ADVISOR accounts can be selected.
+            advisor = users.findSelectableAdvisors().stream()
+                    .filter(option -> option.getUserId().equals(form.advisorId())).findFirst().orElse(null);
+            if (advisor == null) {
+                errors.rejectValue("advisorId", "invalid.advisor", "Listeden bir akademik danışman seç.");
+            }
+        }
         if (errors.hasErrors()) {
             return formPage(model, project);
         }
         boolean creating = project.getProjectId() == null;
-        if (!creating && !isChanged(project, form, unit, category, keywords, team)) {
+        if (!creating && !isChanged(project, form, unit, category, keywords, team, advisor)) {
             // Nothing is written, so updatedDate stays and the project keeps its place in the list.
             redirect.addFlashAttribute("notice", "Herhangi bir değişiklik yapılmadı.");
             return "redirect:/my-projects";
@@ -139,6 +148,7 @@ public class ProjectController {
         project.setAcademicUnit(unit);
         project.setCategory(category);
         project.setTeam(team);
+        project.setAdvisor(advisor);
         project.getSupportPrograms().clear();
         project.getSupportPrograms().addAll(form.programs());
         project.getKeywords().clear();
@@ -153,7 +163,7 @@ public class ProjectController {
 
     /** True if saving the form would change anything stored for the project. */
     private static boolean isChanged(Project project, ProjectForm form, AcademicUnit unit, Category category,
-                                     List<String> keywords, Team team) {
+                                     List<String> keywords, Team team, User advisor) {
         return !Objects.equals(project.getTitle(), form.title().strip())
                 || !Objects.equals(project.getSummary(), form.summary().strip())
                 || !Objects.equals(project.getPurpose(), form.purpose().strip())
@@ -163,11 +173,16 @@ public class ProjectController {
                 || !Objects.equals(project.getCategory().getCategoryId(), category.getCategoryId())
                 || !new HashSet<>(project.getSupportPrograms()).equals(new HashSet<>(form.programs()))
                 || !List.copyOf(project.getKeywords()).equals(keywords)
-                || !Objects.equals(teamId(project.getTeam()), teamId(team));
+                || !Objects.equals(teamId(project.getTeam()), teamId(team))
+                || !Objects.equals(userId(project.getAdvisor()), userId(advisor));
     }
 
     private static String teamId(Team team) {
         return team == null ? null : team.getTeamId();
+    }
+
+    private static String userId(User user) {
+        return user == null ? null : user.getUserId();
     }
 
     private static String shorten(String keyword) {
@@ -187,6 +202,7 @@ public class ProjectController {
     private String formPage(Model model, Project project) {
         model.addAttribute("projectId", project.getProjectId());
         model.addAttribute("teams", teamOptions(project));
+        model.addAttribute("advisors", users.findSelectableAdvisors());
         model.addAttribute("units", units.findAllInTurkishOrder());
         model.addAttribute("categories", categories.findAllInTurkishOrder());
         model.addAttribute("programs", SupportProgram.values());

@@ -43,8 +43,8 @@ import java.util.Set;
  *  - classifies  : Category            1 -> category (project type, e.g. Bitirme Projesi)
  *  - has         : VisibilitySetting   1 -> visibilitySetting
  *  - develops    : Team                0..1 -> team (US-11; its members may read ADU_TEAM_ONLY projects)
+ *  - advises     : User (advisor)      0..1 -> advisor (US-12; reads the project without an access request)
  *  - contains    : ExternalResource    0..* -> externalResources (US-13)
- * Other associations of the domain model (advisor) are added by the related tasks.
  */
 @Entity
 @Table(name = "projects")
@@ -101,6 +101,11 @@ public class Project {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id")
     private Team team;
+
+    // advises: at most one academic advisor (US-12)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "advisor_id")
+    private User advisor;
 
     // zero or more competition / support programs (stored like keywords)
     @ElementCollection
@@ -240,6 +245,14 @@ public class Project {
         this.team = team;
     }
 
+    public User getAdvisor() {
+        return advisor;
+    }
+
+    public void setAdvisor(User advisor) {
+        this.advisor = advisor;
+    }
+
     public Category getCategory() {
         return category;
     }
@@ -278,5 +291,11 @@ public class Project {
         return user != null && owner != null
                 && owner.getUserId() != null
                 && owner.getUserId().equals(user.getUserId());
+    }
+
+    public boolean isAdvisedBy(User user) {
+        return user != null && advisor != null
+                && advisor.getUserId() != null
+                && advisor.getUserId().equals(user.getUserId());
     }
 }

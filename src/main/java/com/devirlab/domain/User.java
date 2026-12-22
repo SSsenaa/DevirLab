@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
  *
  * Associations (owned by the other side):
  *  - Project "creates"        -> Project.owner
+ *  - Project "advises"        -> Project.advisor
  *  - AccessRequest "submits"  -> AccessRequest.requester
  *  - AccessRequest "evaluates"-> AccessRequest.evaluator
  */
@@ -129,6 +130,11 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    /** Name with the academic title when there is one, e.g. "Doç. Dr. Mehmet Kaya". */
+    public String getTitledName() {
+        return academicTitle == null || academicTitle.isBlank() ? fullName : academicTitle.strip() + " " + fullName;
     }
 
     public boolean isAcademicAdvisor() {

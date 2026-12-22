@@ -53,6 +53,13 @@
         </select>
         <p id="team-hint" class="hint">Yalnızca üyesi olduğun takımlar listelenir. <a th:href="@{/teams}">Takımlarım</a></p>
         <p id="team-error" class="field-error" th:errors="*{teamId}"></p>
+        <label for="advisorId">Akademik danışman <span>(isteğe bağlı)</span></label>
+        <select th:field="*{advisorId}" aria-describedby="advisor-hint advisor-error">
+            <option value="">Danışman yok</option>
+            <option th:each="advisor : ${advisors}" th:value="${advisor.userId}" th:text="|${advisor.titledName} (${advisor.email})|"></option>
+        </select>
+        <p id="advisor-hint" class="hint">Hesabını doğrulamış akademik danışmanlar listelenir. Seçtiğin danışman, görünürlük ayarı ne olursa olsun projenin tamamını erişim istemeden görür.</p>
+        <p id="advisor-error" class="field-error" th:errors="*{advisorId}"></p>
         <fieldset class="program-choices" aria-describedby="programs-hint programs-error">
             <legend>Yarışma / destek programı <span>(isteğe bağlı)</span></legend>
             <p id="programs-hint" class="hint">Proje bir yarışmaya katıldıysa veya destek aldıysa işaretle. Birden fazla seçebilirsin.</p>

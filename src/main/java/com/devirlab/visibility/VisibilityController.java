@@ -33,7 +33,7 @@ public class VisibilityController {
 
     static {
         LABELS.put(VisibilityLevel.PUBLIC, "Herkese açık");
-        LABELS.put(VisibilityLevel.ADU_TEAM_ONLY, "Yalnızca proje takımı (takım üyeleri erişim istemeden görür)");
+        LABELS.put(VisibilityLevel.ADU_TEAM_ONLY, "Yalnızca proje takımı (takım üyeleri ve danışman erişim istemeden görür)");
         LABELS.put(VisibilityLevel.APPROVAL_REQUIRED, "Onay gerekli (onaylanana kadar yalnızca temel bilgiler görünür)");
     }
 

@@ -4,7 +4,6 @@ import com.devirlab.domain.AccessRequest;
 import com.devirlab.domain.Project;
 import com.devirlab.domain.RequestStatus;
 import com.devirlab.domain.User;
-import com.devirlab.domain.UserRole;
 import com.devirlab.domain.VisibilityLevel;
 import com.devirlab.repository.AccessRequestRepository;
 import org.springframework.stereotype.Service;
@@ -16,6 +15,7 @@ import java.util.Optional;
 
 /**
  * US-21: a student sends an access request for a restricted project.
+ * An academic advisor does the same for restricted projects they do not advise (US-12).
  * US-22: the project owner approves or rejects the incoming requests.
  *
  * <ul>
@@ -70,9 +70,6 @@ public class AccessRequestService {
     public String reasonRequestNotPossible(User requester, Project project) {
         if (requester == null || !requester.isVerified()) {
             return "Erişim isteği göndermek için doğrulanmış bir hesapla giriş yapmalısın.";
-        }
-        if (requester.getRole() != UserRole.STUDENT) {
-            return "Erişim isteğini yalnızca öğrenciler gönderebilir.";
         }
         if (project == null) {
             return "Proje bulunamadı.";

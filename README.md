@@ -31,9 +31,10 @@ Direct archive links still apply the Sprint 1 visitor rules.
 | US-15, US-17, US-18 | Experience record: process, methods, challenges, lessons, recommendations, continuation points | `experience` |
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
+| US-12 | The owner selects at most one verified academic advisor, who reads the project without an access request | `project`, `access` |
 | US-04, US-05, US-11 | Teams: create a team, add/remove members, link a project to one of your teams | `team`, `project` |
 
-**ADU_TEAM_ONLY:** only the owner and the project's team see the project. Members of the linked team (and the owner) read the project and its experience
+**ADU_TEAM_ONLY:** only the owner, the project's team and its academic advisor see the project. Members of the linked team (and the owner and advisor) read the project and its experience
 record without an access request; everyone else does not see it. The level can be chosen only after the
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
@@ -48,7 +49,7 @@ Class, attribute and association names are exactly the same as in the DevirLab d
 | Class | Used for |
 |---|---|
 | `User`, `UserRole` | registration, verification, login (US-01, US-02) |
-| `Project` | project information, owner, dates, keywords, support programs (US-06, US-07, US-10) |
+| `Project` | project information, owner, dates, keywords, support programs, advisor (US-06, US-07, US-10, US-12) |
 | `AcademicUnit`, `Category` | ADÜ faculty and project type (Ders Projesi, Bitirme Projesi, ...) (US-09) |
 | `ExperienceRecord` | one experience record per project (US-15, US-17, US-18) |
 | `VisibilitySetting`, `VisibilityLevel` | PUBLIC / ADU_TEAM_ONLY / APPROVAL_REQUIRED (US-19, US-20) |

@@ -109,4 +109,5 @@
 .bi-sliders2::before { content: "\f789"; }
 .bi-heart::before { content: "\f417"; }
 .bi-folder::before { content: "\f3d7"; }
+.bi-clock-history::before { content: "\f293"; }
 .bi-chat-dots::before { content: "\f24a"; }

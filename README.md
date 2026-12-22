@@ -38,7 +38,7 @@ record without an access request; everyone else does not see it. The level can b
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
 ## Student profiles
-Verified students can open **Profilim** from the account menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+Verified students can open **Profilim** from the side menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
 
 Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 

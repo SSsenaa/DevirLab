@@ -11,6 +11,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -56,6 +57,7 @@ public class SecurityConfig {
                             antMatcher("/verify"),
                             antMatcher("/verify/**")
                     ).permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/examples/*").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 .formLogin(form -> form

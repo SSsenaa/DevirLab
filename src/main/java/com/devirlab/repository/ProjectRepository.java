@@ -23,5 +23,7 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
     List<Project> findByCategory(Category category);
 
+    Optional<Project> findByCoverImageUrl(String coverImageUrl);
+
     Optional<Project> findByProjectIdAndOwner(String projectId, User owner);
 }

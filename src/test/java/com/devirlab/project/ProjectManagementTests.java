@@ -121,7 +121,7 @@ class ProjectManagementTests {
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("form", new ProjectForm("Sensor network", "A campus sensor study",
-                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy", List.of(), "", "")));
+                        "Measure energy use", LocalDate.parse("2026-11-27"), null, unitId, categoryId, "sensors, energy", List.of(), "", "", null, false)));
         mvc.perform(form(path, owner)).andExpect(redirectedUrl("/my-projects"));
         mvc.perform(get(path + "/edit").with(user(owner.getEmail())))
                 .andExpect(content().string(not(containsString("sensors, energy"))));

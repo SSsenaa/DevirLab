@@ -163,3 +163,10 @@ dd { margin: 0; white-space: pre-line; }
 .form-intro { color: var(--muted); margin-top: 0; }
 .form-section { border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px 16px; margin: 0 0 18px; }
 .form-section legend { font-weight: 700; padding: 0 8px; color: var(--primary-dark); }
+
+/* Cover image: preview next to the file input (US-08) */
+.cover-field { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 20px; align-items: center; }
+.cover-field .cover { height: 124px; border-radius: 12px; overflow: hidden; }
+.cover-field .check { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+.cover-field .check input { width: auto; margin: 0; }
+@media (max-width: 600px) { .cover-field { grid-template-columns: minmax(0, 1fr); } }

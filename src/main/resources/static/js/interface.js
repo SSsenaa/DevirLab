@@ -23,6 +23,22 @@
         document.getElementById(button.dataset.open).showModal();
     }));
     $$('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+    // US-08: show the selected cover before saving and refuse files over 5 MB without sending them.
+    const cover = $('#cover');
+    if (cover) {
+        const preview = $('.cover-field .cover img');
+        const current = {src: preview.src, className: preview.className, alt: preview.alt};
+        let selected = '';
+        cover.addEventListener('change', () => {
+            const file = cover.files[0];
+            const tooLarge = Boolean(file) && file.size > 5 * 1024 * 1024;
+            cover.setCustomValidity(tooLarge ? 'Görsel en fazla 5 MB olabilir.' : '');
+            if (tooLarge) cover.reportValidity();
+            URL.revokeObjectURL(selected);
+            selected = file && !tooLarge ? URL.createObjectURL(file) : '';
+            Object.assign(preview, selected ? {src: selected, className: '', alt: 'Seçtiğin kapak görseli'} : current);
+        });
+    }
     const grid = $('#card-grid');
     if (!grid) return;
 

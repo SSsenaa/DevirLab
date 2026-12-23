@@ -6,7 +6,7 @@
 <main id="icerik" class="workspace projects"><div class="owned-area">
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
     <h1 th:text="${projectId == null ? 'Yeni proje' : 'Projeyi düzenle'}"></h1>
-    <form class="card project-form" method="post" th:object="${form}"
+    <form class="card project-form" method="post" enctype="multipart/form-data" th:object="${form}"
           th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
         <label for="title">Proje başlığı <span>(en fazla 255 karakter)</span></label>
@@ -60,6 +60,23 @@
         </select>
         <p id="advisor-hint" class="hint">Hesabını doğrulamış akademik danışmanlar listelenir. Seçtiğin danışman, görünürlük ayarı ne olursa olsun projenin tamamını erişim istemeden görür.</p>
         <p id="advisor-error" class="field-error" th:errors="*{advisorId}"></p>
+        <label for="cover">Kapak görseli <span>(isteğe bağlı)</span></label>
+        <div class="cover-field">
+            <div class="cover">
+                <img th:if="${coverUrl != null}" th:src="@{${coverUrl}}" alt="Projenin kapak görseli">
+                <img th:if="${coverUrl == null}" class="default-cover" th:src="@{/images/emblem.png}" alt="Varsayılan kapak görseli">
+            </div>
+            <div>
+                <input type="file" id="cover" name="cover" accept="image/jpeg,image/png" aria-describedby="cover-hint cover-error">
+                <p id="cover-hint" class="hint">JPG veya PNG, en fazla 5 MB. Görsel seçmezsen DevirLab amblemi gösterilir.</p>
+                <label class="check" th:if="${coverUrl != null}">
+                    <input type="checkbox" name="removeCover" value="true" th:checked="${form?.removeCover}">
+                    <span>Kapak görselini kaldır</span>
+                </label>
+            </div>
+        </div>
+        <p id="cover-error" class="field-error" th:errors="*{cover}"></p>
+        <p class="field-error" th:if="${form?.cover != null and !#fields.hasErrors('cover')}">Seçtiğin kapak görseli kaydedilmedi. Lütfen yeniden seç.</p>
         <fieldset class="program-choices" aria-describedby="programs-hint programs-error">
             <legend>Yarışma / destek programı <span>(isteğe bağlı)</span></legend>
             <p id="programs-hint" class="hint">Proje bir yarışmaya katıldıysa veya destek aldıysa işaretle. Birden fazla seçebilirsin.</p>

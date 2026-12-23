@@ -20,7 +20,7 @@ import static org.springframework.security.web.util.matcher.AntPathRequestMatche
 /**
  * TASK-03 (US-02): authentication, logout and session management.
  *
- * - Open pages: home page (public gallery), login, registration, email verification, static files.
+ * - Open pages: home page (public gallery) and its cover images, login, registration, email verification, static files.
  * - Every other page, including all project pages, requires a logged-in user.
  * - Login uses the university email (stored in lower case) and the BCrypt password.
  * - Accounts whose university email is not verified cannot log in.
@@ -49,6 +49,7 @@ public class SecurityConfig {
                             antMatcher("/sw.js"),
                             antMatcher("/fonts/**"),
                             antMatcher("/gorsel-kaynaklari.html"),
+                            antMatcher("/covers/**"), // CoverImageController checks the access to the project
                             antMatcher("/login"),
                             antMatcher("/register"),
                             antMatcher("/register/**"),

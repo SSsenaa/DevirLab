@@ -144,10 +144,23 @@
             markSaved(card);
             render();
         });
-        $('.card-title', card).addEventListener('click', () => {
-            $('#detail-title').textContent = textOf('.card-title', card);
+        const cardTitle = $('.card-title', card);
+        cardTitle.addEventListener('click', event => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey ||
+                event.shiftKey || event.altKey) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const detailLink = document.createElement('a');
+            detailLink.href = cardTitle.href;
+            detailLink.textContent = cardTitle.textContent.trim();
+            $('#detail-title').replaceChildren(detailLink);
             $('.detail-tags', detail).replaceChildren($('.card-tags', card).cloneNode(true));
-            $('.detail-body', detail).replaceChildren(...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true)));
+            $('.detail-body', detail).replaceChildren(
+                ...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true))
+            );
             detail.showModal();
             rememberViewed(card.dataset.id);
         });

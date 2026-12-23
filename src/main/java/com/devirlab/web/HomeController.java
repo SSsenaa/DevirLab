@@ -17,11 +17,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -87,5 +90,17 @@ public class HomeController {
         model.addAttribute("programs", SupportProgram.labels());
         model.addAttribute("units", units.findAllInTurkishOrder().stream().map(AcademicUnit::getUnitName).toList());
         return "index";
+    }
+
+    @GetMapping("/examples/{id}")
+    public String exampleDetail(@PathVariable("id") String id, Model model) {
+        GalleryCard card = examples.stream()
+                .filter(example -> id.equals(example.id()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        model.addAttribute("card", card);
+        model.addAttribute("exampleDetail", true);
+        return "projects/detail";
     }
 }

@@ -43,7 +43,11 @@
                         <span class="category-tag" th:text="${@catalogLabels.display(card.category)}"></span>
                         <span class="program-tag" th:each="program : ${card.programs}" th:text="${program}"></span>
                     </div>
-                    <h3><button type="button" class="card-title" th:text="${card.title}"></button></h3>
+                    <h3>
+                        <a class="card-title"
+                           th:href="${examples} ? @{/examples/{id}(id=${card.id})} : @{/projects/{id}(id=${card.id})}"
+                           th:text="${card.title}"></a>
+                    </h3>
                     <p class="summary" th:text="${card.locked ? 'Özet, amaç ve deneyim kaydı erişim izniyle açılır.' : card.summary}"></p>
                     <div class="meta"><span><i class="bi bi-calendar3"></i><span th:text="${card.year}"></span></span><span th:if="${!#strings.isEmpty(card.author)}"><i class="bi bi-person"></i><span th:text="${card.author}"></span></span></div>
                     <div class="meta unit"><i class="bi bi-bank"></i><span th:text="${@catalogLabels.display(card.unit)}"></span></div>

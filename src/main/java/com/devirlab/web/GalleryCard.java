@@ -2,6 +2,7 @@ package com.devirlab.web;
 
 import com.devirlab.domain.ExperienceRecord;
 import com.devirlab.domain.Project;
+import com.devirlab.project.CoverImageStorage;
 import com.devirlab.project.SupportProgram;
 
 import java.net.URI;
@@ -97,7 +98,8 @@ public record GalleryCard(String id, String title, String summary, String purpos
             if ("https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null) {
                 return uri.toString();
             }
-            if (!uri.isAbsolute() && uri.getRawAuthority() == null && uri.normalize().getPath().startsWith("/images/")) {
+            if (!uri.isAbsolute() && uri.getRawAuthority() == null && (uri.normalize().getPath().startsWith("/images/")
+                    || uri.normalize().getPath().startsWith(CoverImageStorage.URL_PREFIX))) {
                 return uri.normalize().toString();
             }
         } catch (IllegalArgumentException ignored) {

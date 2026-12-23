@@ -39,14 +39,17 @@ public class ProjectController {
     private final CategoryRepository categories;
     private final UserRepository users;
     private final TeamRepository teams;
+    private final CoverImageStorage covers;
 
     public ProjectController(ProjectRepository projects, AcademicUnitRepository units,
-                             CategoryRepository categories, UserRepository users, TeamRepository teams) {
+                             CategoryRepository categories, UserRepository users, TeamRepository teams,
+                             CoverImageStorage covers) {
         this.projects = projects;
         this.units = units;
         this.categories = categories;
         this.users = users;
         this.teams = teams;
+        this.covers = covers;
     }
 
     @GetMapping
@@ -131,6 +134,9 @@ public class ProjectController {
                 errors.rejectValue("advisorId", "invalid.advisor", "Listeden bir akademik danışman seç.");
             }
         }
+        if (form.cover() != null) {
+            covers.problem(form.cover()).ifPresent(message -> errors.rejectValue("cover", "invalid.cover", message));
+        }
         if (errors.hasErrors()) {
             return formPage(model, project);
         }
@@ -156,9 +162,23 @@ public class ProjectController {
         if (!creating) {
             project.markUpdated(); // Also refresh the date for keyword- or program-only edits.
         }
+        updateCover(project, form);
         projects.save(project);
         redirect.addFlashAttribute("notice", creating ? "Proje oluşturuldu." : "Değişiklikler kaydedildi.");
         return "redirect:/my-projects";
+    }
+
+    /** US-08: a newly selected image replaces the current cover; otherwise the owner can remove it. */
+    private void updateCover(Project project, ProjectForm form) {
+        String previous = project.getCoverImageUrl();
+        if (form.cover() != null) {
+            project.setCoverImageUrl(covers.store(form.cover()));
+        } else if (form.removeCover()) {
+            project.setCoverImageUrl(null);
+        } else {
+            return;
+        }
+        covers.deleteAfterCommit(previous);
     }
 
     /** True if saving the form would change anything stored for the project. */
@@ -174,7 +194,9 @@ public class ProjectController {
                 || !new HashSet<>(project.getSupportPrograms()).equals(new HashSet<>(form.programs()))
                 || !List.copyOf(project.getKeywords()).equals(keywords)
                 || !Objects.equals(teamId(project.getTeam()), teamId(team))
-                || !Objects.equals(userId(project.getAdvisor()), userId(advisor));
+                || !Objects.equals(userId(project.getAdvisor()), userId(advisor))
+                || form.cover() != null
+                || form.removeCover() && project.getCoverImageUrl() != null;
     }
 
     private static String teamId(Team team) {
@@ -201,6 +223,7 @@ public class ProjectController {
 
     private String formPage(Model model, Project project) {
         model.addAttribute("projectId", project.getProjectId());
+        model.addAttribute("coverUrl", project.getCoverImageUrl());
         model.addAttribute("teams", teamOptions(project));
         model.addAttribute("advisors", users.findSelectableAdvisors());
         model.addAttribute("units", units.findAllInTurkishOrder());

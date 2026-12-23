@@ -28,6 +28,7 @@ Direct archive links still apply the Sprint 1 visitor rules.
 |---|---|---|
 | US-01, US-02 | Registration with an ADÜ email, email verification, login/logout, sessions | `auth`, `config` |
 | US-06, US-07, US-09, US-10 | Create, list and edit own projects; faculty, project type, support programs, keywords | `project` |
+| US-08 | Optional cover image upload (JPG/PNG, at most 5 MB, stored in `data/covers`); the DevirLab emblem is the default | `project` |
 | US-15, US-17, US-18 | Experience record: process, methods, challenges, lessons, recommendations, continuation points | `experience` |
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |

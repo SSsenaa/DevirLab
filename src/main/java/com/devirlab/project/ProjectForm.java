@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -21,7 +22,9 @@ public record ProjectForm(
         String keywords,
         List<SupportProgram> programs,
         String teamId,
-        String advisorId) {
+        String advisorId,
+        MultipartFile cover,
+        Boolean removeCover) {
 
     /** Limits shown on the form and checked on save. */
     public static final int TITLE_MAX = 255;
@@ -32,10 +35,13 @@ public record ProjectForm(
         programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();
         teamId = teamId == null ? "" : teamId.strip();
         advisorId = advisorId == null ? "" : advisorId.strip();
+        // US-08: a file input that was left empty is sent as an empty file.
+        cover = cover == null || cover.isEmpty() ? null : cover;
+        removeCover = Boolean.TRUE.equals(removeCover);
     }
 
     static ProjectForm empty() {
-        return new ProjectForm("", "", "", null, null, "", "", "", List.of(), "", "");
+        return new ProjectForm("", "", "", null, null, "", "", "", List.of(), "", "", null, false);
     }
 
     static ProjectForm from(Project project) {
@@ -44,7 +50,7 @@ public record ProjectForm(
                 project.getCategory().getCategoryId(), String.join(", ", project.getKeywords()),
                 List.copyOf(project.getSupportPrograms()),
                 project.getTeam() == null ? "" : project.getTeam().getTeamId(),
-                project.getAdvisor() == null ? "" : project.getAdvisor().getUserId());
+                project.getAdvisor() == null ? "" : project.getAdvisor().getUserId(), null, false);
     }
 
     List<String> keywordList() {

@@ -61,7 +61,8 @@ public class HomeController {
 
     @GetMapping("/")
     @Transactional(readOnly = true)
-    public String home(@RequestParam(defaultValue = "") String koleksiyon, Model model) {
+    public String home(@RequestParam(defaultValue = "") String koleksiyon,
+                       @RequestParam(name = "q", defaultValue = "") String q, Model model) {
         // TASK-23 (US-20): every project is shown as far as the viewer's access allows
         // (FULL = open card, BASIC = locked card with basic information, NONE = not listed).
         User viewer = currentUser.getCurrentUser().orElse(null);
@@ -80,11 +81,27 @@ public class HomeController {
             case "kampus" -> false;
             default -> previewExamples || campus.isEmpty();
         };
-        List<GalleryCard> cards = showExamples ? examples : campus;
+        List<GalleryCard> collection = showExamples ? examples : campus;
+        // TASK-28 / TASK-29 (US-25): search over title, summary and keywords
+        String query = q.strip();
+        if (query.length() > 100) {
+            query = query.substring(0, 100);
+        }
+        List<GalleryCard> cards = ProjectSearch.filter(collection, query);
+        List<GalleryCard> other = showExamples ? campus : examples;
+        model.addAttribute("collectionName", showExamples ? "Örnek koleksiyon" : "Kampüs arşivi");
+        model.addAttribute("collectionKey", showExamples ? "ornek" : "kampus");
+        model.addAttribute("collectionEmpty", collection.isEmpty());
+        model.addAttribute("campusEmpty", campus.isEmpty());
+        model.addAttribute("otherMatches", query.isEmpty() ? 0 : ProjectSearch.filter(other, query).size());
+        model.addAttribute("collectionIn", showExamples ? "Örnek koleksiyonda" : "Kampüs arşivinde");
+        model.addAttribute("otherCollectionIn", showExamples ? "Kampüs arşivinde" : "Örnek koleksiyonda");
+        model.addAttribute("otherCollection", showExamples ? "kampus" : "ornek");
         model.addAttribute("cards", cards);
+        model.addAttribute("query", query);
         model.addAttribute("examples", showExamples);
         model.addAttribute("savedProjectIds", bookmarks.savedProjectIds(viewer));
-        model.addAttribute("years", cards.stream().map(GalleryCard::year).distinct().sorted(Comparator.reverseOrder()).toList());
+        model.addAttribute("years", collection.stream().map(GalleryCard::year).distinct().sorted(Comparator.reverseOrder()).toList());
         // The filters use the same lists as the project form.
         model.addAttribute("categories", categories.findAllInTurkishOrder().stream().map(Category::getCategoryName).toList());
         model.addAttribute("programs", SupportProgram.labels());

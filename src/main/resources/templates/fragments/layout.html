@@ -27,8 +27,16 @@
             </a>
         </div>
         <form class="searchbar" th:action="@{/}" method="get" role="search">
-            <button type="submit" aria-label="Projelerde ara" class="plain"><i class="bi bi-search"></i></button>
-            <input id="site-search" type="search" name="q" aria-label="Proje ara" placeholder="Proje adı, konu veya anahtar kelime ara…" autocomplete="off">
+            <button type="submit" aria-label="Projelerde ara" class="plain">
+                <i class="bi bi-search"></i>
+            </button>
+            <input id="site-search" type="search" name="q" aria-label="Proje ara"
+                   placeholder="Proje adı, konu veya anahtar kelime ara…"
+                   maxlength="100" autocomplete="off" th:value="${query}">
+            <select class="search-scope" name="koleksiyon" aria-label="Arama kapsamı">
+                <option value="kampus" th:selected="${examples != true}">Kampüs arşivi</option>
+                <option value="ornek" th:selected="${examples == true}">Örnek koleksiyon</option>
+            </select>
         </form>
         <div class="account">
             <a class="quick-saved icon-button" th:href="@{/(kayitli='1')} + '#arsiv'" aria-label="Bu cihazda kaydedilen projeler"><i class="bi bi-bookmark"></i></a>

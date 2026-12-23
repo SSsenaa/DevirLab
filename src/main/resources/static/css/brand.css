@@ -32,6 +32,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .searchbar { margin: 0 auto; padding: 0 12px; gap: 9px; width: min(100%, 660px); height: 46px; border-radius: 15px; background: #eeebfd; }
 .searchbar input { flex: 1; min-width: 0; height: 100%; padding: 0 2px; border: 0; background: transparent; color: var(--ink); }
 .searchbar input::placeholder { color: #766c9b; }
+.searchbar input[type="search"] {
+    min-width: 0;
+}
+.searchbar .search-scope {
+    flex: none;
+    max-width: 12rem;
+    border: 0;
+    border-left: 2px solid #d9d2f3;
+    border-radius: 0 16px 16px 0;
+    background: transparent;
+    color: var(--primary-dark, #3b2a9c);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+.searchbar .search-scope:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
 .plain, .icon-button, .view-switch button { border: 0; background: transparent; }
 .plain, .icon-button { display: inline-grid; place-items: center; font-size: 18px; width: 36px; height: 36px; border-radius: 8px; color: #453183; text-decoration: none; }
 .account { justify-content: flex-end; gap: 14px; }
@@ -210,6 +231,12 @@ dialog p { overflow-wrap: anywhere; white-space: pre-line; }
     .hero-copy { width: 100%; padding: 15px; }
     .card-grid { grid-template-columns: 1fr; }
     .cover { height: 130px; }
+}
+@media (max-width: 560px) {
+    .searchbar .search-scope {
+        max-width: 7rem;
+        padding-inline: 4px;
+    }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 

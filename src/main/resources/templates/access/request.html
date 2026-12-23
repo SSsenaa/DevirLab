@@ -20,6 +20,7 @@
         <!-- a request is already waiting for the owner's answer -->
         <p th:if="${pending}" class="alert alert-info" role="status">
             <i class="bi bi-hourglass-split"></i> Bu proje için gönderdiğin istek beklemede. Proje sahibi yanıtlayınca proje sana açılır.
+            <a th:href="@{/access-requests/incoming} + '#gonderdigim'">İsteklerimi gör</a>
         </p>
 
         <!-- a request is not possible for another reason (own project, already open, not a student …) -->

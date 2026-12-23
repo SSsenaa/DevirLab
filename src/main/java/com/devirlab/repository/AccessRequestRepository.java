@@ -14,4 +14,7 @@ public interface AccessRequestRepository extends JpaRepository<AccessRequest, St
 
     /** US-22: requests with the given status for the projects of one owner, oldest first. */
     List<AccessRequest> findByProjectOwnerAndRequestStatusOrderByRequestDateAsc(User owner, RequestStatus requestStatus);
+
+    /** US-23: all requests one user sent, newest first. */
+    List<AccessRequest> findByRequesterOrderByRequestDateDesc(User requester);
 }

@@ -17,6 +17,7 @@ import java.util.Optional;
  * US-21: a student sends an access request for a restricted project.
  * An academic advisor does the same for restricted projects they do not advise (US-12).
  * US-22: the project owner approves or rejects the incoming requests.
+ * US-23: a student sees the status of the requests they sent.
  *
  * <ul>
  *   <li>A request belongs to exactly one project and starts as PENDING.</li>
@@ -129,6 +130,17 @@ public class AccessRequestService {
         request.setEvaluator(owner);
         request.setResponseDate(LocalDateTime.now());
         return accessRequestRepository.save(request);
+    }
+
+    // ---------- US-23: a student follows the status of the requests they sent ----------
+
+    /** Every request the user sent, with its status (PENDING, APPROVED, REJECTED), newest first. */
+    @Transactional(readOnly = true)
+    public List<AccessRequest> sentRequests(User requester) {
+        if (requester == null) {
+            return List.of();
+        }
+        return accessRequestRepository.findByRequesterOrderByRequestDateDesc(requester);
     }
 
     /** True when the requester already waits for an answer for this project. */

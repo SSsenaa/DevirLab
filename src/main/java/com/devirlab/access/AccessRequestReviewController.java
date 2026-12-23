@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * US-22: the project owner's page of incoming access requests, with "Onayla" and "Reddet" for each one.
  * Only the project owner can evaluate a request (checked in {@link AccessRequestService}).
+ * US-23: the same page shows the requests the user sent and their status.
  */
 @Controller
 public class AccessRequestReviewController {
@@ -32,6 +33,8 @@ public class AccessRequestReviewController {
     public String incomingRequests(Model model) {
         User owner = currentUserService.requireCurrentUser();
         model.addAttribute("requests", accessRequestService.incomingRequests(owner));
+        // US-23: the same page lists the requests this user sent, with their status
+        model.addAttribute("sentRequests", accessRequestService.sentRequests(owner));
         return "access/incoming";
     }
 

@@ -5,15 +5,16 @@
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main id="icerik" class="workspace projects"><div class="owned-area">
     <h1>Erişim istekleri</h1>
-    <p class="muted">Projelerine gelen, yanıt bekleyen istekler. Onayladığın öğrenci projenin özetini, amacını ve deneyim kaydını görebilir; reddedersen proje onun için kilitli kalır.</p>
-
     <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
     <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
+
+    <h2 id="gelen">Projelerine gelen istekler</h2>
+    <p class="muted">Yanıt bekleyen istekler. Onayladığın öğrenci projenin özetini, amacını ve deneyim kaydını görebilir; reddedersen proje onun için kilitli kalır.</p>
 
     <p th:if="${requests.empty}" class="card muted">Yanıt bekleyen erişim isteği yok.</p>
 
     <article class="card project-form" th:each="request : ${requests}">
-        <h2 th:text="${request.project.title}">Proje adı</h2>
+        <h3 th:text="${request.project.title}">Proje adı</h3>
         <p>
             <i class="bi bi-person"></i> <strong th:text="${request.requester.fullName}">Öğrenci</strong>
             <span class="muted" th:text="${'· ' + #temporals.format(request.requestDate, 'dd.MM.yyyy HH:mm')}"></span>
@@ -27,6 +28,31 @@
             <form method="post" th:action="@{/access-requests/{id}/reject(id=${request.requestId})}">
                 <button class="btn secondary" type="submit"><i class="bi bi-x-lg"></i> Reddet</button>
             </form>
+        </div>
+    </article>
+
+    <!-- US-23: the requests this user sent and their status -->
+    <h2 id="gonderdigim">Gönderdiğin istekler</h2>
+    <p th:if="${sentRequests.empty}" class="card muted">Henüz erişim isteği göndermedin.</p>
+
+    <article class="card project-form" th:each="sent : ${sentRequests}" th:switch="${sent.requestStatus.name()}">
+        <h3 th:text="${sent.project.title}">Proje adı</h3>
+        <p class="muted" th:text="${'Gönderildi: ' + #temporals.format(sent.requestDate, 'dd.MM.yyyy HH:mm')}"></p>
+
+        <div th:case="'PENDING'">
+            <p class="alert alert-info"><i class="bi bi-hourglass-split"></i> <strong>Beklemede</strong> · Proje sahibinin yanıtı bekleniyor.</p>
+        </div>
+        <div th:case="'APPROVED'">
+            <p class="alert alert-success"><i class="bi bi-unlock"></i> <strong>Onaylandı</strong>
+                <span th:if="${sent.responseDate != null}" th:text="${'· ' + #temporals.format(sent.responseDate, 'dd.MM.yyyy HH:mm')}"></span>
+                · Proje artık sana tamamen açık.</p>
+            <a class="btn" th:href="@{/(koleksiyon='kampus',proje=${sent.project.projectId})} + '#arsiv'"><i class="bi bi-box-arrow-up-right"></i> Projeyi aç</a>
+        </div>
+        <div th:case="'REJECTED'">
+            <p class="alert alert-error"><i class="bi bi-lock"></i> <strong>Reddedildi</strong>
+                <span th:if="${sent.responseDate != null}" th:text="${'· ' + #temporals.format(sent.responseDate, 'dd.MM.yyyy HH:mm')}"></span>
+                · Proje senin için kilitli kalıyor.</p>
+            <a th:href="@{/projects/{id}/access-request(id=${sent.project.projectId})}">Yeniden istek gönder</a>
         </div>
     </article>
 </div></main>

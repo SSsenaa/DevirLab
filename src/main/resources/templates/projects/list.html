@@ -8,7 +8,11 @@
         <h1>Projelerim</h1>
         <a th:if="${canCreate}" class="btn" th:href="@{/my-projects/new}">Yeni proje</a>
     </header>
-    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <p th:if="${notice}"
+       class="alert"
+       th:classappend="${noticeKind == 'info' ? 'alert-info' : 'alert-success'}"
+       role="status"
+       th:text="${notice}"></p>
     <div th:if="${projects.empty}" class="card"><p>Henüz projen yok.</p></div>
     <article th:each="project : ${projects}" class="card project-item">
         <div class="project-meta">
@@ -19,16 +23,18 @@
         </div>
         <h2 th:text="${project.title}"></h2>
         <p class="project-summary" th:text="${project.summary}"></p>
-        <div class="project-row">
+        <div class="project-row my-project-footer">
             <span th:text="${@catalogLabels.display(project.academicUnit.unitName)}"></span>
-            <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
-              th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
-            <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
-               th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
-            <a th:href="@{/my-projects/{id}/resources(id=${project.projectId})}"
-               th:attr="aria-label=|${project.title} kaynakları|">Kaynaklar</a>
-            <a th:href="@{/my-projects/{id}/visibility(id=${project.projectId})}"
-               th:attr="aria-label=|${project.title} görünürlük ayarı|">Görünürlük</a>
+            <div class="my-project-actions">
+                <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
+                   th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
+                <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
+                   th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
+                <a th:href="@{/my-projects/{id}/resources(id=${project.projectId})}"
+                   th:attr="aria-label=|${project.title} kaynakları|">Kaynaklar</a>
+                <a th:href="@{/my-projects/{id}/visibility(id=${project.projectId})}"
+                   th:attr="aria-label=|${project.title} görünürlük ayarı|">Görünürlük</a>
+            </div>
         </div>
     </article>
 </div></main>

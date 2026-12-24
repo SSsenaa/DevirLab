@@ -71,6 +71,7 @@ public class ExperienceController {
             redirect.addFlashAttribute("notice", title + " deneyim kaydı güncellendi.");
         } else {
             redirect.addFlashAttribute("notice", "Bir değişiklik yapmadınız.");
+            redirect.addFlashAttribute("noticeKind", "info");
         }
         return "redirect:/my-projects";
     }

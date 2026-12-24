@@ -10,6 +10,12 @@
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/experience(id=${project.projectId})}">
         <p class="form-intro">Tüm alanlar isteğe bağlı. Proje ilerledikçe notlarını güncelleyebilirsin.</p>
+        <p class="form-intro"
+           th:if="${project.experienceRecord != null and project.updatedDate != null}">
+            Proje son güncellendi:
+            <time id="project-updated-at"
+                  th:text="${#temporals.format(project.updatedDate, 'dd.MM.yyyy HH:mm')}"></time>
+        </p>
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
 
         <fieldset class="form-section">

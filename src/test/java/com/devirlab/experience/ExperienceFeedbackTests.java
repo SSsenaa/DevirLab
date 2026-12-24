@@ -18,6 +18,8 @@ import com.devirlab.domain.RequestStatus;
 import com.devirlab.repository.AccessRequestRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.format.DateTimeFormatter;
+
 import static org.hamcrest.Matchers.not;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -105,11 +107,92 @@ class ExperienceFeedbackTests {
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                 .param("developmentProcess", "Önce prototipi kurduk."));
         Project before = project();
-        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+        var result = mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("developmentProcess", "  Önce prototipi kurduk.  "))
                 .andExpect(redirectedUrl("/my-projects"))
-                .andExpect(flash().attribute("notice", "Bir değişiklik yapmadınız."));
+                .andExpect(flash().attribute("notice", "Bir değişiklik yapmadınız."))
+                .andExpect(flash().attribute("noticeKind", "info"))
+                .andReturn();
         assertThat(project().getUpdatedDate()).isEqualTo(before.getUpdatedDate());
+
+        mvc.perform(get("/my-projects")
+                        .with(user(owner.getEmail()))
+                        .flashAttrs(result.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("alert-info")))
+                .andExpect(content().string(containsString("Bir değişiklik yapmadınız.")));
+    }
+
+    @Test
+    void ownerCanOpenAndEditTheSameRecord() throws Exception {
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", "Eski metin."))
+                .andExpect(status().is3xxRedirection());
+
+        var before = project();
+        var recordId = before.getExperienceRecord().getId();
+        var updatedBefore = before.getUpdatedDate();
+
+        mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Eski metin.")));
+
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", "Yeni metin."))
+                .andExpect(redirectedUrl("/my-projects"))
+                .andExpect(flash().attribute("notice", containsString("güncellendi")));
+
+        var after = project();
+        assertThat(after.getExperienceRecord().getId()).isEqualTo(recordId);
+        assertThat(after.getExperienceRecord().getDevelopmentProcess()).isEqualTo("Yeni metin.");
+        assertThat(after.getUpdatedDate()).isAfter(updatedBefore);
+
+        mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Yeni metin.")))
+                .andExpect(content().string(not(containsString("Eski metin."))));
+    }
+
+    @Test
+    void anotherUserCannotOpenOrChangeTheRecord() throws Exception {
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", "Sahibin metni."))
+                .andExpect(status().is3xxRedirection());
+        var updatedBefore = project().getUpdatedDate();
+
+        User other = new User("Other user", "experience-other@adu.edu.tr", UserRole.STUDENT);
+        other.setPasswordHash("unused-by-mock-session");
+        users.save(other);
+
+        mvc.perform(get(path).with(user(other.getEmail())))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(post(path).with(user(other.getEmail())).with(csrf())
+                        .param("developmentProcess", "Başkasının metni."))
+                .andExpect(status().isNotFound());
+
+        var after = project();
+        assertThat(after.getExperienceRecord().getDevelopmentProcess()).isEqualTo("Sahibin metni.");
+        assertThat(after.getUpdatedDate()).isEqualTo(updatedBefore);
+    }
+
+    @Test
+    void existingRecordFormShowsTheFormattedProjectUpdateTime() throws Exception {
+        mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("id=\"project-updated-at\""))));
+
+        mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
+                        .param("developmentProcess", "İlk metin."))
+                .andExpect(status().is3xxRedirection());
+
+        String expected = project().getUpdatedDate()
+                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
+        mvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Proje son güncellendi")))
+                .andExpect(content().string(containsString(
+                        "<time id=\"project-updated-at\">" + expected + "</time>")));
     }
 
     @Test

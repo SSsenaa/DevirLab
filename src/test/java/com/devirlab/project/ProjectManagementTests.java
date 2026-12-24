@@ -97,6 +97,26 @@ class ProjectManagementTests {
     }
 
     @Test
+    void projectCardShowsFourActionsInTheFooter() throws Exception {
+        Project saved = createProject();
+        String base = "/my-projects/" + saved.getProjectId();
+
+        mvc.perform(get("/my-projects").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("my-project-footer")))
+                .andExpect(content().string(containsString("my-project-actions")))
+                .andExpect(content().string(containsString("Mühendislik Fakültesi")))
+                .andExpect(content().string(containsString("href=\"" + base + "/edit\"")))
+                .andExpect(content().string(containsString("href=\"" + base + "/experience\"")))
+                .andExpect(content().string(containsString("href=\"" + base + "/resources\"")))
+                .andExpect(content().string(containsString("href=\"" + base + "/visibility\"")))
+                .andExpect(content().string(containsString(">Projeyi düzenle</a>")))
+                .andExpect(content().string(containsString(">Deneyim kaydı</a>")))
+                .andExpect(content().string(containsString(">Kaynaklar</a>")))
+                .andExpect(content().string(containsString(">Görünürlük</a>")));
+    }
+
+    @Test
     void onlyTheOwnerCanListOrEditTheProject() throws Exception {
         Project saved = createProject();
         User other = addUser("other@adu.edu.tr", UserRole.STUDENT);

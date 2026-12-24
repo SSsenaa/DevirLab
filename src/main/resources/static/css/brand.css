@@ -66,8 +66,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .account-person::-webkit-details-marker { display: none; }
 .account-person > i { font-size: 12px; }
 .account-options { position: absolute; top: calc(100% + 7px); right: 0; min-width: 158px; background: white; border: 1px solid var(--border); padding: 5px; border-radius: 11px; box-shadow: 0 7px 20px #3022541a; }
-.account-options button { display: block; text-align: left; width: 100%; text-decoration: none; background: transparent; padding: 9px; color: var(--ink); border: 0; }
-.account-options button:hover { background: var(--soft); }
+.account-options a, .account-options button { display: block; text-align: left; width: 100%; text-decoration: none; background: transparent; padding: 9px; color: var(--ink); border: 0; }
+.account-options a:hover, .account-options button:hover { background: var(--soft); }
 .quick-saved.active { background: var(--soft); color: var(--primary); }
 .menu-toggle { display: none; }
 .sidebar { position: fixed; top: var(--head); left: 0; bottom: 0; z-index: 4; width: calc(var(--rail) + var(--pad)); padding: 8px 12px 20px var(--pad); display: flex; flex-direction: column; gap: 24px; overflow-y: auto; background: #faf9ff; }
@@ -75,7 +75,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar nav a, .sidebar nav button { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 43px; padding: 9px 13px; border: 0; border-radius: 10px; color: #44366c; background: transparent; text-decoration: none; text-align: left; font-weight: 500; }
 .sidebar nav i { width: 20px; font-size: 18px; }
 .sidebar nav a:hover, .sidebar nav button:hover { background: #efebfb; }
-body[data-page=home] [data-nav=home], body[data-page=profile] [data-nav=profile], body[data-page=viewed] [data-nav=viewed], body[data-page=mine] [data-nav=mine], body[data-page=teams] [data-nav=teams] { background: #eae3ff; color: #5134cd; }
+body[data-page=home] [data-nav=home], body[data-page=viewed] [data-nav=viewed], body[data-page=mine] [data-nav=mine], body[data-page=teams] [data-nav=teams] { background: #eae3ff; color: #5134cd; }
 .sidebar hr { border: 0; border-top: 1px solid var(--border); width: 96%; margin: 12px 0; }
 .sidebar-note { margin: auto 4px 0; padding: 23px clamp(12px, 2.2vw, 36px) 34px; border-radius: 16px; color: #7253bc; background: radial-gradient(ellipse at 104% 94%, #d8cefa 0%, transparent 42%), linear-gradient(142deg,#f5f1ff,#eee9fb); font: 500 clamp(25px,2.2vw,36px)/1.02 Caveat, cursive; transform: rotate(-.4deg); }
 .sidebar-note span { display: block; margin: 9px 0 0 14px; width: 70%; height: 12px; border-top: 2px solid #b7a4ea; border-radius: 100%; transform: rotate(-12deg); }

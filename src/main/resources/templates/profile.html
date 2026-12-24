@@ -12,22 +12,32 @@
             <div class="profile-heading">
                 <span class="avatar" th:text="${viewer.initials}"></span>
                 <div>
-                    <h2 th:text="${account.fullName}"></h2>
+                    <h2 th:text="${account.titledName}"></h2>
                     <span class="muted" th:text="${account.profileLabel}"></span>
                 </div>
             </div>
             <p><i class="bi bi-patch-check-fill"></i> Doğrulanmış okul adresi<br>
                 <strong th:text="${account.email}"></strong></p>
-            <form method="post" th:action="@{/profile/status}">
-                <label for="graduated">Öğrencilik durumu</label>
-                <select name="graduated" id="graduated">
-                    <option value="false" th:selected="${!account.graduated}">Mevcut öğrenci</option>
-                    <option value="true" th:selected="${account.graduated}">Mezun</option>
-                </select>
-                <button class="btn secondary" type="submit">Durumu kaydet</button>
+            <form method="post" th:action="@{/profile}" th:object="${form}">
+                <label for="fullName">Ad soyad</label>
+                <input type="text" th:field="*{fullName}" required maxlength="100" autocomplete="name" aria-describedby="fullName-error">
+                <p id="fullName-error" class="field-error" th:errors="*{fullName}"></p>
+                <th:block th:if="${account.academicAdvisor}">
+                    <label for="academicTitle">Akademik unvan (isteğe bağlı)</label>
+                    <input type="text" th:field="*{academicTitle}" maxlength="60" placeholder="Ör. Doç. Dr." aria-describedby="academicTitle-error">
+                    <p id="academicTitle-error" class="field-error" th:errors="*{academicTitle}"></p>
+                </th:block>
+                <th:block th:unless="${account.academicAdvisor}">
+                    <label for="graduated">Öğrencilik durumu</label>
+                    <select th:field="*{graduated}">
+                        <option value="false">Mevcut öğrenci</option>
+                        <option value="true">Mezun</option>
+                    </select>
+                </th:block>
+                <button class="btn" type="submit">Değişiklikleri kaydet</button>
             </form>
         </section>
-        <section class="card">
+        <section class="card" th:unless="${account.academicAdvisor}">
             <h2>Giriş e-postası</h2>
             <strong th:text="${account.loginEmail}"></strong>
             <form th:unless="${pendingAddress}" method="post" th:action="@{/profile/email}">

@@ -55,7 +55,7 @@
     <aside id="sidebar" class="sidebar">
         <nav aria-label="Ana gezinme">
             <a data-nav="home" th:href="@{/}"><i class="bi bi-house-door-fill"></i>Ana Sayfa</a>
-            <a data-nav="profile" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/profile}"><i class="bi bi-person"></i>Profilim</a>
+            <a data-nav="profile" th:if="${viewer != null}" th:href="@{/profile}"><i class="bi bi-person"></i>Profilim</a>
             <a data-nav="mine" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
             <a data-nav="teams" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/teams}"><i class="bi bi-people"></i>Takımlarım</a>
             <a data-nav="requests" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/access-requests/incoming}"><i class="bi bi-inbox"></i>Erişim istekleri</a>

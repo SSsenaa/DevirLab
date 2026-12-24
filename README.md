@@ -33,14 +33,15 @@ Direct archive links still apply the Sprint 1 visitor rules.
 | US-19 | Owner sets the visibility level | `visibility` |
 | US-20 | Access control by visibility level and verification status; home gallery | `access`, `web` |
 | US-12 | The owner selects at most one verified academic advisor, who reads the project without an access request | `project`, `access` |
+| US-03 | Users view and edit their profile: full name, and the optional academic title for advisors | `web` |
 | US-04, US-05, US-11 | Teams: create a team, add/remove members, link a project to one of your teams | `team`, `project` |
 
 **ADU_TEAM_ONLY:** only the owner, the project's team and its academic advisor see the project. Members of the linked team (and the owner and advisor) read the project and its experience
 record without an access request; everyone else does not see it. The level can be chosen only after the
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
-## Student profiles
-Verified students can open **Profilim** from the side menu. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+## Profiles (US-03)
+Every verified user can open **Profilim** from the side menu and change their full name. Academic advisors can also add, change or clear their optional academic title; students can set their student status. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. Students can also change their login email. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
 
 Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 

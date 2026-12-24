@@ -3,6 +3,8 @@ package com.devirlab.bookmark;
 import com.devirlab.auth.CurrentUserService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -17,6 +19,13 @@ public class BookmarkController {
     public BookmarkController(BookmarkService bookmarkService, CurrentUserService currentUserService) {
         this.bookmarkService = bookmarkService;
         this.currentUserService = currentUserService;
+    }
+
+    /** US-28 (TASK-34): the "Kaydettiklerim" page lists the user's bookmarked projects. */
+    @GetMapping("/bookmarks")
+    public String savedProjects(Model model) {
+        model.addAttribute("bookmarks", bookmarkService.savedBookmarks(currentUserService.requireCurrentUser()));
+        return "bookmark/list";
     }
 
     @PostMapping("/projects/{id}/bookmark")

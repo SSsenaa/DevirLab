@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -53,6 +54,20 @@ public class BookmarkService {
         }
         bookmarkRepository.saveAndFlush(new Bookmark(user, project));
         return true;
+    }
+
+    /**
+     * US-28 (TASK-34): the user's bookmarks, the most recently saved first. A project that the user can no
+     * longer see (its visibility changed) is left out, so its title is not revealed (US-20).
+     */
+    @Transactional(readOnly = true)
+    public List<Bookmark> savedBookmarks(User user) {
+        if (user == null) {
+            return List.of();
+        }
+        return bookmarkRepository.findByUserOrderBySavedDateDesc(user).stream()
+                .filter(bookmark -> accessControlService.canSee(user, bookmark.getProject()))
+                .toList();
     }
 
     /** Ids of the projects the user has saved; empty for visitors. */

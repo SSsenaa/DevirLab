@@ -59,6 +59,7 @@
             <a data-nav="mine" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
             <a data-nav="teams" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/teams}"><i class="bi bi-people"></i>Takımlarım</a>
             <a data-nav="requests" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/access-requests/incoming}"><i class="bi bi-inbox"></i>Erişim istekleri</a>
+            <a data-nav="bookmarks" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/bookmarks}"><i class="bi bi-bookmark"></i>Kaydettiklerim</a>
             <a data-nav="viewed" th:if="${viewer != null}" th:href="@{/(incelenen='1')} + '#arsiv'"><i class="bi bi-clock-history"></i>İncelediklerim</a>
             <hr>
             <button type="button" data-open="about"><i class="bi bi-info-circle"></i>Hakkında</button>

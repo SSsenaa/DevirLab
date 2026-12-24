@@ -7,6 +7,7 @@
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
     <h1>Proje kaynakları</h1>
     <p th:text="${project.title}"></p>
+    <th:block th:replace="~{fragments/project-edit-nav :: sections('resources', ${project.projectId})}"></th:block>
     <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
     <section class="card" aria-labelledby="resources-title">
         <h2 id="resources-title">Eklenen kaynaklar</h2>

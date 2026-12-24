@@ -208,6 +208,33 @@ dialog p { overflow-wrap: anywhere; white-space: pre-line; }
     outline: 2px solid var(--primary-dark);
     outline-offset: 2px;
 }
+.project-edit-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-block: 0.75rem 1rem;
+    border-bottom: 1px solid #ded9ec;
+}
+.project-edit-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 0.4rem;
+    border-bottom: 2px solid transparent;
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+.project-edit-nav a[aria-current="page"] {
+    border-bottom-color: #6246ca;
+    font-weight: 700;
+}
+.project-edit-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+.project-edit-nav a:focus-visible {
+    outline: 2px solid #5941b3;
+    outline-offset: 2px;
+}
 .page-heading { margin: 18px 0; }
 .page-heading h1, .project-heading h1 { font-size: clamp(28px,3vw,40px); letter-spacing: -.05em; line-height: 1.2; }
 .project-form { box-shadow: 0 6px 24px #33226809; }

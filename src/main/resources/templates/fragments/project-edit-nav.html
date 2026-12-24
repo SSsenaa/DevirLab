@@ -1,0 +1,13 @@
+<nav xmlns:th="http://www.thymeleaf.org"
+     th:fragment="sections(active, projectId)"
+     class="project-edit-nav"
+     aria-label="Proje düzenleme bölümleri">
+    <a th:href="@{/my-projects/{id}/edit(id=${projectId})}"
+       th:attr="aria-current=${active == 'general' ? 'page' : null}">Genel bilgiler</a>
+    <a th:href="@{/my-projects/{id}/experience(id=${projectId})}"
+       th:attr="aria-current=${active == 'experience' ? 'page' : null}">Deneyim kaydı</a>
+    <a th:href="@{/my-projects/{id}/resources(id=${projectId})}"
+       th:attr="aria-current=${active == 'resources' ? 'page' : null}">Kaynaklar</a>
+    <a th:href="@{/my-projects/{id}/visibility(id=${projectId})}"
+       th:attr="aria-current=${active == 'visibility' ? 'page' : null}">Görünürlük</a>
+</nav>

@@ -41,7 +41,7 @@ record without an access request; everyone else does not see it. The level can b
 project is linked to a team. Team members also read the team's APPROVAL_REQUIRED projects without a request.
 
 ## Profiles (US-03)
-Every verified user can open **Profilim** from the side menu and change their full name. Academic advisors can also add, change or clear their optional academic title; students can set their student status. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. Students can also change their login email. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
+Every verified user can choose **Profili düzenle** in the account menu (top right) and change their full name. Academic advisors can also add, change or clear their optional academic title; students can set their student status. The student or graduate label is self-reported and does not change project permissions. The verified university email stays on the account as its stable identity. Students can also change their login email. After the student enters their current password and confirms a new address, only that address works for sign-in. The same steps can restore the original university address.
 
 Demo mode shows an activation button during registration and displays the email change code in the requesting session. This does not verify mailbox ownership. For real verification, configure SMTP and set `devirlab.verification.show-link-on-page=false`. Email change codes expire after ten minutes or five incorrect attempts.
 

@@ -47,6 +47,14 @@ class SidebarMenuTest {
                 "data-open=\"about\"", "data-open=\"contact\""}) {
             assertThat(page).containsOnlyOnce(link);
         }
+        assertProfileIsOnlyInTheAccountMenu(page);
+    }
+
+    /** "Profili düzenle" is in the account menu, above "Oturumu kapat", and not repeated in the side menu. */
+    private void assertProfileIsOnlyInTheAccountMenu(String page) {
+        assertThat(page).containsOnlyOnce("href=\"/profile\"");
+        assertThat(page.substring(page.indexOf("class=\"account-options\"")))
+                .containsSubsequence("href=\"/profile\"", "Profili düzenle", "Oturumu kapat", "id=\"sidebar\"");
     }
 
     @Test
@@ -58,8 +66,10 @@ class SidebarMenuTest {
 
     @Test
     void advisorDoesNotSeeStudentPages() throws Exception {
-        assertThat(home("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR))
-                .contains(VIEWED, "href=\"/profile\"")
+        String page = home("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
+        assertProfileIsOnlyInTheAccountMenu(page);
+        assertThat(page)
+                .contains(VIEWED)
                 .doesNotContain("href=\"/my-projects\"", "href=\"/teams\"");
     }
 

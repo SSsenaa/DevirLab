@@ -28,12 +28,6 @@
             <div class="my-project-actions">
                 <a th:href="@{/my-projects/{id}/edit(id=${project.projectId})}"
                    th:attr="aria-label=|${project.title} projesini düzenle|">Projeyi düzenle</a>
-                <a th:href="@{/my-projects/{id}/experience(id=${project.projectId})}"
-                   th:attr="aria-label=|${project.title} deneyim kaydı|">Deneyim kaydı</a>
-                <a th:href="@{/my-projects/{id}/resources(id=${project.projectId})}"
-                   th:attr="aria-label=|${project.title} kaynakları|">Kaynaklar</a>
-                <a th:href="@{/my-projects/{id}/visibility(id=${project.projectId})}"
-                   th:attr="aria-label=|${project.title} görünürlük ayarı|">Görünürlük</a>
             </div>
         </div>
     </article>

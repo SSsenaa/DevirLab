@@ -6,6 +6,9 @@
 <main id="icerik" class="workspace projects"><div class="owned-area">
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
     <h1 th:text="${projectId == null ? 'Yeni proje' : 'Projeyi düzenle'}"></h1>
+    <th:block th:if="${projectId != null}">
+        <th:block th:replace="~{fragments/project-edit-nav :: sections('general', ${projectId})}"></th:block>
+    </th:block>
     <form class="card project-form" method="post" enctype="multipart/form-data" th:object="${form}"
           th:action="${projectId == null} ? @{/my-projects} : @{/my-projects/{id}(id=${projectId})}">
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>

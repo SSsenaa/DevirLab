@@ -107,13 +107,43 @@ class ProjectManagementTests {
                 .andExpect(content().string(containsString("my-project-actions")))
                 .andExpect(content().string(containsString("Mühendislik Fakültesi")))
                 .andExpect(content().string(containsString("href=\"" + base + "/edit\"")))
-                .andExpect(content().string(containsString("href=\"" + base + "/experience\"")))
-                .andExpect(content().string(containsString("href=\"" + base + "/resources\"")))
-                .andExpect(content().string(containsString("href=\"" + base + "/visibility\"")))
                 .andExpect(content().string(containsString(">Projeyi düzenle</a>")))
-                .andExpect(content().string(containsString(">Deneyim kaydı</a>")))
-                .andExpect(content().string(containsString(">Kaynaklar</a>")))
-                .andExpect(content().string(containsString(">Görünürlük</a>")));
+                .andExpect(content().string(not(containsString(">" + "Deneyim kaydı" + "</a>"))))
+                .andExpect(content().string(not(containsString(">" + "Kaynaklar" + "</a>"))))
+                .andExpect(content().string(not(containsString(">" + "Görünürlük" + "</a>"))));
+    }
+
+    @Test
+    void ownerCanNavigateAllEditSections() throws Exception {
+        Project saved = createProject();
+        String base = "/my-projects/" + saved.getProjectId();
+        String general = base + "/edit";
+        String experience = base + "/experience";
+        String resources = base + "/resources";
+        String visibility = base + "/visibility";
+
+        mvc.perform(get(general).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"page\">Genel bilgiler</a>")))
+                .andExpect(content().string(containsString("href=\"" + experience + "\"")));
+        mvc.perform(get(experience).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"page\">Deneyim kaydı</a>")))
+                .andExpect(content().string(containsString("href=\"" + general + "\"")))
+                .andExpect(content().string(containsString("href=\"" + resources + "\"")))
+                .andExpect(content().string(containsString("href=\"" + visibility + "\"")));
+        mvc.perform(get(resources).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"page\">Kaynaklar</a>")))
+                .andExpect(content().string(containsString("href=\"" + general + "\"")));
+        mvc.perform(get(visibility).with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"page\">Görünürlük</a>")))
+                .andExpect(content().string(containsString("href=\"" + general + "\"")));
+
+        mvc.perform(get("/my-projects/new").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("project-edit-nav"))));
     }
 
     @Test

@@ -7,6 +7,7 @@
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
     <h1>Görünürlük ayarı</h1>
     <p th:text="${project.title}"></p>
+    <th:block th:replace="~{fragments/project-edit-nav :: sections('visibility', ${project.projectId})}"></th:block>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/visibility(id=${project.projectId})}">
         <p th:if="${teamError}" class="alert alert-error" role="alert" th:text="${teamError}"></p>

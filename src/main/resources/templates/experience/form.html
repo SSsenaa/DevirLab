@@ -7,6 +7,7 @@
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
     <h1>Proje deneyimi</h1>
     <p th:text="${project.title}"></p>
+    <th:block th:replace="~{fragments/project-edit-nav :: sections('experience', ${project.projectId})}"></th:block>
     <form class="card project-form" method="post" th:object="${form}"
           th:action="@{/my-projects/{id}/experience(id=${project.projectId})}">
         <p class="form-intro">Tüm alanlar isteğe bağlı. Proje ilerledikçe notlarını güncelleyebilirsin.</p>

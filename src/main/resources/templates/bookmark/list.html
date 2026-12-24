@@ -7,6 +7,8 @@
     <h1>Kaydettiklerim</h1>
     <p class="muted">Projeleri incelerken "Kaydet" düğmesiyle kaydettiğin projeler. En son kaydettiğin en üstte.</p>
 
+    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+
     <p th:if="${bookmarks.empty}" class="card muted">Henüz kaydettiğin bir proje yok. Bir projenin detayındaki "Kaydet" düğmesiyle buraya ekleyebilirsin.</p>
 
     <article class="card project-form" th:each="bookmark : ${bookmarks}" th:with="project=${bookmark.project}">
@@ -16,6 +18,9 @@
             <span th:if="${project.year != null}"> · <i class="bi bi-calendar3"></i> <span th:text="${project.year}">2026</span></span>
             <span th:text="${' · Kaydedildi: ' + #temporals.format(bookmark.savedDate, 'dd.MM.yyyy')}"></span>
         </p>
+        <form method="post" th:action="@{/bookmarks/{id}/remove(id=${bookmark.bookmarkId})}">
+            <button class="btn secondary" type="submit" th:attr="aria-label=|${project.title} · kaydettiklerimden kaldır|"><i class="bi bi-x-lg"></i> Kaldır</button>
+        </form>
     </article>
 </div></main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>

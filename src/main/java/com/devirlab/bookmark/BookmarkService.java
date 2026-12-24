@@ -70,6 +70,20 @@ public class BookmarkService {
                 .toList();
     }
 
+    /**
+     * US-28 (TASK-35): removes one of the user's own bookmarks and returns the title of the project.
+     * Someone else's bookmark answers like an unknown one (404), so other users' saved lists are not revealed.
+     */
+    public String remove(User user, String bookmarkId) {
+        Bookmark bookmark = bookmarkRepository.findById(bookmarkId)
+                .filter(found -> user != null && found.getUser().equals(user))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        String title = bookmark.getProject().getTitle();
+        bookmarkRepository.delete(bookmark);
+        bookmarkRepository.flush(); // the same project can be saved again right away (unique user + project)
+        return title;
+    }
+
     /** Ids of the projects the user has saved; empty for visitors. */
     @Transactional(readOnly = true)
     public Set<String> savedProjectIds(User user) {

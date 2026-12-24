@@ -28,6 +28,14 @@ public class BookmarkController {
         return "bookmark/list";
     }
 
+    /** US-28 (TASK-35): "Kaldır" on the "Kaydettiklerim" page. */
+    @PostMapping("/bookmarks/{id}/remove")
+    public String remove(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        String title = bookmarkService.remove(currentUserService.requireCurrentUser(), id);
+        redirectAttributes.addFlashAttribute("notice", "\"" + title + "\" kaydettiklerinden kaldırıldı.");
+        return "redirect:/bookmarks";
+    }
+
     @PostMapping("/projects/{id}/bookmark")
     public String save(@PathVariable String id, RedirectAttributes redirectAttributes) {
         boolean created;

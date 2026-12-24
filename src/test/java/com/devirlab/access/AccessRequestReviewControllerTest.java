@@ -72,6 +72,14 @@ class AccessRequestReviewControllerTest {
     }
 
     @Test
+    void requestsPageShowsTheSignedInMenuAndMarksItsLink() throws Exception {
+        mockMvc.perform(get(INCOMING).with(user(data.owner.getEmail())))
+                .andExpect(content().string(containsString("href=\"/my-projects\"")))
+                .andExpect(content().string(containsString("href=\"" + INCOMING + "\"")))
+                .andExpect(content().string(containsString("data-page=\"requests\"")));
+    }
+
+    @Test
     void ownerSeesTheIncomingRequest() throws Exception {
         mockMvc.perform(get(INCOMING).with(user(data.owner.getEmail())))
                 .andExpect(status().isOk())

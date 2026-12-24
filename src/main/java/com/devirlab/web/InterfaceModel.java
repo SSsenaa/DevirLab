@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-@ControllerAdvice(basePackages = {"com.devirlab.web", "com.devirlab.project", "com.devirlab.experience", "com.devirlab.visibility", "com.devirlab.team", "com.devirlab.resource"})
+@ControllerAdvice(basePackages = {"com.devirlab.web", "com.devirlab.project", "com.devirlab.experience", "com.devirlab.visibility", "com.devirlab.team", "com.devirlab.resource", "com.devirlab.access"})
 public class InterfaceModel {
     /** canManageProjects: only students create and manage projects (US-06), so only they see "Projelerim". */
     public record Viewer(String id, String name, String initials, String role, boolean canManageProjects) {}

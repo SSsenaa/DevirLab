@@ -27,8 +27,16 @@
             </a>
         </div>
         <form class="searchbar" th:action="@{/}" method="get" role="search">
-            <button type="submit" aria-label="Projelerde ara" class="plain"><i class="bi bi-search"></i></button>
-            <input id="site-search" type="search" name="q" aria-label="Proje ara" placeholder="Proje adı, konu veya anahtar kelime ara…" autocomplete="off">
+            <button type="submit" aria-label="Projelerde ara" class="plain">
+                <i class="bi bi-search"></i>
+            </button>
+            <input id="site-search" type="search" name="q" aria-label="Proje ara"
+                   placeholder="Proje adı, konu veya anahtar kelime ara…"
+                   maxlength="100" autocomplete="off" th:value="${query}">
+            <select class="search-scope" name="koleksiyon" aria-label="Arama kapsamı">
+                <option value="kampus" th:selected="${examples != true}">Kampüs arşivi</option>
+                <option value="ornek" th:selected="${examples == true}">Örnek koleksiyon</option>
+            </select>
         </form>
         <div class="account">
             <a class="quick-saved icon-button" th:href="@{/(kayitli='1')} + '#arsiv'" aria-label="Bu cihazda kaydedilen projeler"><i class="bi bi-bookmark"></i></a>
@@ -37,6 +45,7 @@
                     <span class="avatar" th:text="${viewer.initials}"></span><span class="account-name"><strong th:text="${viewer.name}"></strong><small th:text="${viewer.role}"></small></span><i class="bi bi-chevron-down"></i>
                 </summary>
                 <div class="account-options">
+                    <a th:href="@{/profile}">Profili düzenle</a>
                     <form th:action="@{/logout}" method="post"><button type="submit">Oturumu kapat</button></form>
                 </div>
             </details>
@@ -47,7 +56,6 @@
     <aside id="sidebar" class="sidebar">
         <nav aria-label="Ana gezinme">
             <a data-nav="home" th:href="@{/}"><i class="bi bi-house-door-fill"></i>Ana Sayfa</a>
-            <a data-nav="profile" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/profile}"><i class="bi bi-person"></i>Profilim</a>
             <a data-nav="mine" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/my-projects}"><i class="bi bi-journal-text"></i>Projelerim</a>
             <a data-nav="teams" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/teams}"><i class="bi bi-people"></i>Takımlarım</a>
             <a data-nav="requests" th:if="${viewer != null and viewer.canManageProjects}" th:href="@{/access-requests/incoming}"><i class="bi bi-inbox"></i>Erişim istekleri</a>

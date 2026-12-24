@@ -94,6 +94,17 @@ class AccessRequestControllerTest {
     }
 
     @Test
+    void signedInStudentSeesTheAccountMenuInsteadOfTheLoginLink() throws Exception {
+        for (String page : List.of(requestPage(data.approvalRequiredProject.getProjectId()),
+                "/access-requests/incoming")) {
+            mockMvc.perform(get(page).with(user(data.verifiedStudent.getEmail())))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("account-menu")))
+                    .andExpect(content().string(not(containsString("login-link"))));
+        }
+    }
+
+    @Test
     void sendingTheFormSavesAPendingRequest() throws Exception {
         String id = data.approvalRequiredProject.getProjectId();
 

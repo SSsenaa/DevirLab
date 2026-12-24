@@ -69,7 +69,8 @@ class LoginLogoutTest {
         String personal = "graduate@example.org";
         String id = userRepository.findByEmailIgnoreCase(EMAIL).orElseThrow().getUserId();
         MockHttpSession session = loginSession();
-        mockMvc.perform(post("/profile/status").session(session).with(csrf()).param("graduated", "true"))
+        mockMvc.perform(post("/profile").session(session).with(csrf())
+                        .param("fullName", "Login Test").param("graduated", "true"))
                 .andExpect(redirectedUrl("/profile"));
         mockMvc.perform(post("/profile/email").session(session).with(csrf())
                         .param("address", personal).param("password", PASSWORD))

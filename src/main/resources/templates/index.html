@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Ana Sayfa')}"></head>
-<body data-page="home">
+<body data-page="home" th:attr="data-collection=${examples ? 'ornek' : 'kampus'}">
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main id="icerik" class="workspace">
     <section class="hero" aria-labelledby="hero-title">
@@ -31,7 +31,7 @@
         </div>
         <div id="card-grid" class="card-grid">
             <article class="gallery-card" th:each="card : ${cards}" th:classappend="${card.locked} ? 'restricted'"
-                     th:attr="data-id=${card.id},data-year=${card.year},data-category=${card.category},data-programs=${#strings.listJoin(card.programs, '|')},data-unit=${card.unit},data-keywords=${#strings.listJoin(card.keywords, ' ')}">
+                     th:attr="data-id=${card.id},data-year=${card.year},data-category=${card.category},data-programs=${#strings.listJoin(card.programs, '|')},data-unit=${card.unit},data-keywords=${#strings.listJoin(card.keywords, ' ')},data-title=${card.title},data-summary=${card.locked ? '' : card.summary}">
                 <div class="cover">
                     <img th:if="${card.image != null}" th:src="@{${card.image}}" referrerpolicy="no-referrer" alt="">
                     <img th:if="${card.image == null}" class="default-cover" th:src="@{/images/emblem.png}" alt="">
@@ -43,7 +43,11 @@
                         <span class="category-tag" th:text="${@catalogLabels.display(card.category)}"></span>
                         <span class="program-tag" th:each="program : ${card.programs}" th:text="${program}"></span>
                     </div>
-                    <h3><button type="button" class="card-title" th:text="${card.title}"></button></h3>
+                    <h3>
+                        <a class="card-title"
+                           th:href="${examples} ? @{/examples/{id}(id=${card.id})} : @{/projects/{id}(id=${card.id})}"
+                           th:text="${card.title}"></a>
+                    </h3>
                     <p class="summary" th:text="${card.locked ? 'Özet, amaç ve deneyim kaydı erişim izniyle açılır.' : card.summary}"></p>
                     <div class="meta"><span><i class="bi bi-calendar3"></i><span th:text="${card.year}"></span></span><span th:if="${!#strings.isEmpty(card.author)}"><i class="bi bi-person"></i><span th:text="${card.author}"></span></span></div>
                     <div class="meta unit"><i class="bi bi-bank"></i><span th:text="${@catalogLabels.display(card.unit)}"></span></div>
@@ -78,10 +82,24 @@
                 </div>
             </article>
         </div>
-        <div id="no-results" class="empty-state" th:hidden="${!cards.empty}"><i class="bi bi-search"></i>
-            <h3 th:text="${cards.empty ? 'Henüz herkese açık proje yok' : 'Eşleşen proje bulunamadı'}"></h3>
-            <button type="button" class="text-button" id="reset-filters" th:unless="${cards.empty}">Filtreleri temizle</button>
-            <a th:if="${cards.empty}" th:href="@{/(koleksiyon='ornek')} + '#arsiv'">Örnek koleksiyonu keşfet</a>
+        <div id="no-results" class="empty-state" th:hidden="${!cards.empty}"
+             th:attr="data-collection-in=${collectionIn},data-collection=${collectionKey},data-collection-empty=${collectionEmpty},data-collection-name=${collectionName},data-campus-empty=${campusEmpty}">
+            <i class="bi bi-search"></i>
+            <h3 th:text="${!query.isEmpty() ? '“' + query + '” ile eşleşen proje bulunamadı'
+                : (collectionEmpty ? collectionName + ': Henüz gösterilecek proje yok' : 'Eşleşen proje bulunamadı')}">
+                Eşleşen proje bulunamadı
+            </h3>
+            <div id="search-feedback">
+                <p class="search-note" th:if="${!query.isEmpty() and otherMatches != null and otherMatches > 0}">
+                    <a th:href="@{/(koleksiyon=${otherCollection},q=${query})} + '#arsiv'"><span th:text="${otherCollectionIn}"></span> <span th:text="${otherMatches}"></span> sonuç var</a>
+                </p>
+            </div>
+            <p class="scope-note">Arama kapsamı: <strong th:text="${collectionName}"></strong></p>
+            <a class="text-button" id="reset-search" th:hidden="${query.isEmpty()}"
+               th:href="@{/(koleksiyon=${collectionKey})} + '#arsiv'">Aramayı temizle</a>
+            <button type="button" class="text-button" id="reset-filters" hidden>Filtreleri temizle</button>
+            <a id="explore-examples" th:hidden="${!query.isEmpty() or examples or !campusEmpty}"
+               th:href="@{/(koleksiyon='ornek')} + '#arsiv'">Örnek koleksiyonu keşfet</a>
         </div>
         <dialog id="detail" aria-labelledby="detail-title">
             <button type="button" class="dialog-close icon-button" data-close aria-label="Kapat"><i class="bi bi-x-lg"></i></button>

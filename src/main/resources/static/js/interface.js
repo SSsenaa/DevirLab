@@ -39,11 +39,35 @@
             Object.assign(preview, selected ? {src: selected, className: '', alt: 'Seçtiğin kapak görseli'} : current);
         });
     }
+    const scopeForm = document.querySelector('form.searchbar');
+    const scopeSelect = scopeForm?.querySelector('select[name="koleksiyon"]');
+    const search = $('#site-search');
+    scopeSelect?.addEventListener('change', () => {
+        scopeForm.requestSubmit();
+    });
+    scopeForm?.addEventListener('submit', event => {
+        if (scopeSelect && scopeSelect.value !== document.body.dataset.collection) {
+            if (!search.value.trim()) search.disabled = true;
+            return;
+        }
+
+        event.preventDefault();
+        render();
+        document.querySelector('#arsiv')?.scrollIntoView();
+    });
+    window.addEventListener('pageshow', () => { search.disabled = false; });
     const grid = $('#card-grid');
     if (!grid) return;
 
-    const cards = $$('.gallery-card', grid);
-    const search = $('#site-search');
+    let cards = $$('.gallery-card', grid);
+    const emptyState = document.querySelector('#no-results');
+    const feedback = document.querySelector('#search-feedback');
+    const resetSearch = document.querySelector('#reset-search');
+    const exploreExamples = document.querySelector('#explore-examples');
+    const initialQuery = (new URLSearchParams(location.search).get('q') || '').trim();
+    let feedbackTimer;
+    let feedbackRequest;
+    let feedbackKey;
     const category = $('#category');
     const program = $('#program');
     const unit = $('#unit');
@@ -52,7 +76,10 @@
     const savedButton = $('.quick-saved');
     const normalize = text => text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
     const textOf = (selector, root) => $(selector, root)?.textContent.trim() || '';
-    const lookup = new Map(cards.map(card => [card, normalize(card.textContent + ' ' + card.dataset.keywords)]));
+    const makeLookup = projectCards => new Map(projectCards.map(card => [card, normalize(
+        (card.dataset.title || '') + ' ' + (card.dataset.summary || '') + ' ' + (card.dataset.keywords || '')
+    )]));
+    let lookup = makeLookup(cards);
     const saved = new Set();
     const saveKey = 'devirlab.saved-public-projects';
     try {
@@ -77,10 +104,49 @@
     const galleryName = $('#gallery-title span');
     const galleryNameText = galleryName.textContent;
     const noResults = $('#no-results h3');
-    const noResultsText = noResults.textContent;
+    const collectionName = emptyState.dataset.collectionName || 'seçili koleksiyon';
+    const collectionEmpty = emptyState.dataset.collectionEmpty === 'true';
+    const campusEmpty = emptyState.dataset.campusEmpty === 'true';
+    const noResultsText = collectionEmpty
+        ? collectionName + ': Henüz gösterilecek proje yok'
+        : 'Eşleşen proje bulunamadı';
     const resetButton = $('#reset-filters');
     let year = '';
     search.value = params.get('q') || '';
+
+    function updateSearchFeedback(text, visibleCount) {
+        const query = text.trim().slice(0, 100);
+        const key = JSON.stringify([query, visibleCount === 0]);
+        if (feedbackKey === key) return;
+        feedbackKey = key;
+        clearTimeout(feedbackTimer);
+        feedbackRequest?.abort();
+        if (query === initialQuery && feedback.dataset.initial === undefined) {
+            feedback.dataset.initial = 'used';
+            return;
+        }
+        feedback.replaceChildren();
+        if (!query || visibleCount !== 0) return;
+
+        const url = new URL(resetSearch.href);
+        url.searchParams.set('q', query);
+        url.hash = '';
+        feedbackTimer = setTimeout(async () => {
+            const request = new AbortController();
+            feedbackRequest = request;
+            try {
+                const response = await fetch(url, { signal: request.signal });
+                if (!response.ok || feedbackKey !== key) return;
+                const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (feedbackKey !== key) return;
+                const source = doc.querySelector('#no-results:not([hidden]) #search-feedback');
+                if (source) feedback.replaceChildren(...Array.from(source.childNodes,
+                    node => document.importNode(node, true)));
+            } catch (error) {
+                if (error.name !== 'AbortError') console.warn('Arama önerisi yüklenemedi.');
+            }
+        }, 250);
+    }
 
     function render() {
         const term = normalize(search.value.trim());
@@ -104,7 +170,21 @@
         $('#result-count').textContent = '(' + count + ')';
         $('#no-results').hidden = count > 0;
         const nothingViewed = viewedOnly && !cards.some(card => viewed.includes(card.dataset.id));
-        noResults.textContent = nothingViewed ? 'Bu koleksiyonda henüz bir proje incelemedin' : noResultsText;
+        const typed = search.value.trim();
+        const filtersActive = Boolean(
+            year || category.value || program.value || unit.value || savedOnly || viewedOnly
+        );
+        noResults.textContent = nothingViewed
+            ? 'Bu koleksiyonda henüz bir proje incelemedin'
+            : (typed && count === 0
+                ? '“' + typed + '” ile eşleşen proje bulunamadı'
+                : (filtersActive && count === 0 ? 'Eşleşen proje bulunamadı' : noResultsText));
+        resetSearch.hidden = !typed;
+        resetButton.hidden = !filtersActive;
+        exploreExamples.hidden = Boolean(
+            typed || document.body.dataset.collection !== 'kampus' || !campusEmpty
+        );
+        updateSearchFeedback(search.value, count);
         if (resetButton) resetButton.textContent = nothingViewed ? 'Tüm projeleri göster' : 'Filtreleri temizle';
         galleryName.textContent = viewedOnly ? 'İncelediklerim' : galleryNameText;
         document.body.dataset.page = viewedOnly ? 'viewed' : 'home';
@@ -125,6 +205,20 @@
         savedButton.setAttribute('aria-label', savedOnly ? 'Tüm projeleri göster' : 'Bu cihazda kaydedilen projeler');
     }
 
+    function clearSearchQuery() {
+        clearTimeout(feedbackTimer);
+        feedbackRequest?.abort();
+
+        const url = new URL(location.href);
+        url.searchParams.delete('q');
+        search.value = '';
+        params.delete('q');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        feedbackKey = undefined;
+        render();
+        search.focus();
+    }
+
     function markSaved(card) {
         const selected = saved.has(card.dataset.id);
         const button = $('.save-card', card);
@@ -134,7 +228,7 @@
     }
 
     const detail = $('#detail');
-    for (const card of cards) {
+    function bindCard(card) {
         markSaved(card);
         $('.save-card', card).addEventListener('click', () => {
             const id = card.dataset.id;
@@ -144,14 +238,50 @@
             markSaved(card);
             render();
         });
-        $('.card-title', card).addEventListener('click', () => {
-            $('#detail-title').textContent = textOf('.card-title', card);
+        const cardTitle = $('.card-title', card);
+        cardTitle.addEventListener('click', event => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey ||
+                event.shiftKey || event.altKey) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const detailLink = document.createElement('a');
+            detailLink.href = cardTitle.href;
+            detailLink.textContent = cardTitle.textContent.trim();
+            $('#detail-title').replaceChildren(detailLink);
             $('.detail-tags', detail).replaceChildren($('.card-tags', card).cloneNode(true));
-            $('.detail-body', detail).replaceChildren(...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true)));
+            $('.detail-body', detail).replaceChildren(
+                ...Array.from($('.card-detail', card).childNodes, node => node.cloneNode(true))
+            );
             detail.showModal();
             rememberViewed(card.dataset.id);
         });
     }
+    cards.forEach(bindCard);
+
+    async function loadCompleteCollection() {
+        const url = new URL(resetSearch.href);
+        url.hash = '';
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Arşiv isteği HTTP ' + response.status);
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const sourceGrid = page.querySelector('#card-grid');
+            if (!sourceGrid) throw new Error('Arşiv yanıtında kart listesi bulunamadı.');
+
+            cards = Array.from(sourceGrid.querySelectorAll('.gallery-card'),
+                card => document.importNode(card, true));
+            lookup = makeLookup(cards);
+            grid.replaceChildren(...cards);
+            cards.forEach(bindCard);
+            render();
+        } catch (error) {
+            console.error('Arşiv kartları canlı arama için yüklenemedi.', error);
+        }
+    }
+
     detail.addEventListener('click', event => {
         const keyword = event.target.closest('.keyword-search');
         if (!keyword) return;
@@ -160,11 +290,19 @@
         render();
         $('#arsiv').scrollIntoView();
     });
-    search.addEventListener('input', render);
-    $('.searchbar').addEventListener('submit', event => {
+    resetSearch.addEventListener('click', event => {
         event.preventDefault();
+        clearSearchQuery();
+    });
+    search.addEventListener('input', () => {
+        const query = search.value.trim();
+        if (query) params.set('q', query);
+        else params.delete('q');
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
         render();
-        $('#arsiv').scrollIntoView();
     });
     [category, program, unit, sort].forEach(control => control.addEventListener('change', render));
     yearButtons.forEach(button => button.addEventListener('click', () => {
@@ -178,9 +316,18 @@
         render();
         $('#arsiv').scrollIntoView();
     });
-    resetButton?.addEventListener('click', () => {
-        year = search.value = category.value = program.value = unit.value = '';
+    resetButton.addEventListener('click', () => {
+        year = category.value = program.value = unit.value = '';
         savedOnly = viewedOnly = false;
+        params.delete('kayitli');
+        params.delete('incelenen');
+        const url = new URL(location.href);
+        url.searchParams.delete('kayitli');
+        url.searchParams.delete('incelenen');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        clearTimeout(feedbackTimer);
+        feedbackRequest?.abort();
+        feedbackKey = undefined;
         render();
     });
     const views = [$('#as-grid'), $('#as-list')];
@@ -189,6 +336,7 @@
         views.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
     }));
     render();
+    if (initialQuery) loadCompleteCollection();
     // After "Kaydet" the page comes back with ?proje=<id>: show the same project's details again.
     const reopened = params.get('proje') && cards.find(card => card.dataset.id === params.get('proje'));
     if (reopened) {

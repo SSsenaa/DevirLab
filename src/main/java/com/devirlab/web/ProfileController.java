@@ -19,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,6 +30,11 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Locale;
 
+/**
+ * US-03 (TASK-04): every verified user views and edits their own profile. The full name can be changed by everyone,
+ * the student status only by students and the optional academic title only by academic advisors.
+ * Changing the login email is for students, who can lose their university address after graduation.
+ */
 @Controller
 @RequestMapping("/profile")
 public class ProfileController {
@@ -53,6 +59,16 @@ public class ProfileController {
         this.demo = demo && !mail.isMailConfigured();
     }
 
+    /** The same limits as registration. The fields of the other role are never saved. */
+    record ProfileForm(@NotBlank @Size(max = 100, message = "Ad soyad en fazla 100 karakter olabilir.") String fullName,
+                       @Size(max = 60, message = "Akademik unvan en fazla 60 karakter olabilir.") String academicTitle,
+                       Boolean graduated) {
+        ProfileForm {
+            fullName = fullName == null ? "" : fullName.strip();
+            academicTitle = academicTitle == null ? "" : academicTitle.strip();
+        }
+    }
+
     record ChangeForm(@NotBlank @Email @Size(max = 254) String address, @NotBlank String password) {}
 
     private record Pending(String userId, String previous, String address, String code, Instant expires,
@@ -62,11 +78,17 @@ public class ProfileController {
         }
     }
 
-    private User verifiedStudent() {
+    private User verifiedUser() {
         User user = current.requireCurrentUser();
-        if (user.isAcademicAdvisor() || !user.isVerified() || !university.isUniversityEmail(user.getEmail())) {
+        if (!user.isVerified() || !university.isUniversityEmail(user.getEmail())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
+        return user;
+    }
+
+    private User verifiedStudent() {
+        User user = verifiedUser();
+        if (user.isAcademicAdvisor()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         return user;
     }
 
@@ -82,7 +104,12 @@ public class ProfileController {
 
     @GetMapping
     public String profile(HttpSession session, Model model) {
-        User user = verifiedStudent();
+        User user = verifiedUser();
+        model.addAttribute("form", new ProfileForm(user.getFullName(), user.getAcademicTitle(), user.isGraduated()));
+        return page(user, session, model);
+    }
+
+    private String page(User user, HttpSession session, Model model) {
         model.addAttribute("account", user);
         Pending change = pending(session, user);
         if (change != null) {
@@ -92,10 +119,16 @@ public class ProfileController {
         return "profile";
     }
 
-    @PostMapping("/status")
-    public String status(@RequestParam boolean graduated, RedirectAttributes flash) {
-        users.updateGraduation(verifiedStudent().getUserId(), graduated);
-        flash.addFlashAttribute("notice", "Öğrencilik durumun güncellendi.");
+    @PostMapping
+    public String save(@Valid @ModelAttribute("form") ProfileForm form, BindingResult errors,
+                       HttpSession session, Model model, RedirectAttributes flash) {
+        User user = verifiedUser();
+        if (errors.hasErrors()) return page(user, session, model);
+        boolean advisor = user.isAcademicAdvisor();
+        String title = advisor && !form.academicTitle().isEmpty() ? form.academicTitle() : null;
+        boolean graduated = advisor || form.graduated() == null ? user.isGraduated() : form.graduated();
+        users.updateProfile(user.getUserId(), form.fullName(), title, graduated);
+        flash.addFlashAttribute("notice", "Profil bilgilerin güncellendi.");
         return RETURN;
     }
 

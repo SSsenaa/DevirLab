@@ -17,8 +17,9 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("update User u set u.graduated = :graduated where u.userId = :id")
-    void updateGraduation(String id, boolean graduated);
+    @Query("update User u set u.fullName = :fullName, u.academicTitle = :academicTitle, u.graduated = :graduated "
+            + "where u.userId = :id")
+    void updateProfile(String id, String fullName, String academicTitle, boolean graduated);
 
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true)

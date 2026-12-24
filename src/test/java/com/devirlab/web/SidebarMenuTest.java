@@ -59,8 +59,8 @@ class SidebarMenuTest {
     @Test
     void advisorDoesNotSeeStudentPages() throws Exception {
         assertThat(home("advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR))
-                .contains(VIEWED)
-                .doesNotContain("href=\"/profile\"", "href=\"/my-projects\"", "href=\"/teams\"");
+                .contains(VIEWED, "href=\"/profile\"")
+                .doesNotContain("href=\"/my-projects\"", "href=\"/teams\"");
     }
 
     @Test

@@ -68,12 +68,14 @@
     let feedbackTimer;
     let feedbackRequest;
     let feedbackKey;
+    const year = $('#year');
     const category = $('#category');
     const program = $('#program');
     const unit = $('#unit');
     const sort = $('#sort');
-    const yearButtons = $$('#years button');
+    const filterSelects = [year, category, program, unit].filter(Boolean);
     const savedButton = $('.quick-saved');
+    const toolbarResetButton = $('#toolbar-reset-filters');
     const normalize = text => text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
     const textOf = (selector, root) => $(selector, root)?.textContent.trim() || '';
     const makeLookup = projectCards => new Map(projectCards.map(card => [card, normalize(
@@ -111,7 +113,6 @@
         ? collectionName + ': Henüz gösterilecek proje yok'
         : 'Eşleşen proje bulunamadı';
     const resetButton = $('#reset-filters');
-    let year = '';
     search.value = params.get('q') || '';
 
     function updateSearchFeedback(text, visibleCount) {
@@ -159,11 +160,15 @@
         let count = 0;
         for (const card of sorted) {
             const data = card.dataset;
-            card.hidden = Boolean((year && year !== data.year) || (category.value && category.value !== data.category)
-                || (program.value && !(data.programs || '').split('|').includes(program.value))
-                || (unit.value && unit.value !== data.unit) || (savedOnly && !saved.has(data.id))
+            card.hidden = Boolean(
+                (year?.value && year.value !== data.year)
+                || (category?.value && category.value !== data.category)
+                || (program?.value && !(data.programs || '').split('|').includes(program.value))
+                || (unit?.value && unit.value !== data.unit)
+                || (savedOnly && !saved.has(data.id))
                 || (viewedOnly && !viewed.includes(data.id))
-                || (term && !lookup.get(card).includes(term)));
+                || (term && !lookup.get(card).includes(term))
+            );
             if (!card.hidden) count++;
             grid.append(card);
         }
@@ -172,20 +177,26 @@
         const nothingViewed = viewedOnly && !cards.some(card => viewed.includes(card.dataset.id));
         const typed = search.value.trim();
         const filtersActive = Boolean(
-            year || category.value || program.value || unit.value || savedOnly || viewedOnly
+            year?.value || category?.value || program?.value || unit?.value || savedOnly || viewedOnly
         );
+        filterSelects.forEach(select => {
+            select.classList.toggle('is-active', Boolean(select.value));
+        });
         noResults.textContent = nothingViewed
             ? 'Bu koleksiyonda henüz bir proje incelemedin'
             : (typed && count === 0
                 ? '“' + typed + '” ile eşleşen proje bulunamadı'
                 : (filtersActive && count === 0 ? 'Eşleşen proje bulunamadı' : noResultsText));
         resetSearch.hidden = !typed;
-        resetButton.hidden = !filtersActive;
+        if (toolbarResetButton) toolbarResetButton.hidden = !filtersActive;
+        if (resetButton) {
+            resetButton.hidden = !filtersActive;
+            resetButton.textContent = nothingViewed ? 'Tüm projeleri göster' : 'Filtreleri temizle';
+        }
         exploreExamples.hidden = Boolean(
             typed || document.body.dataset.collection !== 'kampus' || !campusEmpty
         );
         updateSearchFeedback(search.value, count);
-        if (resetButton) resetButton.textContent = nothingViewed ? 'Tüm projeleri göster' : 'Filtreleri temizle';
         galleryName.textContent = viewedOnly ? 'İncelediklerim' : galleryNameText;
         document.body.dataset.page = viewedOnly ? 'viewed' : 'home';
         sort.hidden = viewedOnly;
@@ -194,13 +205,6 @@
             params.delete('incelenen');
             history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
         }
-        $$('.collection-links a').forEach(link => {
-            const url = new URL(link.href);
-            if (viewedOnly) url.searchParams.set('incelenen', '1');
-            else url.searchParams.delete('incelenen');
-            link.href = url;
-        });
-        yearButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.year === year)));
         savedButton.classList.toggle('active', savedOnly);
         savedButton.setAttribute('aria-label', savedOnly ? 'Tüm projeleri göster' : 'Bu cihazda kaydedilen projeler');
     }
@@ -304,11 +308,7 @@
         history.replaceState(null, '', url.pathname + url.search + url.hash);
         render();
     });
-    [category, program, unit, sort].forEach(control => control.addEventListener('change', render));
-    yearButtons.forEach(button => button.addEventListener('click', () => {
-        year = button.dataset.year;
-        render();
-    }));
+    [...filterSelects, sort].filter(Boolean).forEach(control => control.addEventListener('change', render));
     savedButton.addEventListener('click', event => {
         event.preventDefault();
         savedOnly = !savedOnly;
@@ -316,8 +316,8 @@
         render();
         $('#arsiv').scrollIntoView();
     });
-    resetButton.addEventListener('click', () => {
-        year = category.value = program.value = unit.value = '';
+    function resetAllFilters() {
+        filterSelects.forEach(select => { select.value = ''; });
         savedOnly = viewedOnly = false;
         params.delete('kayitli');
         params.delete('incelenen');
@@ -329,7 +329,10 @@
         feedbackRequest?.abort();
         feedbackKey = undefined;
         render();
-    });
+    }
+
+    toolbarResetButton?.addEventListener('click', resetAllFilters);
+    resetButton?.addEventListener('click', resetAllFilters);
     const views = [$('#as-grid'), $('#as-list')];
     views.forEach((button, index) => button.addEventListener('click', () => {
         grid.classList.toggle('list', index === 1);

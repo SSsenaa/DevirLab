@@ -8,6 +8,8 @@
     <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
     <p th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></p>
 
+    <!-- US-22: only students own projects, so only they receive requests -->
+    <th:block th:if="${viewer != null and viewer.canManageProjects}">
     <h2 id="gelen">Projelerine gelen istekler</h2>
     <p class="muted">Yanıt bekleyen istekler. Onayladığın kişi projenin özetini, amacını ve deneyim kaydını görebilir; reddedersen proje onun için kilitli kalır.</p>
 
@@ -30,8 +32,9 @@
             </form>
         </div>
     </article>
+    </th:block>
 
-    <!-- US-23: the requests this user sent and their status -->
+    <!-- US-23: the requests this user sent and their status (students and academic advisors, US-21) -->
     <h2 id="gonderdigim">Gönderdiğin istekler</h2>
     <p th:if="${sentRequests.empty}" class="card muted">Henüz erişim isteği göndermedin.</p>
 

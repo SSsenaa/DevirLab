@@ -38,12 +38,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** US-13 acceptance criteria: the owner adds resources; title, URL and type are required (TASK-15). */
+/**
+ * US-13 acceptance criteria: the owner adds resources; title, URL and type are required (TASK-15).
+ * US-14 acceptance criteria: only the owner edits or removes; a removed resource no longer appears (TASK-16).
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -80,7 +84,7 @@ class ExternalResourceTest {
     @ParameterizedTest
     @EnumSource(ResourceType.class)
     void ownerAddsAResourceOfEveryType(ResourceType type) throws Exception {
-        LocalDateTime before = project.getUpdatedDate();
+        LocalDateTime before = backdatedProject();
 
         add(owner, "  Kaynak kod  ", " " + REPO + " ", type.name()).andExpect(redirectedUrl(path));
 
@@ -199,9 +203,159 @@ class ExternalResourceTest {
         assertThat(storedResources()).isEmpty();
     }
 
+    @Test
+    void ownerEditsAResource() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        LocalDateTime before = backdatedProject();
+
+        mockMvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(content().string(containsString("/resources/" + id + "/edit")))
+                .andExpect(content().string(containsString("/resources/" + id + "/remove")));
+        mockMvc.perform(get(path + "/" + id + "/edit").with(user(owner.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Kaynağı düzenle")))
+                .andExpect(content().string(containsString("value=\"Kaynak kod\"")))
+                .andExpect(content().string(containsString("value=\"" + REPO + "\"")));
+        edit(owner, id, " Canlı demo ", "https://demo.example.com", "DEMO").andExpect(redirectedUrl(path));
+
+        assertThat(storedResources()).singleElement().satisfies(resource -> {
+            assertThat(resource.getResourceId()).isEqualTo(id);
+            assertThat(resource.getTitle()).isEqualTo("Canlı demo");
+            assertThat(resource.getUrl()).isEqualTo("https://demo.example.com");
+            assertThat(resource.getResourceType()).isEqualTo(ResourceType.DEMO);
+        });
+        assertThat(projects.findById(project.getProjectId()).orElseThrow().getUpdatedDate()).isAfter(before);
+    }
+
+    @Test
+    void resourceKeepsItsOwnAddressButCannotTakeAnotherOne() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        add(owner, "Demo", "https://demo.example.com", "DEMO");
+
+        edit(owner, id, "Depo", REPO, "GITHUB_REPOSITORY").andExpect(redirectedUrl(path));
+        edit(owner, id, "Depo", "https://demo.example.com", "GITHUB_REPOSITORY")
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bu bağlantı projeye zaten eklenmiş.")));
+
+        assertThat(storedResources()).filteredOn(resource -> resource.getResourceId().equals(id))
+                .singleElement().satisfies(resource -> {
+                    assertThat(resource.getTitle()).isEqualTo("Depo");
+                    assertThat(resource.getUrl()).isEqualTo(REPO);
+                });
+    }
+
+    @Test
+    void invalidEditIsRefusedAndNothingChanges() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+
+        edit(owner, id, " ", "javascript:alert(1)", "")
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("form", "title", "url", "resourceType"))
+                .andExpect(content().string(containsString("/resources/" + id + "/edit")));
+
+        assertUnchanged(id);
+    }
+
+    @Test
+    void savingWithoutAChangeDoesNotRefreshTheProject() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        LocalDateTime before = backdatedProject();
+
+        edit(owner, id, "Kaynak kod", REPO, "GITHUB_REPOSITORY")
+                .andExpect(redirectedUrl(path))
+                .andExpect(flash().attribute("notice", "Bir değişiklik yapmadın."));
+
+        assertUnchanged(id);
+        assertThat(projects.findById(project.getProjectId()).orElseThrow().getUpdatedDate()).isEqualTo(before);
+    }
+
+    @Test
+    void removedResourceNoLongerAppearsOnTheProject() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        add(owner, "Demo", "https://demo.example.com", "DEMO");
+        LocalDateTime before = backdatedProject();
+
+        remove(owner, id).andExpect(redirectedUrl(path));
+
+        assertThat(storedResources()).singleElement()
+                .satisfies(resource -> assertThat(resource.getTitle()).isEqualTo("Demo"));
+        assertThat(projects.findById(project.getProjectId()).orElseThrow().getUpdatedDate()).isAfter(before);
+        mockMvc.perform(get(path).with(user(owner.getEmail())))
+                .andExpect(content().string(not(containsString(REPO))));
+        mockMvc.perform(get("/projects/" + project.getProjectId()).with(user(student.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("https://demo.example.com")))
+                .andExpect(content().string(not(containsString(REPO))));
+        remove(owner, id).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyTheOwnerCanEditOrRemove() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        User advisor = newUser("resource.advisor@adu.edu.tr", UserRole.ACADEMIC_ADVISOR);
+
+        mockMvc.perform(get(path + "/" + id + "/edit").with(user(student.getEmail()))).andExpect(status().isNotFound());
+        edit(student, id, "Başka", "https://example.com", "OTHER").andExpect(status().isNotFound());
+        remove(student, id).andExpect(status().isNotFound());
+        edit(advisor, id, "Başka", "https://example.com", "OTHER").andExpect(status().isForbidden());
+        remove(advisor, id).andExpect(status().isForbidden());
+        mockMvc.perform(post(path + "/" + id + "/remove").with(csrf())).andExpect(redirectedUrlPattern("**/login"));
+        mockMvc.perform(post(path + "/" + id + "/remove").with(user(owner.getEmail()))) // no CSRF token
+                .andExpect(status().isForbidden());
+
+        assertUnchanged(id);
+    }
+
+    @Test
+    void resourceIsNotReachableThroughAnotherProject() throws Exception {
+        String id = addedResource("Kaynak kod", REPO);
+        String ownPath = path;
+        owner = student;
+        path = "/my-projects/" + newProject(VisibilityLevel.PUBLIC).getProjectId() + "/resources";
+
+        edit(student, id, "Başka", "https://example.com", "OTHER").andExpect(status().isNotFound());
+        remove(student, id).andExpect(status().isNotFound());
+
+        path = ownPath;
+        assertUnchanged(id);
+    }
+
+    private String addedResource(String title, String url) throws Exception {
+        add(owner, title, url, "GITHUB_REPOSITORY").andExpect(redirectedUrl(path));
+        return storedResources().get(0).getResourceId();
+    }
+
+    private void assertUnchanged(String id) {
+        assertThat(storedResources()).singleElement().satisfies(resource -> {
+            assertThat(resource.getResourceId()).isEqualTo(id);
+            assertThat(resource.getTitle()).isEqualTo("Kaynak kod");
+            assertThat(resource.getUrl()).isEqualTo(REPO);
+            assertThat(resource.getResourceType()).isEqualTo(ResourceType.GITHUB_REPOSITORY);
+        });
+    }
+
+    private ResultActions edit(User who, String id, String title, String url, String type) throws Exception {
+        return mockMvc.perform(post(path + "/" + id + "/edit").with(csrf()).with(user(who.getEmail()))
+                .param("title", title).param("url", url).param("resourceType", type));
+    }
+
+    private ResultActions remove(User who, String id) throws Exception {
+        return mockMvc.perform(post(path + "/" + id + "/remove").with(csrf()).with(user(who.getEmail())));
+    }
+
     private ResultActions add(User who, String title, String url, String type) throws Exception {
         return mockMvc.perform(post(path).with(csrf()).with(user(who.getEmail()))
                 .param("title", title).param("url", url).param("resourceType", type));
+    }
+
+    /** Sets the stored updatedDate to a past day, so a refresh is visible even within one clock tick. */
+    private LocalDateTime backdatedProject() {
+        LocalDateTime past = LocalDateTime.of(2026, 1, 1, 12, 0);
+        entityManager.flush();
+        entityManager.createQuery("update Project p set p.updatedDate = :past where p.projectId = :id")
+                .setParameter("past", past).setParameter("id", project.getProjectId()).executeUpdate();
+        entityManager.clear();
+        return past;
     }
 
     /** Reads from the database, not from the persistence context. */

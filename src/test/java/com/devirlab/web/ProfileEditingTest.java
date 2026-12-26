@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +21,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,6 +36,7 @@ class ProfileEditingTest {
     @Autowired MockMvc mvc;
     @Autowired ProjectRepository projects;
     @Autowired UserRepository users;
+    @Autowired PasswordEncoder passwords;
 
     @BeforeEach
     void setUp() {
@@ -103,6 +106,44 @@ class ProfileEditingTest {
         mvc.perform(post("/profile/email").with(user(ADVISOR)).with(csrf())
                         .param("address", "mehmet@example.org").param("password", "irrelevant"))
                 .andExpect(status().isForbidden());
+    }
+
+    private void changePassword(String email, String current, String next, String confirm, String result)
+            throws Exception {
+        mvc.perform(post("/profile/password").with(user(email)).with(csrf()).param("currentPassword", current)
+                        .param("newPassword", next).param("confirmPassword", confirm))
+                .andExpect(redirectedUrl("/profile")).andExpect(flash().attributeExists(result));
+    }
+
+    @Test
+    void everyUserChangesTheirPasswordAndSignsInWithTheNewOne() throws Exception {
+        for (String email : new String[]{STUDENT, ADVISOR}) {
+            User account = saved(email);
+            account.setPasswordHash(passwords.encode("eski-sifre"));
+            users.save(account);
+            mvc.perform(get("/profile").with(user(email)))
+                    .andExpect(content().string(containsString("action=\"/profile/password\"")));
+            changePassword(email, "eski-sifre", "yeni-sifre", "yeni-sifre", "notice");
+            mvc.perform(post("/login").with(csrf()).param("email", email).param("password", "eski-sifre"))
+                    .andExpect(redirectedUrl("/login?error"));
+            mvc.perform(post("/login").with(csrf()).param("email", email).param("password", "yeni-sifre"))
+                    .andExpect(redirectedUrl("/"));
+        }
+    }
+
+    @Test
+    void invalidPasswordChangesAreRefused() throws Exception {
+        User account = saved(STUDENT);
+        account.setPasswordHash(passwords.encode("eski-sifre"));
+        users.save(account);
+        changePassword(STUDENT, "yanlis-sifre", "yeni-sifre", "yeni-sifre", "error");
+        changePassword(STUDENT, "eski-sifre", "yeni-sifre", "baska-sifre", "error");
+        changePassword(STUDENT, "eski-sifre", "kisa", "kisa", "error");
+        changePassword(STUDENT, "eski-sifre", "ş".repeat(40), "ş".repeat(40), "error");
+        changePassword(STUDENT, "eski-sifre", "eski-sifre", "eski-sifre", "error");
+        assertThat(passwords.matches("eski-sifre", saved(STUDENT).getPasswordHash())).isTrue();
+        mvc.perform(post("/profile/password").with(csrf())).andExpect(status().is3xxRedirection());
+        assertThat(passwords.matches("eski-sifre", saved(STUDENT).getPasswordHash())).isTrue();
     }
 
     @Test

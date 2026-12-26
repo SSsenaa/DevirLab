@@ -37,6 +37,21 @@
                 <button class="btn" type="submit">Değişiklikleri kaydet</button>
             </form>
         </section>
+        <section class="card">
+            <h2>Şifre</h2>
+            <form method="post" th:action="@{/profile/password}">
+                <label for="oldPassword">Mevcut şifre</label>
+                <input id="oldPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+                <label for="newPassword">Yeni şifre</label>
+                <input id="newPassword" name="newPassword" type="password" minlength="8" maxlength="72"
+                       autocomplete="new-password" aria-describedby="newPassword-hint" required>
+                <p id="newPassword-hint" class="hint">En az 8 karakter kullan.</p>
+                <label for="confirmPassword">Yeni şifre (tekrar)</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" maxlength="72"
+                       autocomplete="new-password" required>
+                <button class="btn" type="submit">Şifreyi değiştir</button>
+            </form>
+        </section>
         <section class="card" th:unless="${account.academicAdvisor}">
             <h2>Giriş e-postası</h2>
             <strong th:text="${account.loginEmail}"></strong>

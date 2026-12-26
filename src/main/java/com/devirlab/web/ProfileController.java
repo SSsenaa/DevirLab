@@ -1,6 +1,7 @@
 package com.devirlab.web;
 
 import com.devirlab.auth.CurrentUserService;
+import com.devirlab.auth.LengthSafeBCryptPasswordEncoder;
 import com.devirlab.auth.UniversityEmailPolicy;
 import com.devirlab.auth.VerificationMailSender;
 import com.devirlab.domain.User;
@@ -34,6 +35,7 @@ import java.util.Locale;
  * US-03 (TASK-04): every verified user views and edits their own profile. The full name can be changed by everyone,
  * the student status only by students and the optional academic title only by academic advisors.
  * Changing the login email is for students, who can lose their university address after graduation.
+ * Everyone can change their password after entering the current one.
  */
 @Controller
 @RequestMapping("/profile")
@@ -70,6 +72,10 @@ public class ProfileController {
     }
 
     record ChangeForm(@NotBlank @Email @Size(max = 254) String address, @NotBlank String password) {}
+
+    /** The same length limits as registration. */
+    record PasswordForm(@NotBlank String currentPassword, @NotBlank @Size(min = 8, max = 72) String newPassword,
+                        @NotBlank String confirmPassword) {}
 
     private record Pending(String userId, String previous, String address, String code, Instant expires,
                            int attempts) {
@@ -129,6 +135,27 @@ public class ProfileController {
         boolean graduated = advisor || form.graduated() == null ? user.isGraduated() : form.graduated();
         users.updateProfile(user.getUserId(), form.fullName(), title, graduated);
         flash.addFlashAttribute("notice", "Profil bilgilerin güncellendi.");
+        return RETURN;
+    }
+
+    @PostMapping("/password")
+    public String changePassword(@Valid PasswordForm form, BindingResult errors, RedirectAttributes flash) {
+        User user = verifiedUser();
+        if (errors.hasFieldErrors("currentPassword") || errors.hasFieldErrors("confirmPassword")) {
+            return error(flash, "Mevcut şifreni, yeni şifreni ve yeni şifrenin tekrarını gir.");
+        }
+        if (errors.hasErrors() || LengthSafeBCryptPasswordEncoder.isTooLong(form.newPassword())) {
+            return error(flash, "Yeni şifren en az 8 karakter olmalı. Çok uzunsa kısalt.");
+        }
+        if (!passwords.matches(form.currentPassword(), user.getPasswordHash())) {
+            return error(flash, "Mevcut şifren hatalı.");
+        }
+        if (!form.newPassword().equals(form.confirmPassword())) return error(flash, "Yeni şifreler eşleşmiyor.");
+        if (form.newPassword().equals(form.currentPassword())) {
+            return error(flash, "Yeni şifren mevcut şifrenden farklı olmalı.");
+        }
+        users.updatePassword(user.getUserId(), passwords.encode(form.newPassword()));
+        flash.addFlashAttribute("notice", "Şifren güncellendi. Sonraki girişinde yeni şifreni kullan.");
         return RETURN;
     }
 

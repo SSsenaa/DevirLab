@@ -23,6 +23,11 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update User u set u.passwordHash = :passwordHash where u.userId = :id")
+    void updatePassword(String id, String passwordHash);
+
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update User u set u.personalEmail = :address where u.userId = :id "
             + "and coalesce(u.personalEmail, u.email) = :previous")
     int changeLoginEmail(String id, String previous, String address);

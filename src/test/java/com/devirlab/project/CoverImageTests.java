@@ -8,6 +8,7 @@ import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
+import com.devirlab.support.TestClock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -146,6 +147,7 @@ class CoverImageTests {
     @Test
     void newCoverReplacesTheOldFile() throws Exception {
         Project project = create(file(image("png")));
+        TestClock.waitForNextTick();
         mvc.perform(form(path(project), owner, file(image("jpg"))))
                 .andExpect(flash().attribute("notice", "Değişiklikler kaydedildi."));
         Project updated = reload(project);

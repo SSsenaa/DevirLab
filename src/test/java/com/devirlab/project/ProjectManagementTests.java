@@ -8,6 +8,7 @@ import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
+import com.devirlab.support.TestClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,6 +163,7 @@ class ProjectManagementTests {
     @Test
     void ownerCanChangeAndClearOnlyKeywordsAndRefreshUpdatedDate() throws Exception {
         Project saved = createProject();
+        TestClock.waitForNextTick();
         String path = "/my-projects/" + saved.getProjectId();
         mvc.perform(form(path, owner).param("keywords", " sensors, energy, , sensors "))
                 .andExpect(redirectedUrl("/my-projects"));

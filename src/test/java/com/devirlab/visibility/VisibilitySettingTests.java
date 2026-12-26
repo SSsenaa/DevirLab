@@ -8,6 +8,7 @@ import com.devirlab.repository.AcademicUnitRepository;
 import com.devirlab.repository.CategoryRepository;
 import com.devirlab.repository.ProjectRepository;
 import com.devirlab.repository.UserRepository;
+import com.devirlab.support.TestClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,7 @@ class VisibilitySettingTests {
     @Test
     void ownerCanChangeTheLevelAndUpdatedDateIsSaved() throws Exception {
         Project before = project();
+        TestClock.waitForNextTick();
         mvc.perform(post(path).with(user(owner.getEmail())).with(csrf())
                         .param("visibilityLevel", "APPROVAL_REQUIRED"))
                 .andExpect(redirectedUrl("/my-projects"));

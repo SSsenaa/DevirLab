@@ -61,7 +61,7 @@ class SidebarMenuTest {
     void filtersAreNotRepeatedInTheMenu() throws Exception {
         assertThat(home("student@adu.edu.tr", UserRole.STUDENT))
                 .doesNotContain("odak=", "Yıllara göre", "Yarışma ve destekler")
-                .contains("id=\"years\"", "id=\"category\"", "id=\"program\"", "id=\"unit\"");
+                .contains("id=\"year\"", "id=\"category\"", "id=\"program\"", "id=\"unit\"");
     }
 
     @Test

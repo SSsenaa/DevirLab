@@ -5,23 +5,33 @@
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main id="icerik" class="workspace projects"><div class="owned-area">
     <a class="project-back" th:href="@{/my-projects}">← Projelerim</a>
-    <h1>Proje kaynakları</h1>
+    <h1 th:text="${editing == null ? 'Proje kaynakları' : 'Kaynağı düzenle'}">Proje kaynakları</h1>
     <p th:text="${project.title}"></p>
     <th:block th:replace="~{fragments/project-edit-nav :: sections('resources', ${project.projectId})}"></th:block>
-    <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
-    <section class="card" aria-labelledby="resources-title">
+    <p th:if="${notice}" class="alert" th:classappend="${noticeKind == 'info' ? 'alert-info' : 'alert-success'}" role="status" th:text="${notice}"></p>
+    <section th:if="${editing == null}" class="card" aria-labelledby="resources-title">
         <h2 id="resources-title">Eklenen kaynaklar</h2>
         <p th:if="${project.externalResources.empty}">Henüz kaynak eklenmedi.</p>
-        <ul class="resource-list" th:unless="${project.externalResources.empty}">
+        <ul class="resource-list owned-resources" th:unless="${project.externalResources.empty}">
             <li th:each="resource : ${project.externalResources}">
-                <a th:href="${resource.url}" target="_blank" rel="noopener noreferrer" th:text="${resource.title}"></a>
-                <span th:text="${resource.resourceType.label}"></span>
+                <div>
+                    <a th:href="${resource.url}" target="_blank" rel="noopener noreferrer" th:text="${resource.title}"></a>
+                    <span th:text="${resource.resourceType.label}"></span>
+                </div>
+                <form class="resource-actions" method="post"
+                      th:action="@{/my-projects/{id}/resources/{resourceId}/remove(id=${project.projectId},resourceId=${resource.resourceId})}">
+                    <a class="btn secondary" th:href="@{/my-projects/{id}/resources/{resourceId}/edit(id=${project.projectId},resourceId=${resource.resourceId})}"
+                       th:attr="aria-label=|${resource.title} kaynağını düzenle|">Düzenle</a>
+                    <button class="btn secondary" type="submit"
+                            th:attr="aria-label=|${resource.title} kaynağını kaldır|">Kaldır</button>
+                </form>
             </li>
         </ul>
     </section>
     <form class="card project-form" method="post" th:object="${form}"
-          th:action="@{/my-projects/{id}/resources(id=${project.projectId})}">
-        <h2>Yeni kaynak</h2>
+          th:action="${editing == null} ? @{/my-projects/{id}/resources(id=${project.projectId})}
+                     : @{/my-projects/{id}/resources/{resourceId}/edit(id=${project.projectId},resourceId=${editing.resourceId})}">
+        <h2 th:if="${editing == null}">Yeni kaynak</h2>
         <p class="form-intro">Kaynakları, projenin ayrıntılarını görebilen herkes açabilir.</p>
         <p th:if="${#fields.hasErrors('*')}" class="alert alert-error" role="alert">İşaretli alanları kontrol et.</p>
         <label for="title">Kaynak başlığı <span>(en fazla 255 karakter)</span></label>
@@ -37,8 +47,8 @@
         </select>
         <p id="type-error" class="field-error" th:errors="*{resourceType}"></p>
         <div class="project-actions">
-            <button class="btn" type="submit">Kaynak ekle</button>
-            <a th:href="@{/my-projects}">Vazgeç</a>
+            <button class="btn" type="submit" th:text="${editing == null ? 'Kaynak ekle' : 'Kaydet'}">Kaynak ekle</button>
+            <a th:href="${editing == null} ? @{/my-projects} : @{/my-projects/{id}/resources(id=${project.projectId})}">Vazgeç</a>
         </div>
     </form>
 </div></main>

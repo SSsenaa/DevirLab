@@ -24,6 +24,10 @@ public record ResourceForm(
         return new ResourceForm("", "", null);
     }
 
+    static ResourceForm from(ExternalResource resource) {
+        return new ResourceForm(resource.getTitle(), resource.getUrl(), resource.getResourceType());
+    }
+
     /** Only complete http/https addresses are accepted, so a link can never run a script (javascript:...). */
     boolean hasWebAddress() {
         try {

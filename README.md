@@ -13,6 +13,8 @@ Java 17 · Spring Boot 3.5 · Spring MVC + Thymeleaf · Spring Data JPA · H2 da
 mvn spring-boot:run                                    # http://localhost:8080
 mvn spring-boot:run -Dspring-boot.run.profiles=dev     # same, plus the H2 console
 mvn test                                               # run all JUnit tests
+mvn verify                                             # JUnit tests + Selenium system tests (needs Google Chrome)
+mvn verify -Dheadless=false                            # same, with a visible browser (for the demo video)
 ```
 H2 console (dev profile only, from this computer only): http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/devirlab`, user `sa`, empty password). Never enable it on a shared server.

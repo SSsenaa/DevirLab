@@ -81,10 +81,10 @@ abstract class SignedInSeleniumIT extends BaseSeleniumIT {
         wait.until(browser -> !browser.getCurrentUrl().contains("/login"));
     }
 
-    /** Scrolls the element to the middle first, so the fixed header does not cover it. */
+    /** Jumps to the element before clicking: the site scrolls smoothly, which would leave it off screen. */
     protected void click(String css) {
         WebElement target = wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(css)));
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'})", target);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", target);
         target.click();
     }
 

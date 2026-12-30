@@ -146,9 +146,9 @@ public class ProjectController {
             redirect.addFlashAttribute("notice", "Herhangi bir değişiklik yapılmadı.");
             return "redirect:/my-projects";
         }
-        project.setTitle(form.title().strip());
-        project.setSummary(form.summary().strip());
-        project.setPurpose(form.purpose().strip());
+        project.setTitle(form.title());
+        project.setSummary(form.summary());
+        project.setPurpose(form.purpose());
         project.setStartDate(form.startDate());
         project.setEndDate(form.endDate());
         project.setAcademicUnit(unit);
@@ -184,9 +184,10 @@ public class ProjectController {
     /** True if saving the form would change anything stored for the project. */
     private static boolean isChanged(Project project, ProjectForm form, AcademicUnit unit, Category category,
                                      List<String> keywords, Team team, User advisor) {
-        return !Objects.equals(project.getTitle(), form.title().strip())
-                || !Objects.equals(project.getSummary(), form.summary().strip())
-                || !Objects.equals(project.getPurpose(), form.purpose().strip())
+        ProjectForm stored = ProjectForm.from(project); // the texts are cleaned like the submitted ones
+        return !Objects.equals(stored.title(), form.title())
+                || !Objects.equals(stored.summary(), form.summary())
+                || !Objects.equals(stored.purpose(), form.purpose())
                 || !Objects.equals(project.getStartDate(), form.startDate())
                 || !Objects.equals(project.getEndDate(), form.endDate())
                 || !Objects.equals(project.getAcademicUnit().getUnitId(), unit.getUnitId())

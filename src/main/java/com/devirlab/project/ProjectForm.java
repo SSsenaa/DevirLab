@@ -32,12 +32,23 @@ public record ProjectForm(
     public static final int KEYWORD_MAX = 255;
 
     public ProjectForm {
+        title = clean(title);
+        summary = clean(summary);
+        purpose = clean(purpose);
         programs = programs == null ? List.of() : programs.stream().filter(java.util.Objects::nonNull).distinct().toList();
         teamId = teamId == null ? "" : teamId.strip();
         advisorId = advisorId == null ? "" : advisorId.strip();
         // US-08: a file input that was left empty is sent as an empty file.
         cover = cover == null || cover.isEmpty() ? null : cover;
         removeCover = Boolean.TRUE.equals(removeCover);
+    }
+
+    /**
+     * Removes the spaces around a text, so a text of spaces only counts as empty. Browsers count a line break as one
+     * character but send two (CR LF); it is kept as one, so the server applies the same limit as the text box.
+     */
+    private static String clean(String text) {
+        return text == null ? null : text.replace("\r\n", "\n").strip();
     }
 
     static ProjectForm empty() {

@@ -8,12 +8,17 @@ import jakarta.validation.constraints.Size;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.regex.Pattern;
 
 /** US-13: title, URL and type are all required. */
 public record ResourceForm(
         @NotBlank @Size(max = ExternalResource.TITLE_MAX) String title,
         @NotBlank @Size(max = ExternalResource.URL_MAX) String url,
         @NotNull ResourceType resourceType) {
+
+    /** Host names that java.net.URI does not recognize: with Turkish letters (öğrenci.example.com) or an underscore. */
+    private static final Pattern OTHER_HOST =
+            Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}_-]*(\\.[\\p{L}\\p{N}][\\p{L}\\p{N}_-]*)*(:\\d{1,5})?");
 
     public ResourceForm {
         title = title == null ? "" : title.strip();
@@ -33,7 +38,9 @@ public record ResourceForm(
         try {
             URI uri = new URI(url);
             return ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    && uri.getHost() != null && uri.getUserInfo() == null;
+                    && uri.getUserInfo() == null
+                    && (uri.getHost() != null
+                        || uri.getAuthority() != null && OTHER_HOST.matcher(uri.getAuthority()).matches());
         } catch (URISyntaxException e) {
             return false;
         }

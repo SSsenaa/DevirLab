@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** US-20 Project Access Control. */
 class AccessControlIT extends SeleniumAccounts {
 
-    /** ST-26: a signed-in student reads a PUBLIC project in full. */
+    /** ST-28: a signed-in student reads a PUBLIC project in full. */
     @Test
     void studentReadsAPublicProjectInFull() {
         User owner = verifiedStudent("Selenium Açık Proje Sahibi");
@@ -26,7 +26,7 @@ class AccessControlIT extends SeleniumAccounts {
         assertThat(driver.findElements(By.cssSelector(".detail-locked"))).isEmpty();
     }
 
-    /** ST-27: a restricted project shows only basic information until access is approved. */
+    /** ST-29: a restricted project shows only basic information until access is approved. */
     @Test
     void restrictedProjectStaysLocked() {
         User owner = verifiedStudent("Selenium Kısıtlı Proje Sahibi");

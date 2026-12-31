@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** US-01 User Registration and Verification. */
 class RegistrationIT extends SeleniumAccounts {
 
-    /** ST-20: a student registers with a university address and activates the demo account. */
+    /** ST-22: a student registers with a university address and activates the demo account. */
     @Test
     void studentRegistersAndActivatesTheAccount() {
         String email = uniqueEmail("kayit");
@@ -27,7 +27,7 @@ class RegistrationIT extends SeleniumAccounts {
         assertThat(users.findByEmailIgnoreCase(email)).get().satisfies(user -> assertThat(user.isVerified()).isTrue());
     }
 
-    /** ST-21: an address outside adu.edu.tr is refused and no account is created. */
+    /** ST-23: an address outside adu.edu.tr is refused and no account is created. */
     @Test
     void addressOutsideTheUniversityIsRefused() {
         String email = "selenium." + System.nanoTime() + "@gmail.com";

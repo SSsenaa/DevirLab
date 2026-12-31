@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** US-02 User Login and Logout. */
 class LoginIT extends SeleniumAccounts {
 
-    /** ST-22: a verified student logs in and then logs out. */
+    /** ST-24: a verified student logs in and then logs out. */
     @Test
     void verifiedStudentLogsInAndOut() {
         User student = verifiedStudent("Selenium Giriş");
@@ -25,7 +25,7 @@ class LoginIT extends SeleniumAccounts {
         assertThat(shown("#p-login .flash.ok").getText()).isEqualTo("Oturumun kapatıldı.");
     }
 
-    /** ST-23: a wrong password shows an error and the user stays on the login page. */
+    /** ST-25: a wrong password shows an error and the user stays on the login page. */
     @Test
     void wrongPasswordIsRefused() {
         User student = verifiedStudent("Selenium Yanlış Şifre");

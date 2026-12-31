@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** US-19 Project Visibility Settings. */
 class VisibilitySettingIT extends SeleniumAccounts {
 
-    /** ST-24: the owner changes the visibility level of the project. */
+    /** ST-26: the owner changes the visibility level of the project. */
     @Test
     void ownerChangesTheVisibilityLevel() {
         User owner = verifiedStudent("Selenium Proje Sahibi");
@@ -28,7 +28,7 @@ class VisibilitySettingIT extends SeleniumAccounts {
                 .isEqualTo(VisibilityLevel.APPROVAL_REQUIRED);
     }
 
-    /** ST-25: another student cannot open the visibility page of someone else's project. */
+    /** ST-27: another student cannot open the visibility page of someone else's project. */
     @Test
     void otherStudentCannotChangeTheVisibilityLevel() {
         User owner = verifiedStudent("Selenium Başka Sahip");

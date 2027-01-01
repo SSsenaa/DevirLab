@@ -96,7 +96,7 @@ public class ExperienceController {
 
     /** Blank text is stored as null, so "empty" means the same thing everywhere. */
     private static String clean(String s) {
-        return s == null || s.isBlank() ? null : s.strip();
+        return s == null || s.isBlank() ? null : ExperienceForm.lineBreaks(s).strip();
     }
 
     private Project ownedProject(String id, Principal principal) {

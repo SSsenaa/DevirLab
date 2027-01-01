@@ -329,6 +329,8 @@ dialog p { overflow-wrap: anywhere; white-space: pre-line; }
 .project-form .btn, .project-heading .btn { color: white; }
 .project-form input, .project-form select, .project-form textarea { color: var(--ink); background: #fdfcff; }
 .project-form p.field-error { margin-bottom: 0; }
+.project-form p.char-count { margin: 2px 0 0; text-align: right; font-size: 12px; color: var(--muted); }
+.project-form p.char-count.near-limit { color: #b3261e; font-weight: 600; }
 .login-page { max-width: 470px; margin: 7vh auto; padding: 24px; }
 .login-page img { width: 180px; margin-bottom: 24px; }
 .login-page h1 { margin-bottom: 8px; }

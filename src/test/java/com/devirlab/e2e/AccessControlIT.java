@@ -41,7 +41,7 @@ class AccessControlIT extends SeleniumAccounts {
         // the button under the lock note (the side menu also has an "Erişim istekleri" link)
         WebElement requestButton = element(".detail-locked + p a.btn");
         assertThat(requestButton.getText()).isEqualTo("Erişim iste");
-        assertThat(requestButton.getAttribute("href"))
+        assertThat(requestButton.getDomProperty("href"))
                 .endsWith("/projects/" + project.getProjectId() + "/access-request");
     }
 }

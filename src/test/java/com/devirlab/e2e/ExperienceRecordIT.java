@@ -106,4 +106,34 @@ class ExperienceRecordIT extends SignedInSeleniumIT {
 
         assertThat(pageText()).contains("Enerji İzleme").doesNotContain("Mobil uygulama eklenebilir");
     }
+
+    /** ST-30 (US-17, boundary): a line break counts as one character, as in the text box (DEF-A01). */
+    @Test
+    void textAtTheLimitWithALineBreakIsAccepted() {
+        User owner = createStudent("Proje Sahibi");
+        Project project = createProject(owner, "Enerji İzleme", VisibilityLevel.PUBLIC, null);
+        signIn(owner);
+        open(form(project));
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].value = 'a'.repeat(2499) + '\\n' + 'a'.repeat(2500);",
+                element("#lessonsLearned"));
+        click(SAVE);
+
+        waitForText(".alert", "deneyim kaydı oluşturuldu");
+    }
+
+    /** ST-31 (US-17): the counter shows how many characters are used (DEF-A02). */
+    @Test
+    void counterShowsTheUsedCharacters() {
+        User owner = createStudent("Proje Sahibi");
+        Project project = createProject(owner, "Enerji İzleme", VisibilityLevel.PUBLIC, null);
+        signIn(owner);
+        open(form(project));
+
+        assertThat(element("#lessonsLearned-count").getText()).isEqualTo("0 / 5000");
+        element("#lessonsLearned").sendKeys("Sensör");
+
+        assertThat(element("#lessonsLearned-count").getText()).isEqualTo("6 / 5000");
+    }
 }

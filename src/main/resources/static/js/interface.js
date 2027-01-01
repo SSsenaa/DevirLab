@@ -347,3 +347,18 @@
         $('.card-title', reopened).click();
     } else if (search.value || viewedOnly) $('#arsiv').scrollIntoView();
 })();
+
+// US-15, 17, 18: show how much of the limit is used under each text box.
+document.querySelectorAll('form[data-char-count] textarea[maxlength]').forEach(area => {
+    const counter = document.createElement('p');
+    counter.className = 'char-count';
+    counter.id = area.id + '-count';
+    area.setAttribute('aria-describedby', counter.id);
+    area.after(counter);
+    const update = () => {
+        counter.textContent = area.value.length + ' / ' + area.maxLength;
+        counter.classList.toggle('near-limit', area.value.length >= area.maxLength * 0.9);
+    };
+    area.addEventListener('input', update);
+    update();
+});

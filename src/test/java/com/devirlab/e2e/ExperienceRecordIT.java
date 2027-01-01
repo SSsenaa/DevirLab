@@ -122,4 +122,18 @@ class ExperienceRecordIT extends SignedInSeleniumIT {
 
         waitForText(".alert", "deneyim kaydı oluşturuldu");
     }
+
+    /** ST-31 (US-17): the counter shows how many characters are used (DEF-A02). */
+    @Test
+    void counterShowsTheUsedCharacters() {
+        User owner = createStudent("Proje Sahibi");
+        Project project = createProject(owner, "Enerji İzleme", VisibilityLevel.PUBLIC, null);
+        signIn(owner);
+        open(form(project));
+
+        assertThat(element("#lessonsLearned-count").getText()).isEqualTo("0 / 5000");
+        element("#lessonsLearned").sendKeys("Sensör");
+
+        assertThat(element("#lessonsLearned-count").getText()).isEqualTo("6 / 5000");
+    }
 }

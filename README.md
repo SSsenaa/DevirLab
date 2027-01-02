@@ -8,6 +8,31 @@ University project knowledge-sharing platform (CSE 305 Software Engineering, Agi
 ## Tech stack
 Java 17 · Spring Boot 3.5 · Spring MVC + Thymeleaf · Spring Data JPA · H2 database · Spring Security · JUnit 5
 
+## Installation
+**Requirements:** JDK 17 or newer, Maven 3.9 or newer (Eclipse IDE for Java Developers already includes Maven),
+and Google Chrome for the Selenium tests. No database server is needed: H2 is included.
+
+1. Get the code:
+   ```bash
+   git clone https://github.com/SSsenaa/DevirLab.git
+   cd DevirLab
+   ```
+2. Build the application (this also runs the JUnit tests):
+   ```bash
+   mvn package
+   ```
+3. Start it, then open http://localhost:8080 and register with an `adu.edu.tr` address:
+   ```bash
+   java -jar target/devirlab-0.1.0-SNAPSHOT.jar
+   ```
+   The data is kept in the `data` folder next to where the application is started.
+   The file name of the jar follows the version in `pom.xml`.
+   If `java` is not recognized, install a JDK (17 or newer), or start the application from Eclipse as below.
+   Stop it with Ctrl+C.
+
+**With Eclipse:** File → Import → Maven → Existing Maven Projects → choose the `DevirLab` folder → Finish.
+Then right-click `DevirLabApplication` (`src/main/java/com/devirlab`) → Run As → Java Application.
+
 ## Run
 ```bash
 mvn spring-boot:run                                    # http://localhost:8080
@@ -18,6 +43,28 @@ mvn verify -Dheadless=false                            # same, with a visible br
 ```
 H2 console (dev profile only, from this computer only): http://localhost:8080/h2-console
 (JDBC URL `jdbc:h2:file:./data/devirlab`, user `sa`, empty password). Never enable it on a shared server.
+
+## Testing
+| Command | What runs |
+|---|---|
+| `mvn test` | JUnit 5 unit and integration tests (Mockito test doubles, MockMvc, in-memory H2 database) |
+| `mvn verify` | The JUnit tests, then the Selenium system tests and the non-functional tests |
+| `mvn verify -Dheadless=false` | The same with a visible Chrome window |
+
+- Google Chrome must be installed for `mvn verify`. Selenium downloads the matching ChromeDriver on the first run, so that run needs an internet connection.
+- The tests start the application themselves on a free port with an empty in-memory database; the real data in `data` is not touched.
+- In Eclipse: right-click the project → Run As → Maven build… → Goals: `verify` → Run.
+- Results: `target/surefire-reports` (JUnit) and `target/failsafe-reports` (Selenium).
+
+Where the tests are:
+
+| Kind | Location | Names |
+|---|---|---|
+| Unit and integration tests | `src/test/java/com/devirlab/...` | classes ending in `Test`, `Tests` or `UnitTest` |
+| Selenium system tests | `src/test/java/com/devirlab/e2e` | classes ending in `IT`; test cases ST-01 to ST-31 |
+| Non-functional tests | `src/test/java/com/devirlab/e2e` | `ResponseTimeIT` (NFT-01), `SecurityIT` (NFT-02) |
+
+Test documents are in `docs/testing`: the test plan (`test-plan.md`) and the test records of the team members.
 
 ## App installation
 Open the running app at http://localhost:8080 in Chrome or Edge and choose Install DevirLab.

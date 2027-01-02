@@ -80,7 +80,7 @@ class BookmarkRemoveTest {
     void listOffersARemoveButton() throws Exception {
         mockMvc.perform(get("/bookmarks").with(user(student.getEmail())))
                 .andExpect(content().string(containsString("/bookmarks/" + bookmark.getBookmarkId() + "/remove")))
-                .andExpect(content().string(containsString("Kaldır")));
+                .andExpect(content().string(containsString("</i> Projeyi kaldır</button>")));
     }
 
     @Test

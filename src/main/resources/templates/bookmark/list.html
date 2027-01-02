@@ -19,7 +19,7 @@
             <span th:text="${' · Kaydedildi: ' + #temporals.format(bookmark.savedDate, 'dd.MM.yyyy')}"></span>
         </p>
         <form method="post" th:action="@{/bookmarks/{id}/remove(id=${bookmark.bookmarkId})}">
-            <button class="btn secondary" type="submit" th:attr="aria-label=|${project.title} · kaydettiklerimden kaldır|"><i class="bi bi-x-lg"></i> Kaldır</button>
+            <button class="btn secondary" type="submit" th:attr="aria-label=|${project.title} · Projeyi kaldır|"><i class="bi bi-x-lg"></i> Projeyi kaldır</button>
         </form>
     </article>
 </div></main>
